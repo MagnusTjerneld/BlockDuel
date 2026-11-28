@@ -28,7 +28,7 @@ html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Rubik,system-ui,sans-serif;overflow:hidden;display:grid;place-items:center;
   padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
   touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.gb{position:relative;width:min(440px,100%,calc((100dvh - 24px)*.57));background:linear-gradient(160deg,var(--case),var(--case2));border-radius:16px 16px 76px 16px;padding:5% 5% 9%;
+.gb{position:relative;width:min(100%,calc((100vh - 24px)*.57));width:min(100%,calc((100dvh - 24px)*.57));background:linear-gradient(160deg,var(--case),var(--case2));border-radius:16px 16px 76px 16px;padding:5% 5% 9%;
   box-shadow:0 2px 0 #fff9 inset,0 -5px 0 #0002 inset,0 22px 44px #0004;container-type:inline-size}
 .bez{background:var(--bez);border-radius:10px 10px 46px 10px;padding:3.5% 9% 7%;box-shadow:0 2px 0 #0003 inset}
 .strip{display:flex;align-items:center;gap:2cqw;color:#cfcce0;font:800 italic 2.6cqw Rubik,sans-serif;letter-spacing:.02em;margin-bottom:3%}
@@ -88,18 +88,20 @@ body.full .gb{width:100%;height:100%;border-radius:0;background:var(--l3);box-sh
 body.full .bez{grid-area:scr;background:none;padding:0;box-shadow:none;border-radius:0;display:grid;place-items:center;min-height:0}
 body.full :is(.strip,.name,.ctl,.grill,.help){display:none}
 body.full .lcd{width:min(100%,calc((100vh - 240px)*118/144));width:min(100%,calc((100dvh - 240px)*118/144));aspect-ratio:118/144;box-shadow:0 0 0 3px var(--l2)}
-body.full .bar{grid-area:bar;display:flex;gap:8px;width:100%;max-width:560px;margin:0 auto}
-body.full .pad{grid-area:pad;display:grid;grid-template-columns:1fr 1fr;gap:16px;width:100%;max-width:560px;margin:0 auto}
-.bar button{flex:1;min-height:44px;border:0;border-radius:10px;background:var(--l2);color:var(--l0);font:max(10px,min(2.6vw,12px)) "Press Start 2P",monospace;cursor:pointer}
-.cl{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cl .w{grid-column:1/-1}
-.pad button{min-height:max(64px,min(10vh,96px));border:0;border-radius:16px;background:var(--l1);color:var(--l3);box-shadow:0 4px 0 var(--l2);display:grid;place-items:center;font:12px "Press Start 2P",monospace;cursor:pointer;touch-action:none}
-.pad button svg{width:32px;height:32px;fill:currentColor}
+body.full .bar{grid-area:bar;display:flex;gap:1.2vh;width:100%;max-width:calc(100dvh*.62);margin:0 auto}
+body.full .pad{grid-area:pad;display:grid;grid-template-columns:1fr 1fr;gap:2vh;width:100%;max-width:calc(100dvh*.62);margin:0 auto}
+.bar button{flex:1;min-height:clamp(44px,5.5vh,110px);border:0;border-radius:1.4vh;background:var(--l2);color:var(--l0);font:clamp(10px,1.45vh,28px) "Press Start 2P",monospace;cursor:pointer}
+.cl{display:grid;grid-template-columns:1fr 1fr;gap:1vh}.cl .w{grid-column:1/-1}
+.pad button{min-height:clamp(64px,9vh,220px);border:0;border-radius:2vh;background:var(--l1);color:var(--l3);box-shadow:0 .5vh 0 var(--l2);display:grid;place-items:center;font:clamp(12px,1.6vh,32px) "Press Start 2P",monospace;cursor:pointer;touch-action:none}
+.pad button svg{width:clamp(28px,4.2vh,80px);height:clamp(28px,4.2vh,80px);fill:currentColor}
 .pad button.on,.bar button.on{transform:translateY(3px);box-shadow:0 1px 0 var(--l2)}
 @media (orientation:landscape) and (max-height:620px){
   body.full .gb{grid-template:"bar bar bar" auto "cl scr cr" minmax(0,1fr)/minmax(0,1fr) auto minmax(0,1fr)}
   body.full .pad{display:contents}body.full .cl{align-self:end;max-width:260px;width:100%}
   body.full .cl:first-child{grid-area:cl;justify-self:start}body.full .cl:last-child{grid-area:cr;justify-self:end}
   body.full .lcd{width:calc((100vh - 90px)*118/144);width:calc((100dvh - 90px)*118/144)}}
+/* Fixed page scale: no pinch, double-tap or pull gestures anywhere (Android Chrome/Edge honour touch-action) */
+html,body{touch-action:none;overscroll-behavior:none}
 .stripes{height:3cqw;background:repeating-linear-gradient(90deg,var(--l3) 0 4cqw,var(--l1) 4cqw 8cqw)}
 </style>
 </head>
@@ -247,7 +249,7 @@ function toast(s){toastS=s;toastT=1200}
    Both join the channel "blockduell:<code>". Each side publishes its own absolute state: small
    patches at most 5 times a second and the full state every 2 seconds; the other side keeps the
    latest copy. Ably counts each publish and each delivery, so the rates are kept low. */
-const SWV='v10';
+const SWV='v12';
 const ABLY_KEY='LNpnew.hvLT0A:nqo9iWcMBuFfPMdrsxAzUPHzMBfKK44H3MiP_jC_jhk';
 let copiedUntil=0,linkMsg='',NR=null,patch={},oppPeer=null,myW=0,opW=0,lostT=0,roomCode='',linkErr='',joining=false,lastRecv=0,opp=null,lastFull=0;
 const me={app:'bd',n:'',st:'lobby',seed:0,g:0,sent:0,b:'',l:0,lv:0,rule:'all'};
@@ -440,6 +442,12 @@ function frame(now){const dt=Math.min(100,now-last);last=now;
 requestAnimationFrame(frame);
 setView(!!store.get('full',false));
 if(store.get('code',''))$('code').value=store.get('code','');
+/* Fixed page scale, also where the browser ignores the viewport tag */
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+let lastTouchEnd=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lastTouchEnd<350&&!(e.target.closest&&e.target.closest('input,select')))e.preventDefault();lastTouchEnd=t},{passive:false});
+document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
 if(QS.has('test'))window.__bd={get G(){return G},me,getOpp,send(n){G.sent+=n;setMe({sent:G.sent})},die(){lose()}};
 /* keep the screen awake while a round is running */
 let wake=null;setInterval(()=>{const want=!!(G&&!G.over&&!paused&&!document.hidden);
