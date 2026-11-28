@@ -247,7 +247,7 @@ function toast(s){toastS=s;toastT=1200}
    patches at most 5 times a second and the full state every 2 seconds; the other side keeps the
    latest copy. Ably counts each publish and each delivery, so the rates are kept low. */
 const ABLY_KEY='LNpnew.hvLT0A:nqo9iWcMBuFfPMdrsxAzUPHzMBfKK44H3MiP_jC_jhk';
-let NR=null,patch={},oppPeer=null,myW=0,opW=0,lostT=0,roomCode='',linkErr='',joining=false,lastRecv=0,opp=null,lastFull=0;
+let linkMsg='',NR=null,patch={},oppPeer=null,myW=0,opW=0,lostT=0,roomCode='',linkErr='',joining=false,lastRecv=0,opp=null,lastFull=0;
 const me={app:'bd',n:'',st:'lobby',seed:0,g:0,sent:0,b:'',l:0,lv:0,rule:'all'};
 const QS=new URLSearchParams(location.search);
 const myId='p'+rnd32().toString(36)+rnd32().toString(36);
@@ -265,17 +265,18 @@ function onData(d,from){if(!d||typeof d!=='object'||typeof from!=='string')retur
   if(d.bye){opp=null;return}
   if(d.full){if(d.app!=='bd')return;opp={...d}}else if(opp)opp={...opp,...d}}
 function openLink(code){
-  const n={code,state:'connecting',ably:null,ch:null};NR=n;joining=true;linkErr='';
+  const n={code,state:'connecting',ably:null,ch:null};NR=n;joining=true;linkErr='';linkMsg='';
   try{n.ably=new Ably.Realtime({key:ABLY_KEY,clientId:myId,useTokenAuth:true,echoMessages:false})}catch(e){n.state='failed';joining=false;linkErr='ably';return}
-  n.ably.connection.on(s=>{if(NR!==n)return;const c=s.current,code=s.reason&&s.reason.code;
-    if(c==='failed'){n.state='failed';joining=false;linkErr=code>=40100&&code<40200?'nyckel '+code:'ably '+(code||'')}
-    else if(c==='suspended'){n.state='failed';joining=false;linkErr='nät'}
-    else if(c==='disconnected')linkErr='nät';
-    else if(c==='connected'&&n.state==='attached')linkErr=''});
+  n.ably.connection.on(s=>{if(NR!==n)return;const c=s.current,r=s.reason||{},code=r.code||r.statusCode||'';
+    if(r.message)linkMsg=String(r.message).slice(0,140);
+    if(c==='failed'){n.state='failed';joining=false;linkErr=code>=40100&&code<40200?'nyckel '+code:'ably '+code}
+    else if(c==='suspended'){n.state='failed';joining=false;linkErr='nät '+code}
+    else if(c==='disconnected')linkErr=(code>=40100&&code<40200?'nyckel ':'nät ')+code;
+    else if(c==='connected'){linkMsg='';if(n.state==='attached')linkErr=''}});
   n.ch=n.ably.channels.get('blockduell:'+code.toLowerCase());
   Promise.resolve(n.ch.subscribe('s',m=>{if(NR!==n||m.clientId===myId)return;onData(m.data,m.clientId)}))
     .then(()=>{if(NR!==n)return;n.state='attached';joining=false;linkErr='';lastFull=0},
-          e=>{if(NR!==n)return;n.state='failed';joining=false;const c=e&&e.code;linkErr=c>=40100&&c<40200?'nyckel '+c:'kanal '+(c||'')})}
+          e=>{if(NR!==n)return;n.state='failed';joining=false;const c=e&&e.code;if(e&&e.message)linkMsg=String(e.message).slice(0,140);linkErr=c>=40100&&c<40200?'nyckel '+c:'kanal '+(c||'')})}
 function closeLink(){const n=NR;NR=null;opp=null;if(!n)return;
   try{if(n.state==='attached')Promise.resolve(n.ch.publish('s',{bye:1})).catch(()=>{})}catch(e){}
   setTimeout(()=>{try{n.ably&&n.ably.close()}catch(e){}},300)}
@@ -294,7 +295,7 @@ function setText(id,t){const e=$(id);if(e.textContent!==t)e.textContent=t}
 function roomUI(o){
   const dead=!NR||NR.state==='failed';
   setText('bReady',dead?'ANSLUT':joining?'VÄNTA…':me.st==='ready'?'AVBRYT':'REDO');
-  setText('linkS','LÄNK: '+(linkOpen()?(o?'ANSLUTEN':'I RUMMET'):dead?'FEL '+(linkErr||'?'):linkErr?'ÅTERANSLUTER':'ANSLUTER'));
+  setText('linkS','LÄNK: '+(linkOpen()?(o?'ANSLUTEN':'I RUMMET'):dead?'FEL '+(linkErr||'?'):linkErr?'ÅTERANSLUTER ('+linkErr+')':'ANSLUTER')+(linkMsg&&!linkOpen()?' · '+linkMsg:''));
   if(dead){setText('oppLine','MOT: …');setText('roomS',linkErr.startsWith('nyckel')?'Kopplingstjänsten nekar nyckeln (kod '+linkErr.slice(7)+').':linkErr==='nät'?'Ingen kontakt med kopplingstjänsten. Kolla nätet och tryck ANSLUT.':'Tryck ANSLUT för att försöka igen.');return}
   if(!o){setText('oppLine','MOT: ingen än');setText('roomS',linkOpen()?'Väntar. Den andra skriver koden '+roomCode+'.':'Ansluter…');return}
   const on=str(o.n,8)||'MOTSPELARE';setText('oppLine','MOT: '+on+' (NIVÅ '+num(o.lv)+')');
