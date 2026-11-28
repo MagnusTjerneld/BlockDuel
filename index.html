@@ -247,12 +247,14 @@ function toast(s){toastS=s;toastT=1200}
    Both join the channel "blockduell:<code>". Each side publishes its own absolute state: small
    patches at most 5 times a second and the full state every 2 seconds; the other side keeps the
    latest copy. Ably counts each publish and each delivery, so the rates are kept low. */
-const SWV='v7';
+const SWV='v8';
 const ABLY_KEY='LNpnew.hvLT0A:nqo9iWcMBuFfPMdrsxAzUPHzMBfKK44H3MiP_jC_jhk';
 let copiedUntil=0,linkMsg='',NR=null,patch={},oppPeer=null,myW=0,opW=0,lostT=0,roomCode='',linkErr='',joining=false,lastRecv=0,opp=null,lastFull=0;
 const me={app:'bd',n:'',st:'lobby',seed:0,g:0,sent:0,b:'',l:0,lv:0,rule:'all'};
 const QS=new URLSearchParams(location.search);
-const myId='p'+rnd32().toString(36)+rnd32().toString(36);
+/* A stable id per device: Ably bills by monthly active client ids, so a new id per page load
+   would count every visit as a new user. Tests get a fresh id so two tabs can play. */
+const myId=(()=>{const f=()=>'p'+rnd32().toString(36)+rnd32().toString(36);if(QS.has('test'))return f();let id=store.get('cid','');if(!/^p[a-z0-9]{2,20}$/.test(id)){id=f();store.set('cid',id)}return id})();
 function setMe(p){Object.assign(me,p);Object.assign(patch,p)}
 const linkOpen=()=>!!(NR&&NR.state==='attached');
 function linkSend(d){try{Promise.resolve(NR.ch.publish('s',d)).catch(e=>{linkErr='sänd '+String(e&&e.code||'')});return true}catch(e){linkErr='sänd';return false}}
@@ -268,7 +270,7 @@ function onData(d,from){if(!d||typeof d!=='object'||typeof from!=='string')retur
   if(d.full){if(d.app!=='bd')return;opp={...d}}else if(opp)opp={...opp,...d}}
 function openLink(code){
   const n={code,state:'connecting',ably:null,ch:null};NR=n;joining=true;linkErr='';linkMsg='';
-  try{n.ably=new Ably.Realtime({key:ABLY_KEY,clientId:myId,useTokenAuth:true,queryTime:true,echoMessages:false})}catch(e){n.state='failed';joining=false;linkErr='ably';return}
+  try{n.ably=AblyPubSub.createClient({key:ABLY_KEY,clientId:myId,echoMessages:false})}catch(e){n.state='failed';joining=false;linkErr='ably';return}
   n.ably.connection.on(s=>{if(NR!==n)return;const c=s.current,r=s.reason||{},code=r.code||r.statusCode||'';
     if(r.message){let m=String(r.message),cz=r.cause,i=0;while(cz&&i++<3){m+=' / orsak '+(cz.code||cz.statusCode||'')+' '+(cz.message||'');cz=cz.cause}linkMsg=m.slice(0,300)}
     if(c==='failed'){n.state='failed';joining=false;linkErr=code>=40100&&code<40200?'nyckel '+code:'ably '+code}
@@ -310,7 +312,7 @@ function roomUI(o){
 async function joinRoom(){const code=$('code').value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);if(code.length<3){$('code').focus();return}
   if(joining&&NR)return;roomCode=code;store.set('code',code);$('roomT').textContent='RUM '+code;me.st='lobby';linkErr='';show('s-room');
   closeLink();oppPeer=null;myW=opW=0;Object.assign(me,{n:myName(),lv:lvSel(),rule:$('rule').value,st:'lobby'});patch={};
-  if(typeof Ably!=='object'&&typeof Ably!=='function'){linkErr='bibliotek';roomUI(null);return}
+  if(typeof AblyPubSub!=='object'||typeof AblyPubSub.createClient!=='function'){linkErr='bibliotek';roomUI(null);return}
   openLink(code);roomUI(null)}
 function leaveRoom(){closeLink();patch={};me.st='lobby';G=null;mode='menu';joining=false;$('led').classList.remove('on');show('s-menu')}
 

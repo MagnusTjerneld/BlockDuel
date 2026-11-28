@@ -4,7 +4,7 @@ Blockspel för två i Game Boy-stil. Två telefoner kopplas ihop med en rumskod 
 
 ## Så funkar länken
 
-Telefonerna kopplas ihop via [Ably](https://ably.com/) (färdig realtidstjänst, gratisnivå), så ingen egen server behövs och det fungerar oavsett nät.
+Telefonerna kopplas ihop via [Ably](https://ably.com/) med enhetsbiblioteket `@ably/pubsub-device` (krävs för konton med MAU-prissättning) (färdig realtidstjänst, gratisnivå), så ingen egen server behövs och det fungerar oavsett nät.
 
 - Båda går med i kanalen `blockduell:<kod>`.
 - Varje sida skickar sitt eget tillstånd (bräde, status, antal skickade rader): små ändringar högst fem gånger i sekunden och hela tillståndet varannan sekund. Takten hålls låg eftersom Ably räknar varje meddelande.
