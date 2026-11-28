@@ -67,6 +67,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelate
 @media (hover:hover) and (min-height:760px){.help{display:block}}
 .ov{position:absolute;inset:0;z-index:2;background:var(--l0);color:var(--l3);font:4.3cqw/1.5 "Press Start 2P",monospace;display:none;flex-direction:column;justify-content:center;gap:3.4cqw;padding:5cqw 6cqw;text-align:center}
 .ov.on{display:flex}
+#s-room .copy{min-height:0;border:2px dashed var(--l2);background:none;padding:1cqw 2cqw;font-size:max(3cqw,10px);line-height:1.5;user-select:text;-webkit-user-select:text;overflow-wrap:anywhere;cursor:copy}
 #s-room{gap:2.2cqw;padding-block:3cqw;overflow-y:auto}#s-room h1{font-size:6.4cqw}#linkS{opacity:.75}
 .ov h1{font:inherit;font-size:8.4cqw;line-height:1.15;margin:0}
 .ov h1.big{font-size:9.6cqw}
@@ -138,7 +139,7 @@ body.full .pad{grid-area:pad;display:grid;grid-template-columns:1fr 1fr;gap:16px
         </select>
         <div class="row"><button class="p" id="bReady">REDO</button><button id="bLeave">LÄMNA</button></div>
         <p class="sm" id="roomS">Ansluter…</p>
-        <p class="sm" id="linkS">LÄNK: …</p>
+        <button class="sm copy" id="linkS" aria-label="Kopiera länkstatus">LÄNK: …</button>
       </div>
 
       <div class="ov" id="s-res">
@@ -246,8 +247,9 @@ function toast(s){toastS=s;toastT=1200}
    Both join the channel "blockduell:<code>". Each side publishes its own absolute state: small
    patches at most 5 times a second and the full state every 2 seconds; the other side keeps the
    latest copy. Ably counts each publish and each delivery, so the rates are kept low. */
+const SWV='v6';
 const ABLY_KEY='LNpnew.hvLT0A:nqo9iWcMBuFfPMdrsxAzUPHzMBfKK44H3MiP_jC_jhk';
-let linkMsg='',NR=null,patch={},oppPeer=null,myW=0,opW=0,lostT=0,roomCode='',linkErr='',joining=false,lastRecv=0,opp=null,lastFull=0;
+let copiedUntil=0,linkMsg='',NR=null,patch={},oppPeer=null,myW=0,opW=0,lostT=0,roomCode='',linkErr='',joining=false,lastRecv=0,opp=null,lastFull=0;
 const me={app:'bd',n:'',st:'lobby',seed:0,g:0,sent:0,b:'',l:0,lv:0,rule:'all'};
 const QS=new URLSearchParams(location.search);
 const myId='p'+rnd32().toString(36)+rnd32().toString(36);
@@ -295,7 +297,7 @@ function setText(id,t){const e=$(id);if(e.textContent!==t)e.textContent=t}
 function roomUI(o){
   const dead=!NR||NR.state==='failed';
   setText('bReady',dead?'ANSLUT':joining?'VÄNTA…':me.st==='ready'?'AVBRYT':'REDO');
-  setText('linkS','LÄNK: '+(linkOpen()?(o?'ANSLUTEN':'I RUMMET'):dead?'FEL '+(linkErr||'?'):linkErr?'ÅTERANSLUTER ('+linkErr+')':'ANSLUTER')+(linkMsg&&!linkOpen()?' · '+linkMsg:''));
+  if(Date.now()<copiedUntil){setText('linkS','KOPIERAT! KLISTRA IN I CHATTEN')}else setText('linkS','LÄNK: '+(linkOpen()?(o?'ANSLUTEN':'I RUMMET'):dead?'FEL '+(linkErr||'?'):linkErr?'ÅTERANSLUTER ('+linkErr+')':'ANSLUTER')+(linkMsg&&!linkOpen()?' · '+linkMsg:''));
   if(dead){setText('oppLine','MOT: …');setText('roomS',linkErr.startsWith('nyckel')?'Kopplingstjänsten nekar nyckeln (kod '+linkErr.slice(7)+').':linkErr==='nät'?'Ingen kontakt med kopplingstjänsten. Kolla nätet och tryck ANSLUT.':'Tryck ANSLUT för att försöka igen.');return}
   if(!o){setText('oppLine','MOT: ingen än');setText('roomS',linkOpen()?'Väntar. Den andra skriver koden '+roomCode+'.':'Ansluter…');return}
   const on=str(o.n,8)||'MOTSPELARE';setText('oppLine','MOT: '+on+' (NIVÅ '+num(o.lv)+')');
@@ -332,6 +334,11 @@ $('code').addEventListener('keydown',e=>{if(e.key==='Enter')joinRoom()});
 $('bBack').onclick=()=>{mode='menu';show('s-menu')};
 $('bReady').onclick=()=>{if(!NR||NR.state==='failed'){joinRoom();return}if(!linkOpen())return;setMe(me.st==='ready'?{st:'lobby'}:{st:'ready',seed:rnd32(),n:myName(),lv:lvSel(),rule:$('rule').value})};
 $('bLeave').onclick=leaveRoom;
+$('linkS').onclick=()=>{let st='?';try{st=NR&&NR.ably?NR.ably.connection.state:'ingen'}catch(e){}
+  const t=[$('linkS').textContent,'conn='+st,'kanal='+(NR?NR.state:'-'),'fel='+linkErr,'msg='+linkMsg,'sw='+SWV,'ua='+navigator.userAgent].join(' | ');
+  const done=()=>{copiedUntil=Date.now()+2500};
+  const fallback=()=>{try{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,t.length);document.execCommand('copy');a.remove();done()}catch(e){}};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fallback);else fallback()};
 $('bAgain').onclick=again;
 $('bMenu').onclick=()=>{if(mode==='vs')leaveRoom();else{G=null;mode='menu';show('s-menu')}};
 $('bCont').onclick=()=>{paused=false;show(null)};
