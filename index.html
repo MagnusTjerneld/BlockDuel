@@ -266,16 +266,16 @@ function onData(d,from){if(!d||typeof d!=='object'||typeof from!=='string')retur
   if(d.full){if(d.app!=='bd')return;opp={...d}}else if(opp)opp={...opp,...d}}
 function openLink(code){
   const n={code,state:'connecting',ably:null,ch:null};NR=n;joining=true;linkErr='';
-  try{n.ably=new Ably.Realtime({key:ABLY_KEY,clientId:myId,echoMessages:false})}catch(e){n.state='failed';joining=false;linkErr='ably';return}
+  try{n.ably=new Ably.Realtime({key:ABLY_KEY,clientId:myId,useTokenAuth:true,echoMessages:false})}catch(e){n.state='failed';joining=false;linkErr='ably';return}
   n.ably.connection.on(s=>{if(NR!==n)return;const c=s.current,code=s.reason&&s.reason.code;
-    if(c==='failed'){n.state='failed';joining=false;linkErr=code>=40100&&code<40200?'nyckel':'ably '+(code||'')}
+    if(c==='failed'){n.state='failed';joining=false;linkErr=code>=40100&&code<40200?'nyckel '+code:'ably '+(code||'')}
     else if(c==='suspended'){n.state='failed';joining=false;linkErr='nät'}
     else if(c==='disconnected')linkErr='nät';
     else if(c==='connected'&&n.state==='attached')linkErr=''});
   n.ch=n.ably.channels.get('blockduell:'+code.toLowerCase());
   Promise.resolve(n.ch.subscribe('s',m=>{if(NR!==n||m.clientId===myId)return;onData(m.data,m.clientId)}))
     .then(()=>{if(NR!==n)return;n.state='attached';joining=false;linkErr='';lastFull=0},
-          e=>{if(NR!==n)return;n.state='failed';joining=false;const c=e&&e.code;linkErr=c>=40100&&c<40200?'nyckel':'kanal '+(c||'')})}
+          e=>{if(NR!==n)return;n.state='failed';joining=false;const c=e&&e.code;linkErr=c>=40100&&c<40200?'nyckel '+c:'kanal '+(c||'')})}
 function closeLink(){const n=NR;NR=null;opp=null;if(!n)return;
   try{if(n.state==='attached')Promise.resolve(n.ch.publish('s',{bye:1})).catch(()=>{})}catch(e){}
   setTimeout(()=>{try{n.ably&&n.ably.close()}catch(e){}},300)}
@@ -295,7 +295,7 @@ function roomUI(o){
   const dead=!NR||NR.state==='failed';
   setText('bReady',dead?'ANSLUT':joining?'VÄNTA…':me.st==='ready'?'AVBRYT':'REDO');
   setText('linkS','LÄNK: '+(linkOpen()?(o?'ANSLUTEN':'I RUMMET'):dead?'FEL '+(linkErr||'?'):linkErr?'ÅTERANSLUTER':'ANSLUTER'));
-  if(dead){setText('oppLine','MOT: …');setText('roomS',linkErr==='nyckel'?'Nyckeln till kopplingstjänsten godtas inte.':linkErr==='nät'?'Ingen kontakt med kopplingstjänsten. Kolla nätet och tryck ANSLUT.':'Tryck ANSLUT för att försöka igen.');return}
+  if(dead){setText('oppLine','MOT: …');setText('roomS',linkErr.startsWith('nyckel')?'Kopplingstjänsten nekar nyckeln (kod '+linkErr.slice(7)+').':linkErr==='nät'?'Ingen kontakt med kopplingstjänsten. Kolla nätet och tryck ANSLUT.':'Tryck ANSLUT för att försöka igen.');return}
   if(!o){setText('oppLine','MOT: ingen än');setText('roomS',linkOpen()?'Väntar. Den andra skriver koden '+roomCode+'.':'Ansluter…');return}
   const on=str(o.n,8)||'MOTSPELARE';setText('oppLine','MOT: '+on+' (NIVÅ '+num(o.lv)+')');
   let s;
