@@ -46,7 +46,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelate
 .dpad::after{content:"";position:absolute;inset:0 33.3%;background:#2b2a33;border-radius:5px;box-shadow:0 4px 0 #0004}
 .dpad button{position:absolute;z-index:1;width:33.4%;height:33.4%;border:0;background:transparent;padding:0;cursor:pointer}
 .dpad button::after{content:"";position:absolute;inset:32%;background:#55535f;clip-path:polygon(50% 8%,92% 88%,8% 88%)}
-.dpad [data-k=U]{left:33.3%;top:0}.dpad [data-k=D]{left:33.3%;bottom:0}.dpad [data-k=L]{left:0;top:33.3%}.dpad [data-k=R]{right:0;top:33.3%}
+.dpad [data-k=RL]{left:33.3%;top:0}.dpad [data-k=D]{left:33.3%;bottom:0}.dpad [data-k=L]{left:0;top:33.3%}.dpad [data-k=R]{right:0;top:33.3%}
 .dpad [data-k=D]::after{transform:rotate(180deg)}.dpad [data-k=L]::after{transform:rotate(-90deg)}.dpad [data-k=R]::after{transform:rotate(90deg)}
 .dpad button.on{background:#0003;border-radius:4px}
 .ab{justify-self:end;display:flex;gap:6cqw;transform:rotate(-25deg);margin:0 3cqw 4cqw 0}
@@ -158,10 +158,10 @@ body.full .pad{grid-area:pad;display:grid;grid-template-columns:1fr 1fr;gap:16px
   <div class="name">Blockduell <small>länk</small><button id="bView" class="vbtn">Stor skärm</button></div>
   <div class="ctl">
     <div class="dpad">
-      <button data-k="U" aria-label="Släpp"></button><button data-k="L" aria-label="Vänster"></button>
+      <button data-k="RL" aria-label="Vrid vänster"></button><button data-k="L" aria-label="Vänster"></button>
       <button data-k="R" aria-label="Höger"></button><button data-k="D" aria-label="Ner"></button>
     </div>
-    <div class="ab"><button data-k="B" data-l="B" aria-label="Vrid vänster"></button><button data-k="A" data-l="A" aria-label="Vrid höger"></button></div>
+    <div class="ab"><button data-k="DROP" data-l="B" aria-label="Släpp"></button><button data-k="RR" data-l="A" aria-label="Vrid höger"></button></div>
     <div class="ss"><button data-k="SEL" data-l="LJUD" aria-label="Ljud av/på"></button><button data-k="START" data-l="START" aria-label="Start/paus"></button></div>
   </div>
   <div class="pad">
@@ -171,13 +171,13 @@ body.full .pad{grid-area:pad;display:grid;grid-template-columns:1fr 1fr;gap:16px
       <button data-k="D" class="w" aria-label="Snabbare ner"><svg viewBox="0 0 24 24"><path d="M4 8l8 10 8-10z"/></svg></button>
     </div>
     <div class="cl">
-      <button data-k="B" aria-label="Vrid vänster"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 7-7" fill="none" stroke="currentColor" stroke-width="3"/><path d="M12 0.5 6.5 5 12 9.5z"/></svg></button>
-      <button data-k="A" aria-label="Vrid höger"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-7-7" fill="none" stroke="currentColor" stroke-width="3"/><path d="M12 0.5 17.5 5 12 9.5z"/></svg></button>
-      <button data-k="U" class="w" aria-label="Släpp">SLÄPP</button>
+      <button data-k="RL" aria-label="Vrid vänster"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 7-7" fill="none" stroke="currentColor" stroke-width="3"/><path d="M12 0.5 6.5 5 12 9.5z"/></svg></button>
+      <button data-k="RR" aria-label="Vrid höger"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-7-7" fill="none" stroke="currentColor" stroke-width="3"/><path d="M12 0.5 17.5 5 12 9.5z"/></svg></button>
+      <button data-k="DROP" class="w" aria-label="Släpp">SLÄPP</button>
     </div>
   </div>
   <div class="grill"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-  <p class="help">← → flytta · ↓ snabbare · ↑ eller mellanslag släpp · X/Z vrid · Enter paus</p>
+  <p class="help">← → flytta · ↓ snabbare · mellanslag släpp · ↑/X vrid höger · Z vrid vänster · Enter paus</p>
 </div>
 
 <script src="vendor/ably-pubsub-device-3.3.0.min.js"></script>
@@ -230,8 +230,8 @@ function update(dt){
   if(G.clearing){G.clearT+=dt;if(G.clearT>=320)finish();return}
   if(!G.cur)return;
   if(hold.d){hold.t+=dt;while(hold.t>=55){hold.t-=55;move(hold.d)}}
-  const base=GRAV[Math.min(G.lv,GRAV.length-1)],iv=G.soft?Math.min(35,base):base;
-  if(grounded()){G.fallT=0;G.lockT+=dt;if(G.lockT>=(G.soft?120:450))lock()}
+  const base=GRAV[Math.min(G.lv,GRAV.length-1)],iv=G.soft?Math.min(70,base):base;
+  if(grounded()){G.fallT=0;G.lockT+=dt;if(G.lockT>=450)lock()}
   else{G.lockT=0;G.fallT+=dt;while(G.cur&&G.fallT>=iv&&!grounded()){G.fallT-=iv;G.cur={...G.cur,y:G.cur.y+1};if(G.soft&&G.mode==='solo')G.score++}}
 }
 function endRound(){G.over=true;G.cur=null;G.soft=false;hold.d=0}
@@ -247,7 +247,7 @@ function toast(s){toastS=s;toastT=1200}
    Both join the channel "blockduell:<code>". Each side publishes its own absolute state: small
    patches at most 5 times a second and the full state every 2 seconds; the other side keeps the
    latest copy. Ably counts each publish and each delivery, so the rates are kept low. */
-const SWV='v9';
+const SWV='v10';
 const ABLY_KEY='LNpnew.hvLT0A:nqo9iWcMBuFfPMdrsxAzUPHzMBfKK44H3MiP_jC_jhk';
 let copiedUntil=0,linkMsg='',NR=null,patch={},oppPeer=null,myW=0,opW=0,lostT=0,roomCode='',linkErr='',joining=false,lastRecv=0,opp=null,lastFull=0;
 const me={app:'bd',n:'',st:'lobby',seed:0,g:0,sent:0,b:'',l:0,lv:0,rule:'all'};
@@ -355,7 +355,7 @@ function press(k){
   if(k==='START'){if(mode==='solo'&&G&&!G.over){paused=!paused;show(paused?'s-pause':null)}else if(cur==='s-res')again();return}
   if(!G||G.over||paused||cd>0||!G.cur)return;
   if(k==='L'||k==='R'){const d=k==='L'?-1:1;hold.d=d;hold.t=-170;move(d)}
-  else if(k==='D')G.soft=true;else if(k==='U')hardDrop();else if(k==='A')rotate(1);else if(k==='B')rotate(-1)}
+  else if(k==='D'){G.soft=true;G.fallT=0}else if(k==='DROP')hardDrop();else if(k==='RR')rotate(1);else if(k==='RL')rotate(-1)}
 function release(k){if((k==='L'&&hold.d===-1)||(k==='R'&&hold.d===1))hold.d=0;if(k==='D'&&G)G.soft=false}
 document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;
   b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add('on');unlockAudio();press(k)});
@@ -363,7 +363,7 @@ document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;
   ['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,up))});
 document.addEventListener('pointerdown',unlockAudio);
 document.addEventListener('contextmenu',e=>e.preventDefault());
-const KM={ArrowLeft:'L',ArrowRight:'R',ArrowDown:'D',ArrowUp:'U',' ':'U',x:'A',X:'A',z:'B',Z:'B',Enter:'START',Shift:'SEL'};
+const KM={ArrowLeft:'L',ArrowRight:'R',ArrowDown:'D',ArrowUp:'RR',' ':'DROP',x:'RR',X:'RR',z:'RL',Z:'RL',Enter:'START',Shift:'SEL'};
 addEventListener('keydown',e=>{const k=KM[e.key];if(!k)return;if(cur&&e.target.closest&&e.target.closest('input,select,button'))return;e.preventDefault();if(e.repeat)return;unlockAudio();press(k)});
 addEventListener('keyup',e=>{const k=KM[e.key];if(k)release(k)});
 
