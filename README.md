@@ -4,11 +4,12 @@ Blockspel för två i Game Boy-stil. Två telefoner kopplas ihop med en rumskod 
 
 ## Så funkar länken
 
-Telefonerna pratar direkt med varandra över WebRTC via [PeerJS](https://peerjs.com/) (vendor/peerjs.min.js, MIT). Den gratis publika PeerJS-tjänsten används bara för att hitta varandra; själva spelet går direkt mellan enheterna.
+Telefonerna kopplas ihop via [Ably](https://ably.com/) (färdig realtidstjänst, gratisnivå), så ingen egen server behövs och det fungerar oavsett nät.
 
-- Den som först skriver en kod blir värd (id `blockduell-<kod>`), den andra ansluter till den.
-- Varje sida skickar sitt eget tillstånd (bräde, status, antal skickade rader) tio gånger i sekunden och hela tillståndet varje sekund.
+- Båda går med i kanalen `blockduell:<kod>`.
+- Varje sida skickar sitt eget tillstånd (bräde, status, antal skickade rader): små ändringar högst fem gånger i sekunden och hela tillståndet varannan sekund. Takten hålls låg eftersom Ably räknar varje meddelande.
 - Båda får samma bitsekvens: frön från båda spelarna kombineras.
+- API-nyckeln ligger i `index.html` och är begränsad till publish/subscribe på `blockduell:*`.
 
 ## Publicera
 
@@ -22,5 +23,4 @@ Allt är statiska filer. Kräver HTTPS för att kunna installeras som app.
 
 ## Testa lokalt
 
-Kör en egen signalserver (`npx peerjs --port 9000`) och öppna
-`index.html?test&peerhost=127.0.0.1&peerport=9000` i två fönster.
+Öppna `index.html?test` i två flikar. Med `?test` exponeras `window.__bd` för automatiska tester.

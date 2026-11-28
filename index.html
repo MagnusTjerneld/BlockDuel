@@ -179,7 +179,7 @@ body.full .pad{grid-area:pad;display:grid;grid-template-columns:1fr 1fr;gap:16px
   <p class="help">← → flytta · ↓ snabbare · ↑ eller mellanslag släpp · X/Z vrid · Enter paus</p>
 </div>
 
-<script src="vendor/peerjs.min.js"></script>
+<script src="vendor/ably.min.js"></script>
 <script>
 {
 const W=10,H=18,L=['#9bbc0f','#8bac0f','#306230','#0f380f'];
@@ -242,43 +242,44 @@ function boardStr(){const a=G.grid.slice();if(G.cur)for(const [x,y] of cellsOf(G
 function toast(s){toastS=s;toastT=1200}
 
 /* ---------- link (room) ---------- */
-/* Direct link between two devices: WebRTC through PeerJS. The first device with a code claims
-   the id "blockduell-<code>" and waits; the second finds it taken and connects to it. Each side
-   sends its own absolute state; the other side keeps the latest copy. */
+/* Link between the two devices through Ably (hosted realtime pub/sub, no server of our own).
+   Both join the channel "blockduell:<code>". Each side publishes its own absolute state: small
+   patches at most 5 times a second and the full state every 2 seconds; the other side keeps the
+   latest copy. Ably counts each publish and each delivery, so the rates are kept low. */
+const ABLY_KEY='LNpnew.hvLT0A:nqo9iWcMBuFfPMdrsxAzUPHzMBfKK44H3MiP_jC_jhk';
 let NR=null,patch={},oppPeer=null,myW=0,opW=0,lostT=0,roomCode='',linkErr='',joining=false,lastRecv=0,opp=null,lastFull=0;
 const me={app:'bd',n:'',st:'lobby',seed:0,g:0,sent:0,b:'',l:0,lv:0,rule:'all'};
 const QS=new URLSearchParams(location.search);
-const PEER_OPTS=QS.get('peerhost')?{host:QS.get('peerhost'),port:+QS.get('peerport')||9000,path:'/',secure:false}:{};
+const myId='p'+rnd32().toString(36)+rnd32().toString(36);
 function setMe(p){Object.assign(me,p);Object.assign(patch,p)}
-const linkOpen=()=>!!(NR&&NR.conn&&NR.conn.open);
-function linkSend(d){try{NR.conn.send(d);return true}catch(e){linkErr='sänd';return false}}
+const linkOpen=()=>!!(NR&&NR.state==='attached');
+function linkSend(d){try{Promise.resolve(NR.ch.publish('s',d)).catch(e=>{linkErr='sänd '+String(e&&e.code||'')});return true}catch(e){linkErr='sänd';return false}}
 setInterval(()=>{if(!linkOpen())return;
   if(G&&mode==='vs'&&me.st==='play'&&!G.over){const b=boardStr();if(b!==me.b)setMe({b})}
   const now=Date.now();
-  if(now-lastFull>1000){lastFull=now;patch={};linkSend({...me,full:1});return}
-  if(!Object.keys(patch).length)return;const p=patch;patch={};if(!linkSend(p))patch={...p,...patch}},100);
-function onData(d){if(!d||typeof d!=='object')return;lastRecv=Date.now();
+  if(now-lastFull>2000){lastFull=now;patch={};linkSend({...me,full:1});return}
+  if(!Object.keys(patch).length)return;const p=patch;patch={};if(!linkSend(p))patch={...p,...patch}},200);
+function onData(d,from){if(!d||typeof d!=='object'||typeof from!=='string')return;
+  if(from!==oppPeer){if(opp&&Date.now()-lastRecv<6000)return;oppPeer=from;opp=null;myW=opW=0}
+  lastRecv=Date.now();
+  if(d.bye){opp=null;return}
   if(d.full){if(d.app!=='bd')return;opp={...d}}else if(opp)opp={...opp,...d}}
-function attach(c){if(NR.conn&&NR.conn!==c){try{NR.conn.close()}catch(e){}}NR.conn=c;
-  c.on('open',()=>{linkErr='';opp=null;lastRecv=Date.now();lastFull=0});
-  c.on('data',onData);
-  c.on('close',()=>{if(NR&&NR.conn===c){NR.conn=null;opp=null}});
-  c.on('error',e=>{linkErr=String(e&&e.type||'kanal')})}
-function openLink(code){const id='blockduell-'+code.toLowerCase();
-  const n={peer:null,conn:null,role:'',code};NR=n;joining=true;
-  const host=new Peer(id,PEER_OPTS);n.peer=host;n.role='värd';
-  host.on('open',()=>{if(NR!==n)return;joining=false;linkErr=''});
-  host.on('connection',c=>{if(NR!==n){c.close();return}if(NR.conn&&NR.conn.open&&NR.conn.peer!==c.peer&&Date.now()-lastRecv<4000){c.on('open',()=>c.close());return}attach(c)});
-  host.on('disconnected',()=>{if(NR===n&&!host.destroyed)try{host.reconnect()}catch(e){}});
-  host.on('error',e=>{if(NR!==n)return;const t=String(e&&e.type||'fel');
-    if(t==='unavailable-id'){host.destroy();n.role='gäst';const g=new Peer(PEER_OPTS);n.peer=g;
-      g.on('open',()=>{if(NR!==n)return;joining=false;attach(g.connect(id,{reliable:true}))});
-      g.on('disconnected',()=>{if(NR===n&&!g.destroyed)try{g.reconnect()}catch(e){}});
-      g.on('error',e2=>{if(NR!==n)return;joining=false;const t2=String(e2&&e2.type||'fel');linkErr=t2==='peer-unavailable'?'värden borta':t2})}
-    else{joining=false;linkErr=t==='network'||t==='server-error'||t==='socket-error'?'nät':t}})}
-function closeLink(){const n=NR;NR=null;opp=null;if(n){try{n.conn&&n.conn.close()}catch(e){}try{n.peer&&n.peer.destroy()}catch(e){}}}
-function getOpp(){if(!linkOpen()||!opp)return null;if(Date.now()-lastRecv>6000)return null;
-  const id=NR.conn.peer;if(id!==oppPeer){oppPeer=id;myW=opW=0}return opp}
+function openLink(code){
+  const n={code,state:'connecting',ably:null,ch:null};NR=n;joining=true;linkErr='';
+  try{n.ably=new Ably.Realtime({key:ABLY_KEY,clientId:myId,echoMessages:false})}catch(e){n.state='failed';joining=false;linkErr='ably';return}
+  n.ably.connection.on(s=>{if(NR!==n)return;const c=s.current,code=s.reason&&s.reason.code;
+    if(c==='failed'){n.state='failed';joining=false;linkErr=code>=40100&&code<40200?'nyckel':'ably '+(code||'')}
+    else if(c==='suspended'){n.state='failed';joining=false;linkErr='nät'}
+    else if(c==='disconnected')linkErr='nät';
+    else if(c==='connected'&&n.state==='attached')linkErr=''});
+  n.ch=n.ably.channels.get('blockduell:'+code.toLowerCase());
+  Promise.resolve(n.ch.subscribe('s',m=>{if(NR!==n||m.clientId===myId)return;onData(m.data,m.clientId)}))
+    .then(()=>{if(NR!==n)return;n.state='attached';joining=false;linkErr='';lastFull=0},
+          e=>{if(NR!==n)return;n.state='failed';joining=false;const c=e&&e.code;linkErr=c>=40100&&c<40200?'nyckel':'kanal '+(c||'')})}
+function closeLink(){const n=NR;NR=null;opp=null;if(!n)return;
+  try{if(n.state==='attached')Promise.resolve(n.ch.publish('s',{bye:1})).catch(()=>{})}catch(e){}
+  setTimeout(()=>{try{n.ably&&n.ably.close()}catch(e){}},300)}
+function getOpp(){if(!linkOpen()||!opp)return null;if(Date.now()-lastRecv>6000)return null;return opp}
 function startVs(g){setMe({st:'play',g,sent:0,l:0,b:''});newGame(g,me.lv,'vs');cd=3000;paused=false;lostT=0;show(null)}
 function netTick(dt){if(mode!=='vs')return;const o=getOpp();
   $('led').classList.toggle('on',!!o);
@@ -291,11 +292,11 @@ function netTick(dt){if(mode!=='vs')return;const o=getOpp();
 const RULES={all:'1 RAD = 1 RAD',gb:'GAME BOY-REGEL'};
 function setText(id,t){const e=$(id);if(e.textContent!==t)e.textContent=t}
 function roomUI(o){
-  const dead=!NR||(linkErr&&!linkOpen()&&!joining);
+  const dead=!NR||NR.state==='failed';
   setText('bReady',dead?'ANSLUT':joining?'VÄNTA…':me.st==='ready'?'AVBRYT':'REDO');
-  setText('linkS','LÄNK: '+(linkOpen()?'ANSLUTEN':linkErr?'FEL '+linkErr:joining||!NR?'ANSLUTER':NR.role==='värd'?'VÄNTAR':'ANSLUTER'));
-  if(dead){setText('oppLine','MOT: …');setText('roomS',linkErr==='nät'?'Ingen kontakt med kopplingstjänsten. Kolla nätet och tryck ANSLUT.':'Tryck ANSLUT för att försöka igen.');return}
-  if(!o){setText('oppLine','MOT: ingen än');setText('roomS',linkOpen()?'Ansluter…':'Väntar. Den andra skriver koden '+roomCode+'.');return}
+  setText('linkS','LÄNK: '+(linkOpen()?(o?'ANSLUTEN':'I RUMMET'):dead?'FEL '+(linkErr||'?'):linkErr?'ÅTERANSLUTER':'ANSLUTER'));
+  if(dead){setText('oppLine','MOT: …');setText('roomS',linkErr==='nyckel'?'Nyckeln till kopplingstjänsten godtas inte.':linkErr==='nät'?'Ingen kontakt med kopplingstjänsten. Kolla nätet och tryck ANSLUT.':'Tryck ANSLUT för att försöka igen.');return}
+  if(!o){setText('oppLine','MOT: ingen än');setText('roomS',linkOpen()?'Väntar. Den andra skriver koden '+roomCode+'.':'Ansluter…');return}
   const on=str(o.n,8)||'MOTSPELARE';setText('oppLine','MOT: '+on+' (NIVÅ '+num(o.lv)+')');
   let s;
   if(str(o.rule,4)!==me.rule)s=on+' har valt '+(RULES[str(o.rule,4)]||'annan regel')+'. Välj samma.';
@@ -306,7 +307,7 @@ function roomUI(o){
 async function joinRoom(){const code=$('code').value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);if(code.length<3){$('code').focus();return}
   if(joining&&NR)return;roomCode=code;store.set('code',code);$('roomT').textContent='RUM '+code;me.st='lobby';linkErr='';show('s-room');
   closeLink();oppPeer=null;myW=opW=0;Object.assign(me,{n:myName(),lv:lvSel(),rule:$('rule').value,st:'lobby'});patch={};
-  if(typeof Peer!=='function'){linkErr='bibliotek';roomUI(null);return}
+  if(typeof Ably!=='object'&&typeof Ably!=='function'){linkErr='bibliotek';roomUI(null);return}
   openLink(code);roomUI(null)}
 function leaveRoom(){closeLink();patch={};me.st='lobby';G=null;mode='menu';joining=false;$('led').classList.remove('on');show('s-menu')}
 
@@ -328,7 +329,7 @@ $('bNew').onclick=()=>{$('code').value=newCode()};
 $('bGo').onclick=joinRoom;
 $('code').addEventListener('keydown',e=>{if(e.key==='Enter')joinRoom()});
 $('bBack').onclick=()=>{mode='menu';show('s-menu')};
-$('bReady').onclick=()=>{if(!NR||(!linkOpen()&&linkErr&&!joining)){joinRoom();return}if(!linkOpen())return;setMe(me.st==='ready'?{st:'lobby'}:{st:'ready',seed:rnd32(),n:myName(),lv:lvSel(),rule:$('rule').value})};
+$('bReady').onclick=()=>{if(!NR||NR.state==='failed'){joinRoom();return}if(!linkOpen())return;setMe(me.st==='ready'?{st:'lobby'}:{st:'ready',seed:rnd32(),n:myName(),lv:lvSel(),rule:$('rule').value})};
 $('bLeave').onclick=leaveRoom;
 $('bAgain').onclick=again;
 $('bMenu').onclick=()=>{if(mode==='vs')leaveRoom();else{G=null;mode='menu';show('s-menu')}};
