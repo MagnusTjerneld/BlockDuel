@@ -129,7 +129,7 @@ html,body{touch-action:none;overscroll-behavior:none}
           <input id="name" maxlength="8" placeholder="NAMN" autocomplete="off" aria-label="Ditt namn">
           <select id="lv" aria-label="Startnivå"></select>
         </div>
-        <div class="row"><button class="p" id="bVs">2 SPELARE</button><button id="bSolo">TRÄNA</button></div>
+        <div class="row"><button class="p" id="bVs">2 SPELARE</button><button id="bSolo">1 SPELARE</button></div>
         <p class="sm" id="menuNote">Rensa rader så får den andra skräprader.</p>
       </div>
 
@@ -258,7 +258,7 @@ function toast(s){toastS=s;toastT=1200}
    Both join the channel "blockduell:<code>". Each side publishes its own absolute state: small
    patches at most 5 times a second and the full state every 2 seconds; the other side keeps the
    latest copy. Ably counts each publish and each delivery, so the rates are kept low. */
-const SWV='v15';
+const SWV='v17';
 const ABLY_KEY='LNpnew.hvLT0A:nqo9iWcMBuFfPMdrsxAzUPHzMBfKK44H3MiP_jC_jhk';
 let copiedUntil=0,linkMsg='',NR=null,patch={},oppPeer=null,myW=0,opW=0,lostT=0,roomCode='',linkErr='',joining=false,lastRecv=0,opp=null,lastFull=0;
 const me={app:'bd',n:'',st:'lobby',seed:0,g:0,sent:0,b:'',l:0,lv:0,rule:'all'};
@@ -270,7 +270,7 @@ function setMe(p){Object.assign(me,p);Object.assign(patch,p)}
 const linkOpen=()=>!!(NR&&NR.state==='attached');
 function linkSend(d){try{Promise.resolve(NR.ch.publish('s',d)).catch(e=>{linkErr='sänd '+String(e&&e.code||'')});return true}catch(e){linkErr='sänd';return false}}
 setInterval(()=>{if(!linkOpen())return;
-  if(G&&mode==='vs'&&me.st==='play'&&!G.over){const b=boardStr();if(b!==me.b)setMe({b})}
+  if(G&&mode==='vs'&&me.st==='play'&&!G.over){const b=boardStr();if(b!==me.b)setMe({b});const h=stackH();if(h!==me.h)setMe({h})}
   const now=Date.now();
   if(now-lastFull>2000){lastFull=now;patch={};linkSend({...me,full:1});return}
   if(!Object.keys(patch).length)return;const p=patch;patch={};if(!linkSend(p))patch={...p,...patch}},200);
@@ -296,7 +296,7 @@ function closeLink(){const n=NR;NR=null;opp=null;if(!n)return;
   try{if(n.state==='attached')Promise.resolve(n.ch.publish('s',{bye:1})).catch(()=>{})}catch(e){}
   setTimeout(()=>{try{n.ably&&n.ably.close()}catch(e){}},300)}
 function getOpp(){if(!linkOpen()||!opp)return null;if(Date.now()-lastRecv>6000)return null;return opp}
-function startVs(g){setMe({st:'play',g,sent:0,l:0,b:''});newGame(g,me.lv,'vs');cd=3000;paused=false;lostT=0;show(null)}
+function startVs(g){setMe({st:'play',g,sent:0,l:0,b:'',h:0});newGame(g,me.lv,'vs');cd=3000;paused=false;lostT=0;show(null)}
 function netTick(dt){if(mode!=='vs')return;const o=getOpp();
   $('led').classList.toggle('on',!!o);
   if(me.st==='ready'&&o){const os=num(o.seed),g=combine(me.seed,os);
@@ -420,37 +420,51 @@ function panelTall(now,o){
     const w=myW+'-'+opW;txt('VINST',100,128,3,'center',6);txt(w,100,w.length>4?137:135,3,'center',w.length>4?6:8)}
   else if(G){txt('POÄNG',100,26,3,'center',6);txt(String(G.score),100,35,3,'center',6);txt('BÄST',100,50,3,'center',6);txt(String(Math.max(store.get('best',0),G.score)),100,59,3,'center',6);for(let i=0;i<3;i++)cell(86+i*10,72+(i%2)*4,i+5)}
   if(G){txt('RAD',100,94,3,'center',6);txt(String(G.lines),100,101,3,'center');txt('NIVÅ',100,111,3,'center',6);txt(String(G.lv),100,118,3,'center')}}
+/* Game Boy brick wall tile, 8x8 */
+function brick(X,Y){f(2,X,Y,8,8);f(3,X,Y+3,8,1);f(3,X,Y+7,8,1);f(3,X+3,Y,1,3);f(3,X+7,Y+4,1,3);f(1,X,Y,3,1);f(1,X+4,Y+4,3,1)}
+/* Highest filled row of the opponent's board string, as a height in rows (0..18) */
+function oppHeight(o){return o&&num(o.g)===me.g?Math.max(0,Math.min(H,num(o.h))):0}
+/* My stack height in rows, without the falling piece */
+function stackH(){if(!G)return 0;for(let i=0;i<W*H;i++)if(G.grid[i])return H-(i/W|0);return 0}
+function drawBoard(now){
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)f(1,x*8+3,y*8+3,2,2);
+  if(!G)return;const fl=G.clearing&&((G.clearT/64|0)%2);
+  for(let y=0;y<H;y++){const clr=G.clearing&&G.clearing.includes(y);for(let x=0;x<W;x++){const t=G.grid[y*W+x];if(!t)continue;if(clr&&fl)f(0,x*8,y*8,8,8);else cell(x*8,y*8,t)}}
+  if(G.cur){let g=G.cur;while(fits({...g,y:g.y+1}))g={...g,y:g.y+1};
+    if(g.y!==G.cur.y)for(const [x,y] of cellsOf(g))if(y>=0){f(2,x*8,y*8,8,1);f(2,x*8,y*8+7,8,1);f(2,x*8,y*8,1,8);f(2,x*8+7,y*8,1,8)}
+    for(const [x,y] of cellsOf(G.cur))if(y>=0)cell(x*8,y*8,G.cur.t)}
+  if(cd>0){f(3,22,52,36,36);f(0,24,54,32,32);txt(String(Math.ceil(cd/1000)),41,62,3,'center',16)}
+  if(toastT>0){f(3,2,118,76,14);txt(toastS,40,121,0,'center')}}
+/* Handheld view, laid out like Game Boy Tetris: brick wall (2 tiles), playfield (10 tiles),
+   brick wall (1 tile), info panel (7 tiles, 35%). In 2 players the left wall doubles as the
+   meter for the opponent's stack height, and the right wall blinks with incoming rows. */
+function renderClassic(now,o){
+  for(let y=0;y<144;y+=8){brick(0,y);brick(8,y);brick(96,y)}
+  if(mode==='vs'&&o){const h=oppHeight(o)*8;if(h){f(0,2,144-h,12,h);f(3,4,144-h+2,8,Math.max(0,h-2))}}
+  if(G&&G.pend){const h=Math.min(144,G.pend*8);if((now/150|0)%2)f(3,96,144-h,8,h);else f(0,97,144-h,6,h)}
+  ctx.save();ctx.translate(16,0);drawBoard(now);ctx.restore();
+  f(1,104,0,56,144);const X=107,R=157,C=132;
+  if(mode==='vs'){
+    txt(o?(str(o.n,9)||'MOTSPEL'):'VÄNTAR',C,3,3,'center',6);
+    f(3,116,11,32,56);f(0,117,12,30,54);
+    const b=o&&num(o.g)===me.g?str(o.b,W*H):'';for(let i=0;i<b.length;i++){const t=+b[i];if(t>0)mini(t,117+(i%W)*3,12+(i/W|0)*3,3)}
+    if(isKO(o)){f(3,118,34,28,12);txt('KO',C,36,0,'center')}
+    txt('VINST',X,72,3,'left',6);txt(myW+'-'+opW,R,79,3,'right');
+  }else if(G){
+    txt('POÄNG',X,4,3,'left',6);txt(String(G.score),R,12,3,'right');
+    txt('BÄST',X,28,3,'left',6);txt(String(Math.max(store.get('best',0),G.score)),R,36,3,'right');
+    for(let i=0;i<3;i++)cell(110+i*14,56+(i%2)*6,i+5);
+  }
+  if(G){txt('NIVÅ',X,90,3,'left',6);txt(String(G.lv),R,89,3,'right');txt('RADER',X,101,3,'left',6);txt(String(G.lines),R,100,3,'right');
+    txt('NÄSTA',C,112,3,'center',6);f(3,112,119,40,22);f(0,113,120,38,20);nextAt(113,120,38,20,8)}}
 function render(now){
   ctx.setTransform(S,0,0,S,0,0);f(0,0,0,LW,144);
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++)f(1,x*8+3,y*8+3,2,2);
-  if(G){const fl=G.clearing&&((G.clearT/64|0)%2);
-    for(let y=0;y<H;y++){const clr=G.clearing&&G.clearing.includes(y);for(let x=0;x<W;x++){const t=G.grid[y*W+x];if(!t)continue;if(clr&&fl)f(0,x*8,y*8,8,8);else cell(x*8,y*8,t)}}
-    if(G.cur){let g=G.cur;while(fits({...g,y:g.y+1}))g={...g,y:g.y+1};
-      if(g.y!==G.cur.y)for(const [x,y] of cellsOf(g))if(y>=0){f(2,x*8,y*8,8,1);f(2,x*8,y*8+7,8,1);f(2,x*8,y*8,1,8);f(2,x*8+7,y*8,1,8)}
-      for(const [x,y] of cellsOf(G.cur))if(y>=0)cell(x*8,y*8,G.cur.t)}}
+  const o=mode==='vs'?getOpp():null;
+  if(LW===160){renderClassic(now,o);return}
+  drawBoard(now);
   f(2,80,0,3,144);
   if(G&&G.pend){const h=Math.min(144,G.pend*8);f(((now/150|0)%2)?3:0,80,144-h,3,h)}
-  const o=mode==='vs'?getOpp():null;
-  if(LW!==160)panelTall(now,o);else{
-  f(1,83,0,77,144);
-  if(mode==='vs'){
-    txt(o?(str(o.n,8)||'MOTSPEL'):'VÄNTAR',86,4);
-    f(3,100,13,42,74);f(0,101,14,40,72);
-    const b=o&&num(o.g)===me.g?str(o.b,W*H):'';
-    for(let i=0;i<b.length;i++){const t=+b[i];if(t>0)f(t===8||t%2?3:2,101+(i%W)*4,14+(i/W|0)*4,4,4)}
-    if(o&&num(o.g)===me.g&&o.st==='over'&&G&&G.over){f(3,104,44,34,12);txt('KO',121,46,0,'center')}
-    txt('VINST',86,112);txt(myW+'-'+opW,157,112,3,'right');
-  }else if(G){
-    txt('POÄNG',86,4);txt(String(G.score),157,15,3,'right');
-    txt('BÄST',86,32);txt(String(Math.max(store.get('best',0),G.score)),157,43,3,'right');
-    for(let i=0;i<4;i++)cell(92+i*14,62+(i%2)*6,i+1);
-  }
-  if(G){txt('RAD',86,92);txt(String(G.lines),157,92,3,'right');txt('NIVÅ',86,102);txt(String(G.lv),157,102,3,'right');
-    f(3,104,121,40,22);f(0,105,122,38,20);
-    const nc=PC[G.next-1][0],mx=Math.min(...nc.map(c=>c[0])),my=Math.min(...nc.map(c=>c[1])),w=Math.max(...nc.map(c=>c[0]))-mx+1,h=Math.max(...nc.map(c=>c[1]))-my+1;
-    const ox=105+Math.round((38-w*8)/2),oy=122+Math.round((20-h*8)/2);for(const [x,y] of nc)cell(ox+(x-mx)*8,oy+(y-my)*8,G.next)}}
-  if(cd>0){f(3,22,52,36,36);f(0,24,54,32,32);txt(String(Math.ceil(cd/1000)),41,62,3,'center',16)}
-  if(toastT>0){f(3,2,118,76,14);txt(toastS,40,121,0,'center')}
+  panelTall(now,o);
 }
 
 /* ---------- loop ---------- */
