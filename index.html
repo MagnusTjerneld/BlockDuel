@@ -266,7 +266,7 @@ function onData(d,from){if(!d||typeof d!=='object'||typeof from!=='string')retur
   if(d.full){if(d.app!=='bd')return;opp={...d}}else if(opp)opp={...opp,...d}}
 function openLink(code){
   const n={code,state:'connecting',ably:null,ch:null};NR=n;joining=true;linkErr='';linkMsg='';
-  try{n.ably=new Ably.Realtime({key:ABLY_KEY,clientId:myId,useTokenAuth:true,echoMessages:false})}catch(e){n.state='failed';joining=false;linkErr='ably';return}
+  try{n.ably=new Ably.Realtime({key:ABLY_KEY,clientId:myId,useTokenAuth:true,queryTime:true,echoMessages:false})}catch(e){n.state='failed';joining=false;linkErr='ably';return}
   n.ably.connection.on(s=>{if(NR!==n)return;const c=s.current,r=s.reason||{},code=r.code||r.statusCode||'';
     if(r.message)linkMsg=String(r.message).slice(0,140);
     if(c==='failed'){n.state='failed';joining=false;linkErr=code>=40100&&code<40200?'nyckel '+code:'ably '+code}
