@@ -180,7 +180,7 @@ body.full .pad{grid-area:pad;display:grid;grid-template-columns:1fr 1fr;gap:16px
   <p class="help">← → flytta · ↓ snabbare · ↑ eller mellanslag släpp · X/Z vrid · Enter paus</p>
 </div>
 
-<script src="vendor/ably.min.js"></script>
+<script src="vendor/ably-pubsub-device-3.3.0.min.js"></script>
 <script>
 {
 const W=10,H=18,L=['#9bbc0f','#8bac0f','#306230','#0f380f'];
@@ -247,7 +247,7 @@ function toast(s){toastS=s;toastT=1200}
    Both join the channel "blockduell:<code>". Each side publishes its own absolute state: small
    patches at most 5 times a second and the full state every 2 seconds; the other side keeps the
    latest copy. Ably counts each publish and each delivery, so the rates are kept low. */
-const SWV='v8';
+const SWV='v9';
 const ABLY_KEY='LNpnew.hvLT0A:nqo9iWcMBuFfPMdrsxAzUPHzMBfKK44H3MiP_jC_jhk';
 let copiedUntil=0,linkMsg='',NR=null,patch={},oppPeer=null,myW=0,opW=0,lostT=0,roomCode='',linkErr='',joining=false,lastRecv=0,opp=null,lastFull=0;
 const me={app:'bd',n:'',st:'lobby',seed:0,g:0,sent:0,b:'',l:0,lv:0,rule:'all'};
