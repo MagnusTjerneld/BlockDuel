@@ -14,7 +14,7 @@ Telefonerna pratar direkt med varandra över WebRTC via [PeerJS](https://peerjs.
 
 Allt är statiska filer. Kräver HTTPS för att kunna installeras som app.
 
-**GitHub Pages:** lägg filerna i ett publikt repo, Settings → Pages → Deploy from a branch → `main` / root.
+**GitHub Pages:** publiceras av `.github/workflows/pages.yml` vid varje push till `main`. Engångsinställning: Settings → Pages → Source: GitHub Actions.
 
 ## Uppdatera
 
