@@ -91,13 +91,22 @@ body.full .lcd{width:min(100%,calc((100vh - 240px)*118/144));width:min(100%,calc
 body.full .bar{grid-area:bar;display:flex;gap:1.2vh;width:100%;max-width:calc(100dvh*.62);margin:0 auto}
 body.full .pad{grid-area:pad;display:grid;grid-template-columns:1fr 1fr;gap:2vh;width:100%;max-width:calc(100dvh*.62);margin:0 auto}
 .bar button{flex:1;min-height:clamp(44px,5.5vh,110px);border:0;border-radius:1.4vh;background:var(--l2);color:var(--l0);font:clamp(10px,1.45vh,28px) "Press Start 2P",monospace;cursor:pointer}
-.cl{display:grid;grid-template-columns:1fr 1fr;gap:1vh}.cl .w{grid-column:1/-1}
-.pad button{min-height:clamp(64px,9vh,220px);border:0;border-radius:2vh;background:var(--l1);color:var(--l3);box-shadow:0 .5vh 0 var(--l2);display:grid;place-items:center;font:clamp(12px,1.6vh,32px) "Press Start 2P",monospace;cursor:pointer;touch-action:none}
+/* Thumb pads. Left: tall left/right columns with soft drop between, slide the thumb across them.
+   Right: the most used button (rotate right) is the biggest and sits under the thumb. */
+.cl{display:grid;gap:1.1vh;grid-template-rows:repeat(2,clamp(60px,10vh,200px))}
+.mv{grid-template-columns:1fr .8fr 1fr;grid-template-areas:"l d r" "l d r"}
+.ac{grid-template-columns:1fr 1.3fr;grid-template-areas:"rl rr" "dr rr"}
+.cl .l{grid-area:l}.cl .d{grid-area:d;align-items:end;padding-bottom:1.6vh}.cl .r{grid-area:r}
+.cl .rl{grid-area:rl}.cl .dr{grid-area:dr}.cl .rr{grid-area:rr;background:var(--l0)}
+.mv svg{width:clamp(30px,4.8vh,90px);height:clamp(30px,4.8vh,90px)}
+.cl .rr svg{width:clamp(36px,6vh,110px);height:clamp(36px,6vh,110px)}
+.pad button{height:100%;min-height:0;border:0;border-radius:2vh;background:var(--l1);color:var(--l3);box-shadow:0 .5vh 0 var(--l2);display:grid;place-items:center;font:clamp(12px,1.6vh,32px) "Press Start 2P",monospace;cursor:pointer;touch-action:none}
 .pad button svg{width:clamp(28px,4.2vh,80px);height:clamp(28px,4.2vh,80px);fill:currentColor}
 .pad button.on,.bar button.on{transform:translateY(3px);box-shadow:0 1px 0 var(--l2)}
 @media (orientation:landscape) and (max-height:620px){
   body.full .gb{grid-template:"bar bar bar" auto "cl scr cr" minmax(0,1fr)/minmax(0,1fr) auto minmax(0,1fr)}
-  body.full .pad{display:contents}body.full .cl{align-self:end;max-width:260px;width:100%}
+  body.full .pad{display:contents}body.full .cl{align-self:end;max-width:300px;width:100%;grid-template-rows:repeat(2,clamp(60px,20vh,140px))}
+  body.full .bar{max-width:none}
   body.full .cl:first-child{grid-area:cl;justify-self:start}body.full .cl:last-child{grid-area:cr;justify-self:end}
   body.full .lcd{width:calc((100vh - 90px)*118/144);width:calc((100dvh - 90px)*118/144)}}
 /* Fixed page scale: no pinch, double-tap or pull gestures anywhere (Android Chrome/Edge honour touch-action) */
@@ -167,15 +176,15 @@ html,body{touch-action:none;overscroll-behavior:none}
     <div class="ss"><button data-k="SEL" data-l="LJUD" aria-label="Ljud av/på"></button><button data-k="START" data-l="START" aria-label="Start/paus"></button></div>
   </div>
   <div class="pad">
-    <div class="cl">
-      <button data-k="L" aria-label="Vänster"><svg viewBox="0 0 24 24"><path d="M16 4 6 12l10 8z"/></svg></button>
-      <button data-k="R" aria-label="Höger"><svg viewBox="0 0 24 24"><path d="M8 4l10 8-10 8z"/></svg></button>
-      <button data-k="D" class="w" aria-label="Snabbare ner"><svg viewBox="0 0 24 24"><path d="M4 8l8 10 8-10z"/></svg></button>
+    <div class="cl mv">
+      <button data-k="L" class="l" aria-label="Vänster"><svg viewBox="0 0 24 24"><path d="M16 4 6 12l10 8z"/></svg></button>
+      <button data-k="D" class="d" aria-label="Snabbare ner"><svg viewBox="0 0 24 24"><path d="M4 8l8 10 8-10z"/></svg></button>
+      <button data-k="R" class="r" aria-label="Höger"><svg viewBox="0 0 24 24"><path d="M8 4l10 8-10 8z"/></svg></button>
     </div>
-    <div class="cl">
-      <button data-k="RL" aria-label="Vrid vänster"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 7-7" fill="none" stroke="currentColor" stroke-width="3"/><path d="M12 0.5 6.5 5 12 9.5z"/></svg></button>
-      <button data-k="RR" aria-label="Vrid höger"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-7-7" fill="none" stroke="currentColor" stroke-width="3"/><path d="M12 0.5 17.5 5 12 9.5z"/></svg></button>
-      <button data-k="DROP" class="w" aria-label="Släpp">SLÄPP</button>
+    <div class="cl ac">
+      <button data-k="RL" class="rl" aria-label="Vrid vänster"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 7-7" fill="none" stroke="currentColor" stroke-width="3"/><path d="M12 0.5 6.5 5 12 9.5z"/></svg></button>
+      <button data-k="DROP" class="dr" aria-label="Släpp">SLÄPP</button>
+      <button data-k="RR" class="rr" aria-label="Vrid höger"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-7-7" fill="none" stroke="currentColor" stroke-width="3"/><path d="M12 0.5 17.5 5 12 9.5z"/></svg></button>
     </div>
   </div>
   <div class="grill"><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -249,7 +258,7 @@ function toast(s){toastS=s;toastT=1200}
    Both join the channel "blockduell:<code>". Each side publishes its own absolute state: small
    patches at most 5 times a second and the full state every 2 seconds; the other side keeps the
    latest copy. Ably counts each publish and each delivery, so the rates are kept low. */
-const SWV='v13';
+const SWV='v15';
 const ABLY_KEY='LNpnew.hvLT0A:nqo9iWcMBuFfPMdrsxAzUPHzMBfKK44H3MiP_jC_jhk';
 let copiedUntil=0,linkMsg='',NR=null,patch={},oppPeer=null,myW=0,opW=0,lostT=0,roomCode='',linkErr='',joining=false,lastRecv=0,opp=null,lastFull=0;
 const me={app:'bd',n:'',st:'lobby',seed:0,g:0,sent:0,b:'',l:0,lv:0,rule:'all'};
@@ -359,8 +368,21 @@ function press(k){
   if(k==='L'||k==='R'){const d=k==='L'?-1:1;hold.d=d;hold.t=-170;move(d)}
   else if(k==='D'){G.soft=true;G.fallT=0}else if(k==='DROP')hardDrop();else if(k==='RR')rotate(1);else if(k==='RL')rotate(-1)}
 function release(k){if((k==='L'&&hold.d===-1)||(k==='R'&&hold.d===1))hold.d=0;if(k==='D'&&G)G.soft=false}
-document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;
-  b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add('on');unlockAudio();press(k)});
+/* D-pad and thumb pads: one pointer per finger; a finger held on left, right or down can slide
+   to a neighbour and the press moves with it. Rotate and drop never fire from a slide. */
+const SLIDE=new Set(['L','R','D']),held=new Map();
+const vib=()=>{if(snd&&navigator.vibrate)try{navigator.vibrate(8)}catch(e){}};
+const bOn=b=>{b.classList.add('on');vib();press(b.dataset.k)},bOff=b=>{b.classList.remove('on');release(b.dataset.k)};
+document.querySelectorAll('.pad,.dpad').forEach(g=>{
+  g.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('[data-k]');if(!b||!g.contains(b))return;e.preventDefault();
+    try{g.setPointerCapture(e.pointerId)}catch(_){}unlockAudio();const o=held.get(e.pointerId);if(o)bOff(o);held.set(e.pointerId,b);bOn(b)});
+  g.addEventListener('pointermove',e=>{const b0=held.get(e.pointerId);if(!b0||!SLIDE.has(b0.dataset.k))return;
+    const el=document.elementFromPoint(e.clientX,e.clientY),b=el&&el.closest&&el.closest('[data-k]');
+    if(!b||b===b0||!g.contains(b)||!SLIDE.has(b.dataset.k))return;bOff(b0);held.set(e.pointerId,b);bOn(b)});
+  const up=e=>{const b=held.get(e.pointerId);if(b){held.delete(e.pointerId);bOff(b)}};
+  ['pointerup','pointercancel','lostpointercapture'].forEach(t=>g.addEventListener(t,up))});
+document.querySelectorAll('[data-k]').forEach(b=>{if(b.closest('.pad,.dpad'))return;const k=b.dataset.k;
+  b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add('on');unlockAudio();if(k==='RR'||k==='RL'||k==='DROP')vib();press(k)});
   const up=()=>{if(!b.classList.contains('on'))return;b.classList.remove('on');release(k)};
   ['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,up))});
 document.addEventListener('pointerdown',unlockAudio);
