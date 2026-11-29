@@ -11,6 +11,10 @@ Telefonerna kopplas ihop via [Ably](https://ably.com/), en färdig realtidstjän
 - Båda får samma bitsekvens: frön från båda spelarna kombineras.
 - API-nyckeln ligger i `index.html` och har bara rättigheterna publish och subscribe.
 
+## Topplista
+
+1 spelare har en gemensam topplista i molnet (Ably LiveObjects, kanalen `blockduell:topplista`) och en lista per telefon. De 20 bästa sparas i molnet och de 10 bästa visas. Resultat som görs utan nät köas på telefonen och skickas nästa gång. Ably sparar datan i 90 dagar efter senaste ändringen. Med `?test` används kanalen `blockduell:topptest`.
+
 ## Handkontroll
 
 Bluetooth- eller USB-handkontroller fungerar via webbläsarens Gamepad-stöd (standardlayout), efter knapparnas placering:
@@ -53,7 +57,6 @@ Allt är statiska filer. Kräver HTTPS för att kunna installeras som app.
 
 **Idéer som diskuterats:**
 
-- Gemensam topplista i molnet via Ably LiveObjects (kräver objekträttigheter på nyckeln; data sparas 90 dagar efter senaste uppdatering).
 - Ännu mer originaltrogna regler: ingen skuggbit, vridning utan sidoknuffar, låsning direkt vid landning med kort paus före nästa bit, friare slump i stället för sjupåse, originalets hastighet för att hålla in vänster/höger.
 
 ## Licens
