@@ -23,7 +23,7 @@ Allt är statiska filer. Kräver HTTPS för att kunna installeras som app.
 
 ## Uppdatera
 
-Ändra `VERSION` i `sw.js` vid varje ändring, annars kan telefonerna visa den gamla versionen från cachen.
+Ändra `VERSION` i `sw.js` och `SWV` i `index.html` vid varje ändring. Appen letar efter en ny version varje gång den kommer fram på skärmen (och var 30:e minut) och laddar om sig själv när spelaren är i menyn, aldrig mitt i en omgång. Versionen syns under INSTÄLLNINGAR.
 
 ## Testa lokalt
 
