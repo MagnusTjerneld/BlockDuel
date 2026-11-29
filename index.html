@@ -39,7 +39,6 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Rubik,system-u
 canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 .name{display:flex;align-items:baseline;gap:2.4cqw;margin:4.5% 2% 0;font:800 italic 7.4cqw/1 Rubik,sans-serif;color:var(--ink)}
 .name small{font-size:3cqw;font-weight:700;border:2px solid currentColor;border-radius:99px;padding:.6cqw 2cqw}
-.vbtn{margin-left:auto;align-self:center;min-height:36px;padding:0 3.4cqw;border:2px solid var(--ink);border-radius:99px;background:transparent;color:var(--ink);font:800 italic 3.2cqw Rubik,sans-serif;cursor:pointer}
 .ctl{display:grid;grid-template-columns:1fr 1fr;align-items:center;margin-top:9%}
 .dpad{position:relative;width:35cqw;aspect-ratio:1;margin-left:2cqw}
 .dpad::before{content:"";position:absolute;inset:33.3% 0;background:#2b2a33;border-radius:5px;box-shadow:0 4px 0 #0004}
@@ -137,7 +136,7 @@ html,body{touch-action:none;overscroll-behavior:none}
    the right and START/LJUD below them. Same elements, laid out on a grid. */
 @media (orientation:landscape) and (pointer:coarse),(orientation:landscape) and (max-height:620px){
   body:not(.full) .dev{width:min(100%,calc((100vh - 16px)*1.95));width:min(100%,calc((100dvh - 16px)*1.95));display:grid;
-    grid-template-columns:minmax(0,1fr) minmax(0,1.9fr) minmax(0,1fr);grid-template-areas:"dp bz ab" "dp ft ss";align-items:center;
+    grid-template-columns:minmax(0,1fr) minmax(0,1.9fr) minmax(0,1fr);grid-template-rows:1fr auto auto 1fr auto;grid-template-areas:"dp bz ." "dp bz ab" "dp bz ss" "dp bz ." "dp ft .";align-items:center;
     column-gap:2%;padding:2.2% 3%;border-radius:9% / 16%}
   body:not(.full) .bez{grid-area:bz;padding:1.4cqw 4.5cqw 2.6cqw;border-radius:2cqw 2cqw 7cqw 2cqw}
   body:not(.full) .strip{font-size:1.4cqw;margin-bottom:1.2cqw;gap:1cqw}
@@ -146,13 +145,13 @@ html,body{touch-action:none;overscroll-behavior:none}
   body:not(.full) .ctl{display:contents}
   body:not(.full) .dpad{grid-area:dp;width:17cqw;margin:0;justify-self:center}
   body:not(.full) .ab{grid-area:ab;justify-self:center;margin:0;gap:3cqw}
+  body:not(.full) .dpad{align-self:center}
   body:not(.full) .ab button{width:8.5cqw}
   body:not(.full) .ab button:first-child{margin-top:4cqw}
   body:not(.full) .ab button::after,body:not(.full) .ss button::after{font-size:1.7cqw;top:calc(100% + .8cqw)}
   body:not(.full) .name{grid-area:ft;font-size:3.4cqw;margin:1.4cqw 0 0;gap:1.2cqw}
   body:not(.full) .name small{font-size:1.4cqw;padding:.3cqw 1cqw}
-  body:not(.full) .vbtn{font-size:1.5cqw;min-height:0;padding:.7cqw 1.6cqw}
-  body:not(.full) .ss{grid-area:ss;margin:0;gap:1cqw;justify-self:center;align-self:start}
+  body:not(.full) .ss{grid-area:ss;margin:5cqw 0 0;gap:1cqw;justify-self:center;align-self:start}
   body:not(.full) .ss button{width:9cqw;height:4.5cqw}
   body:not(.full) :is(.grill,.help){display:none}
 }
@@ -242,6 +241,7 @@ html,body{touch-action:none;overscroll-behavior:none}
         <h1 class="mid">INSTÄLLNINGAR</h1>
         <div class="vol"><span>MUSIK</span><button id="musMinus" aria-label="Sänk musiken">-</button><span class="vbar" id="musBar" aria-hidden="true"></span><button id="musPlus" aria-label="Höj musiken">+</button></div>
         <div class="vol"><span>LJUD</span><button id="sfxMinus" aria-label="Sänk ljudeffekterna">-</button><span class="vbar" id="sfxBar" aria-hidden="true"></span><button id="sfxPlus" aria-label="Höj ljudeffekterna">+</button></div>
+        <button class="cyc" id="cView">VY: HANDKONSOL</button>
         <button class="cyc" id="cCloud">DELA TOPPLISTA: AV</button>
         <p class="sm">LJUD-knappen: musik på/av</p>
         <button class="p" id="bSetBack">KLAR</button>
@@ -255,7 +255,7 @@ html,body{touch-action:none;overscroll-behavior:none}
       </div>
     </div>
   </div>
-  <div class="name">Blockduell <small>länk</small><button id="bView" class="vbtn">Stor skärm</button></div>
+  <div class="name">Blockduell</div>
   <div class="ctl">
     <div class="dpad">
       <button data-k="RL" aria-label="Vrid vänster"></button><button data-k="L" aria-label="Vänster"></button>
@@ -339,7 +339,7 @@ function setVol(kind,d){
     if(mGain&&AC){mGain.gain.cancelScheduledValues(AC.currentTime);mGain.gain.setTargetAtTime(musGain(),AC.currentTime,.05)}}
   else{sfxVol=Math.max(0,Math.min(10,sfxVol+d));store.set('sfxVol',sfxVol);beep(523,.08)}
   renderVol()}
-function renderVol(){setText('cCloud','DELA TOPPLISTA: '+(cloudOn?'PÅ':'AV'));for(const [id,v] of [['musBar',musVol],['sfxBar',sfxVol]])document.getElementById(id).innerHTML=Array.from({length:10},(_,i)=>i<v?'<i class="on"></i>':'<i></i>').join('')}
+function renderVol(){setText('cView','VY: '+(LW===160?'HANDKONSOL':'STOR SKÄRM'));setText('cCloud','DELA TOPPLISTA: '+(cloudOn?'PÅ':'AV'));for(const [id,v] of [['musBar',musVol],['sfxBar',sfxVol]])document.getElementById(id).innerHTML=Array.from({length:10},(_,i)=>i<v?'<i class="on"></i>':'<i></i>').join('')}
 function beep(f,d=.05,type='square',v=.04,when=0){if(!snd||!AC||!sfxVol)return;v*=sfxVol/7;try{const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
 const tune=(fs,gap,d,type)=>fs.forEach((f,i)=>beep(f,d,type||'square',.05,i*gap));
 
@@ -468,7 +468,7 @@ function toast(s){toastS=s;toastT=1200}
    Both join the channel "blockduell:<code>". Each side publishes its own absolute state: small
    patches at most 5 times a second and the full state every 2 seconds; the other side keeps the
    latest copy. Ably counts each publish and each delivery, so the rates are kept low. */
-const SWV='v39';
+const SWV='v40';
 /* The Ably key, lightly obfuscated so it is not in plain text (this is not protection: anyone
    can run the page and read it; the key's own permissions are what limit it). */
 const ABLY_KEY=(e=>{const m='blockduell',b=atob(e);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^m.charCodeAt(i%m.length));return o})('LiIfDQ4TW1EUNhooLlkGUhI8G10RVQg5Jh1NLAQPFh0wFDMOODxdFAQYXDAAHTYLXVwwKCE8GgwW');
@@ -613,6 +613,7 @@ $('linkS').onclick=()=>{let st='?';try{st=NR&&NR.ably?NR.ably.connection.state:'
 $('bAgain').onclick=again;
 $('bTop').onclick=()=>{topHl=0;lastEntry='';showTop()};
 $('cCloud').onclick=()=>setCloud(!cloudOn);
+$('cView').onclick=()=>{setView(LW===160);renderVol()};
 $('bTopTab').onclick=()=>{topTab=topTab==='alla'?'tel':'alla';store.set('topTab',topTab);renderTop();
   if(topTab==='alla'){flushPending();cloudOpen().then(()=>{if(cur==='s-top')renderTop()},()=>{if(cur==='s-top')renderTop()})}};$('bTopRes').onclick=showTop;$('bTopBack').onclick=()=>show(topBack);
 $('bNewMatch').onclick=()=>{myW=opW=0;again()};$('bWinMenu').onclick=leaveRoom;
@@ -695,7 +696,7 @@ let S=2,LW=160;
 function fit(){const r=cv.getBoundingClientRect();if(!r.width)return;S=Math.max(1,Math.round(r.width*(devicePixelRatio||1)/LW));cv.width=LW*S;cv.height=144*S;
   const ui=$('ui');ui.style.width=LW*4+'px';ui.style.height='576px';ui.style.transform='scale('+(r.width/(LW*4))+')'}
 function setView(full){document.body.classList.toggle('full',full);LW=full?118:160;store.set('full',full);requestAnimationFrame(fit)}
-$('bView').onclick=()=>setView(true);$('tView').onclick=()=>setView(false);
+$('tView').onclick=()=>setView(false);
 const ro=new ResizeObserver(fit);ro.observe(cv);
 function f(c,x,y,w,h){ctx.fillStyle=L[c];ctx.fillRect(x,y,w,h)}
 function cell(X,Y,t){switch(t){
