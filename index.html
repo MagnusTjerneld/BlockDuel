@@ -228,20 +228,25 @@ const levelFor=(start,lines)=>lines<start*10+10?start:start+1+Math.floor((lines-
 
 /* ---------- sound ---------- */
 let AC=null,snd=true,mus=store.get('mus',true);
-function unlockAudio(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();loadTrack('menu');loadTrack('game')}catch(e){}}
+function unlockAudio(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();preloadMusic()}catch(e){}}
 /* Music: the short theme loops in the menus, the long one while a round is running. Both are
    decoded once and looped with Web Audio. The LJUD button turns music and effects on and off. */
 const MUSIC={menu:'music/menu.mp3',game:'music/ingame.mp3'},mBuf={},mLoad={};
 let mNow=null,mSrc=null,mGain=null;
-function loadTrack(k){if(!AC||mBuf[k]||mLoad[k])return;
-  mLoad[k]=fetch(MUSIC[k]).then(r=>r.arrayBuffer()).then(a=>new Promise((ok,bad)=>AC.decodeAudioData(a,ok,bad))).then(b=>{mBuf[k]=b},()=>{delete mLoad[k]})}
+function loadTrack(k){if(mBuf[k])return Promise.resolve();if(!AC)return Promise.reject();if(mLoad[k])return mLoad[k];
+  return mLoad[k]=fetch(MUSIC[k]).then(r=>r.arrayBuffer()).then(a=>new Promise((ok,bad)=>AC.decodeAudioData(a,ok,bad))).then(b=>{mBuf[k]=b},e=>{delete mLoad[k];throw e})}
+/* Fetch and decode both themes as soon as the page opens (an audio context may be created and
+   decode before the first tap; it only plays after it), menu theme first. */
+let preloading=null;
+function preloadMusic(){if(preloading)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}
+  preloading=loadTrack('menu').catch(()=>{}).then(()=>loadTrack('game')).catch(()=>{preloading=null})}
 function stopMusic(){if(!mSrc)return;const s=mSrc,g=mGain,t=AC.currentTime;mSrc=mGain=null;
   try{g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.25);s.stop(t+.3)}catch(e){}}
 function musicTick(){
   const want=!mus||!musVol||!AC||AC.state!=='running'||document.hidden?null:G&&!G.over?(paused?null:'game'):'menu';
   if(want===mNow&&(!want||mSrc))return;
   stopMusic();mNow=null;if(!want)return;
-  if(!mBuf[want]){loadTrack(want);return}
+  if(!mBuf[want]){loadTrack(want).catch(()=>{});return}
   const t=AC.currentTime,g=AC.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(musGain(),t+.4);g.connect(AC.destination);
   const src=AC.createBufferSource();src.buffer=mBuf[want];src.loop=true;src.connect(g);src.start();mSrc=src;mGain=g;mNow=want}
 /* Volumes 0..10, set under INSTÄLLNINGAR. 7 is the original level. */
@@ -300,7 +305,7 @@ function toast(s){toastS=s;toastT=1200}
    Both join the channel "blockduell:<code>". Each side publishes its own absolute state: small
    patches at most 5 times a second and the full state every 2 seconds; the other side keeps the
    latest copy. Ably counts each publish and each delivery, so the rates are kept low. */
-const SWV='v21';
+const SWV='v22';
 const ABLY_KEY='LNpnew.hvLT0A:nqo9iWcMBuFfPMdrsxAzUPHzMBfKK44H3MiP_jC_jhk';
 let copiedUntil=0,linkMsg='',NR=null,patch={},oppPeer=null,myW=0,opW=0,lostT=0,roomCode='',linkErr='',joining=false,lastRecv=0,opp=null,lastFull=0;
 const me={app:'bd',n:'',st:'lobby',seed:0,g:0,sent:0,b:'',l:0,lv:0,rule:'all'};
@@ -556,6 +561,7 @@ function frame(now){const dt=Math.min(100,now-last);last=now;
     render(now)}catch(e){console.error(e)}
   requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
+preloadMusic();
 setView(!!store.get('full',false));
 setSel(defaultSel());
 if(store.get('code',''))$('code').value=store.get('code','');
