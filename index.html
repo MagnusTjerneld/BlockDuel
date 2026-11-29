@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Blockduell</title>
+<title>Block Duel</title>
 <meta name="theme-color" content="#0f380f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Blockduell">
+<meta name="apple-mobile-web-app-title" content="Block Duel">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -100,7 +100,7 @@ html,body{touch-action:none;overscroll-behavior:none}
 .trophy .s{fill:var(--l3);animation:tw .8s steps(1) infinite}.trophy .s2{animation-delay:.4s}@keyframes tw{50%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.trophy .s{animation:none}}
 #s-room #bCfg{font-size:max(3.4cqw,11px)}
-#s-set{gap:2.6cqw;padding-block:3cqw}
+#s-set{gap:1.9cqw;padding-block:2.4cqw}
 .vol{display:grid;grid-template-columns:5.2em 62px minmax(0,1fr) 62px;gap:2cqw;align-items:center;text-align:left}
 .vol button{padding:0;font-size:max(5cqw,16px)}
 .vbar{display:flex;gap:.8cqw;height:6cqw;min-height:16px}.vbar i{flex:1;min-width:0;background:var(--l0);border:2px solid var(--l3)}.vbar i.on{background:var(--l3)}
@@ -148,47 +148,47 @@ body.padv :is(.ctl,.name,.grill,.help){display:none}
 <body>
 <div class="dev" id="dev">
   <div class="bez">
-    <div class="strip"><span class="led" id="led"></span><i></i><span>LINK · 2 SPELARE</span><i></i></div>
+    <div class="strip"><span class="led" id="led"></span><i></i><span data-i="strip">LINK · 2 SPELARE</span><i></i></div>
     <div class="lcd" id="lcd">
-      <canvas id="cv" width="320" height="288" aria-label="Spelplan"></canvas>
+      <canvas id="cv" width="320" height="288" data-ia="field" aria-label="Spelplan"></canvas>
 
       <div class="ui" id="ui">
       <div class="ov" id="s-menu">
         <div class="stripes"></div>
-        <h1 class="big">BLOCK<br>DUELL</h1>
+        <h1 class="big">BLOCK<br>DUEL</h1>
         <div class="row">
-          <input id="name" maxlength="8" placeholder="DITT NAMN" autocomplete="off" aria-label="Ditt namn">
-          <select id="lv" aria-label="Startnivå"></select>
+          <input id="name" maxlength="8" placeholder="DITT NAMN" data-ip="yourName" data-ia="yourName" autocomplete="off" aria-label="Ditt namn">
+          <select id="lv" data-ia="startLevel" aria-label="Startnivå"></select>
         </div>
-        <div class="row"><button class="p" id="bVs">2 SPELARE</button><button id="bSolo">1 SPELARE</button></div>
+        <div class="row"><button class="p" id="bVs" data-i="p2">2 SPELARE</button><button id="bSolo" data-i="p1">1 SPELARE</button></div>
         <p class="sm hint" id="nameHint"></p>
-        <div class="row lk"><button class="link" id="bTop">TOPPLISTA</button><button class="link" id="bSet">INSTÄLLNINGAR</button></div>
+        <div class="row lk"><button class="link" id="bTop" data-i="top">TOPPLISTA</button><button class="link" id="bSet" data-i="settings">INSTÄLLNINGAR</button></div>
       </div>
 
       <div class="ov" id="s-join">
-        <h1>RUMSKOD</h1>
-        <p class="sm">Ni skriver samma kod på varsin telefon.</p>
-        <input id="code" class="code" maxlength="6" autocomplete="off" aria-label="Rumskod">
-        <div class="row"><button id="bNew">NY KOD</button><button class="p" id="bGo">GÅ IN</button></div>
-        <button class="link" id="bBack">TILLBAKA</button>
+        <h1 data-i="roomCode">RUMSKOD</h1>
+        <p class="sm" data-i="sameCode">Ni skriver samma kod på varsin telefon.</p>
+        <input id="code" class="code" maxlength="6" autocomplete="off" data-ia="roomCode" aria-label="Rumskod">
+        <div class="row"><button id="bNew" data-i="newCode">NY KOD</button><button class="p" id="bGo" data-i="join">GÅ IN</button></div>
+        <button class="link" id="bBack" data-i="back">TILLBAKA</button>
       </div>
 
       <div class="ov" id="s-room">
         <h1 id="roomT">RUM</h1>
         <p id="oppLine">MOT: …</p>
         <p class="sm" id="cfgLine"></p>
-        <button id="bCfg">MATCHINSTÄLLNINGAR</button>
-        <div class="row"><button class="p" id="bReady">REDO</button><button id="bLeave">LÄMNA</button></div>
+        <button id="bCfg" data-i="matchSettings">MATCHINSTÄLLNINGAR</button>
+        <div class="row"><button class="p" id="bReady">REDO</button><button id="bLeave" data-i="leave">LÄMNA</button></div>
         <p class="sm" id="roomS">Ansluter…</p>
-        <button class="sm copy" id="linkS" aria-label="Kopiera länkstatus">LÄNK: …</button>
+        <button class="sm copy" id="linkS" data-ia="copyLink" aria-label="Kopiera länkstatus">LÄNK: …</button>
       </div>
 
       <div class="ov" id="s-res">
         <div class="stripes"></div>
         <h1 class="big" id="resT">DU VANN!</h1>
         <p id="resS" class="pl"></p>
-        <div class="row"><button class="p" id="bAgain">IGEN</button><button id="bMenu">MENY</button></div>
-        <button class="link" id="bTopRes">TOPPLISTA</button>
+        <div class="row"><button class="p" id="bAgain">IGEN</button><button id="bMenu" data-i="menu">MENY</button></div>
+        <button class="link" id="bTopRes" data-i="top">TOPPLISTA</button>
       </div>
 
       <div class="ov" id="s-win">
@@ -203,15 +203,15 @@ body.padv :is(.ctl,.name,.grill,.help){display:none}
         <h1 class="big" id="winT">DU</h1>
         <p id="winL">VANN MATCHEN!</p>
         <p id="winS">2 - 1</p>
-        <div class="row"><button class="p" id="bNewMatch">NY MATCH</button><button id="bWinMenu">MENY</button></div>
+        <div class="row"><button class="p" id="bNewMatch" data-i="newMatch">NY MATCH</button><button id="bWinMenu" data-i="menu">MENY</button></div>
       </div>
 
       <div class="ov" id="s-top">
-        <h1 class="mid">TOPPLISTA</h1>
+        <h1 class="mid" data-i="top">TOPPLISTA</h1>
         <button class="cyc" id="bTopTab">VISA: ALLA</button>
         <ol class="top" id="topL"></ol>
         <p class="sm" id="topS"></p>
-        <button class="p" id="bTopBack">TILLBAKA</button>
+        <button class="p" id="bTopBack" data-i="back">TILLBAKA</button>
       </div>
 
       <div class="ov" id="s-match">
@@ -220,52 +220,53 @@ body.padv :is(.ctl,.name,.grill,.help){display:none}
         <button class="cyc" id="cB"></button>
         <button class="cyc" id="cF"></button>
         <button class="cyc" id="cL"></button>
-        <button class="p" id="bCfgBack">KLAR</button>
+        <button class="p" id="bCfgBack" data-i="done">KLAR</button>
       </div>
 
       <div class="ov" id="s-set">
-        <h1 class="mid">INSTÄLLNINGAR</h1>
-        <div class="vol"><span>MUSIK</span><button id="musMinus" aria-label="Sänk musiken">-</button><span class="vbar" id="musBar" aria-hidden="true"></span><button id="musPlus" aria-label="Höj musiken">+</button></div>
-        <div class="vol"><span>LJUD</span><button id="sfxMinus" aria-label="Sänk ljudeffekterna">-</button><span class="vbar" id="sfxBar" aria-hidden="true"></span><button id="sfxPlus" aria-label="Höj ljudeffekterna">+</button></div>
+        <h1 class="mid" data-i="settings">INSTÄLLNINGAR</h1>
+        <div class="vol"><span data-i="music">MUSIK</span><button id="musMinus" data-ia="musDown" aria-label="Sänk musiken">-</button><span class="vbar" id="musBar" aria-hidden="true"></span><button id="musPlus" data-ia="musUp" aria-label="Höj musiken">+</button></div>
+        <div class="vol"><span data-i="sound">LJUD</span><button id="sfxMinus" data-ia="sfxDown" aria-label="Sänk ljudeffekterna">-</button><span class="vbar" id="sfxBar" aria-hidden="true"></span><button id="sfxPlus" data-ia="sfxUp" aria-label="Höj ljudeffekterna">+</button></div>
         <button class="cyc" id="cView">VY: HANDKONSOL</button>
         <button class="cyc" id="cCloud">DELA TOPPLISTA: AV</button>
-        <p class="sm">LJUD-knappen: musik på/av</p>
-        <button class="p" id="bSetBack">KLAR</button>
+        <button class="cyc" id="cLang">SPRÅK: SVENSKA</button>
+        <p class="sm" data-i="soundBtn">LJUD-knappen: musik på/av</p>
+        <button class="p" id="bSetBack" data-i="done">KLAR</button>
         <p class="sm" id="ver"></p>
       </div>
 
       <div class="ov" id="s-lost">
-        <h1 class="mid">ANSLUTNINGEN BRÖTS</h1>
+        <h1 class="mid" data-i="connLost">ANSLUTNINGEN BRÖTS</h1>
         <p id="lostS">Väntar…</p>
-        <p class="sm">Spelet fortsätter med nedräkning när kontakten är tillbaka.</p>
-        <button id="bLostQuit">AVSLUTA</button>
+        <p class="sm" data-i="resumeBack">Spelet fortsätter med nedräkning när kontakten är tillbaka.</p>
+        <button id="bLostQuit" data-i="quit">AVSLUTA</button>
       </div>
 
       <div class="ov" id="s-vpause">
-        <h1>PAUS</h1>
+        <h1 data-i="pause">PAUS</h1>
         <p id="vpBy"></p>
-        <div class="row"><button class="p" id="bVpCont">FORTSÄTT</button><button id="bVpQuit">AVSLUTA</button></div>
-        <p class="sm">Spelet fortsätter hos båda efter en nedräkning.</p>
+        <div class="row"><button class="p" id="bVpCont" data-i="cont">FORTSÄTT</button><button id="bVpQuit" data-i="quit">AVSLUTA</button></div>
+        <p class="sm" data-i="resumeBoth">Spelet fortsätter hos båda efter en nedräkning.</p>
       </div>
 
       <div class="ov" id="s-pause">
-        <h1>PAUS</h1>
-        <div class="row"><button class="p" id="bCont">FORTSÄTT</button><button id="bQuit">MENY</button></div>
+        <h1 data-i="pause">PAUS</h1>
+        <div class="row"><button class="p" id="bCont" data-i="cont">FORTSÄTT</button><button id="bQuit" data-i="menu">MENY</button></div>
       </div>
       </div>
     </div>
   </div>
-  <div class="name">Blockduell</div>
+  <div class="name">Block Duel</div>
   <div class="ctl">
     <div class="dpad">
-      <button data-k="RL" aria-label="Vrid vänster"></button><button data-k="L" aria-label="Vänster"></button>
-      <button data-k="R" aria-label="Höger"></button><button data-k="D" aria-label="Ner"></button>
+      <button data-k="RL" data-ia="rotL" aria-label="Vrid vänster"></button><button data-k="L" data-ia="left" aria-label="Vänster"></button>
+      <button data-k="R" data-ia="right" aria-label="Höger"></button><button data-k="D" data-ia="down" aria-label="Ner"></button>
     </div>
-    <div class="ab"><button data-k="DROP" data-l="B" aria-label="Släpp"></button><button data-k="RR" data-l="A" aria-label="Vrid höger"></button></div>
-    <div class="ss"><button data-k="SEL" data-l="LJUD" aria-label="Ljud av/på"></button><button data-k="START" data-l="START" aria-label="Start/paus"></button></div>
+    <div class="ab"><button data-k="DROP" data-l="B" data-ia="drop" aria-label="Släpp"></button><button data-k="RR" data-l="A" data-ia="rotR" aria-label="Vrid höger"></button></div>
+    <div class="ss"><button data-k="SEL" data-l="LJUD" data-il="soundKey" data-ia="soundOnOff" aria-label="Ljud av/på"></button><button data-k="START" data-l="START" data-ia="startPause" aria-label="Start/paus"></button></div>
   </div>
   <div class="grill"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-  <p class="help">← → flytta · ↓ snabbare · mellanslag släpp · ↑/X vrid höger · Z vrid vänster · Enter paus</p>
+  <p class="help" data-i="help">← → flytta · ↓ snabbare · mellanslag släpp · ↑/X vrid höger · Z vrid vänster · Enter paus</p>
 </div>
 
 <script src="vendor/ably-pubsub-device-3.3.0.min.js"></script>
@@ -277,6 +278,60 @@ const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
 const store={get(k,d){try{const v=localStorage.getItem('bd.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('bd.'+k,JSON.stringify(v))}catch(e){}}};
 const num=v=>Number.isFinite(v)?v:0, str=(v,n)=>typeof v==='string'?v.slice(0,n):'';
+
+/* ---------- languages: Swedish and English. tr(key, ...args) gives the text in the current
+   language; entries can be functions for text with numbers or names in it. ---------- */
+const TX={
+sv:{strip:'LINK · 2 SPELARE',field:'Spelplan',yourName:'DITT NAMN',startLevel:'Startnivå',p2:'2 SPELARE',p1:'1 SPELARE',top:'TOPPLISTA',settings:'INSTÄLLNINGAR',
+  roomCode:'RUMSKOD',sameCode:'Ni skriver samma kod på varsin telefon.',newCode:'NY KOD',join:'GÅ IN',back:'TILLBAKA',matchSettings:'MATCHINSTÄLLNINGAR',leave:'LÄMNA',
+  copyLink:'Kopiera länkstatus',menu:'MENY',newMatch:'NY MATCH',done:'KLAR',music:'MUSIK',sound:'LJUD',musDown:'Sänk musiken',musUp:'Höj musiken',
+  sfxDown:'Sänk ljudeffekterna',sfxUp:'Höj ljudeffekterna',soundBtn:'LJUD-knappen: musik på/av',connLost:'ANSLUTNINGEN BRÖTS',
+  resumeBack:'Spelet fortsätter med nedräkning när kontakten är tillbaka.',quit:'AVSLUTA',pause:'PAUS',cont:'FORTSÄTT',resumeBoth:'Spelet fortsätter hos båda efter en nedräkning.',
+  rotL:'Vrid vänster',left:'Vänster',right:'Höger',down:'Ner',drop:'Släpp',rotR:'Vrid höger',soundKey:'LJUD',soundOnOff:'Ljud av/på',startPause:'Start/paus',
+  help:'← → flytta · ↓ snabbare · mellanslag släpp · ↑/X vrid höger · Z vrid vänster · Enter paus',
+  lang:'SPRÅK: SVENSKA',view:'VY: ',hand:'HANDKONSOL',pad:'HANDKONTROLL',share:'DELA TOPPLISTA: ',on:'PÅ',off:'AV',
+  plusLines:n=>n===1?'+1 RAD!':'+'+n+' RADER!',levelUp:n=>'NIVÅ '+n+'!',gameOver:'SPELET SLUT',score:n=>'POÄNG '+n,
+  rankPhone:n=>'PLACERING '+n+' PÅ TELEFONEN',rankAll:n=>'PLACERING '+n+' AV ALLA',opponent:'MOTSPELAREN',draw:'OAVGJORT',firstTo:n=>'FÖRST TILL '+n,
+  roundYou:'RUNDAN TILL DIG',roundOpp:n=>'RUNDAN TILL '+n,winYou:'DU',winL:(won,one)=>one?'VANN!':'VANN MATCHEN!',
+  show:'VISA: ',all:'ALLA',phone:'TELEFONEN',noContact:'Ingen kontakt. Senast hämtade lista.',fetching:'Hämtar…',pending:n=>n+' resultat väntar på att skickas.',
+  cloudOff:'Den delade topplistan är avstängd. Slå på den under INSTÄLLNINGAR.',noScores:'Inga resultat än',
+  classic:'KLASSISK',oneOne:'1 RAD = 1 RAD',oneRound:'EN RUNDA',bestOf:n=>'BÄST AV '+n,filled:n=>n+'% FYLLT',empty:'TOM PLAN',
+  rule:'REGEL: ',match:'MATCH: ',start:'START: ',startLv:'STARTNIVÅ: ',pausedBy:n=>n+' PAUSADE',someone:'NÅGON',pauseIn:n=>'PAUS OM '+n+' S',
+  ended:'AVSLUTAT',leftMatch:n=>n+' lämnade matchen',disc:'BORTKOPPLAD',noContact30:'Ingen kontakt på 30 sekunder',
+  waitingFor:(n,s)=>'Väntar på '+n+'… '+s+' s',oppLost:(n,s)=>n+' har tappat kontakten… '+s+' s',
+  connect:'ANSLUT',wait:'VÄNTA…',cancel:'AVBRYT',ready:'REDO',copied:'KOPIERAT! KLISTRA IN I CHATTEN',link:'LÄNK: ',connected:'ANSLUTEN',inRoom:'I RUMMET',
+  error:'FEL ',reconnecting:'ÅTERANSLUTER',connecting:'ANSLUTER',vs:'MOT: ',nobody:'ingen än',oppLv:n=>' (NIVÅ '+n+')',
+  keyDenied:c=>'Kopplingstjänsten nekar nyckeln (kod '+c+').',netDown:'Ingen kontakt med kopplingstjänsten. Kolla nätet och tryck ANSLUT.',retry:'Tryck ANSLUT för att försöka igen.',
+  waitOther:c=>'Väntar. Den andra skriver koden '+c+'.',connectingS:'Ansluter…',opp:'MOTSPELARE',updateApp:'Uppdatera appen på båda telefonerna.',
+  syncing:'Synkar inställningar…',waitReady:n=>'Väntar på att '+n+' trycker REDO.',oppReady:n=>n+' är redo!',pressReady:'Tryck REDO när ni är klara.',
+  room:'RUM ',nextRound:'NÄSTA RUNDA',again:'IGEN',player:'SPELARE',lvOpt:n=>'NIVÅ '+n,nameFirst:'SKRIV DITT NAMN FÖRST',nameHint:'SKRIV DITT NAMN',
+  musOn:'MUSIK PÅ',musOff:'MUSIK AV',cOpp:'MOTSPEL',cWait:'VÄNTAR',cWins:'VINST',cScore:'POÄNG',cBest:'BÄST',cLevel:'NIVÅ',cLines:'RADER',cNext:'NÄSTA',pressStart:'TRYCK START'},
+en:{strip:'LINK · 2 PLAYERS',field:'Playfield',yourName:'YOUR NAME',startLevel:'Start level',p2:'2 PLAYERS',p1:'1 PLAYER',top:'HIGH SCORES',settings:'SETTINGS',
+  roomCode:'ROOM CODE',sameCode:'Enter the same code on both phones.',newCode:'NEW CODE',join:'JOIN',back:'BACK',matchSettings:'MATCH SETTINGS',leave:'LEAVE',
+  copyLink:'Copy link status',menu:'MENU',newMatch:'NEW MATCH',done:'DONE',music:'MUSIC',sound:'SOUND',musDown:'Music down',musUp:'Music up',
+  sfxDown:'Sound effects down',sfxUp:'Sound effects up',soundBtn:'SOUND button: music on/off',connLost:'CONNECTION LOST',
+  resumeBack:'The game resumes with a countdown when the connection is back.',quit:'QUIT',pause:'PAUSE',cont:'CONTINUE',resumeBoth:'The game resumes for both after a countdown.',
+  rotL:'Rotate left',left:'Left',right:'Right',down:'Down',drop:'Drop',rotR:'Rotate right',soundKey:'SOUND',soundOnOff:'Sound on/off',startPause:'Start/pause',
+  help:'← → move · ↓ faster · space drop · ↑/X rotate right · Z rotate left · Enter pause',
+  lang:'LANGUAGE: ENGLISH',view:'VIEW: ',hand:'HANDHELD',pad:'CONTROLLER',share:'SHARE SCORES: ',on:'ON',off:'OFF',
+  plusLines:n=>n===1?'+1 LINE!':'+'+n+' LINES!',levelUp:n=>'LEVEL '+n+'!',gameOver:'GAME OVER',score:n=>'SCORE '+n,
+  rankPhone:n=>'RANK '+n+' ON THIS PHONE',rankAll:n=>'RANK '+n+' OF ALL',opponent:'OPPONENT',draw:'DRAW',firstTo:n=>'FIRST TO '+n,
+  roundYou:'YOUR ROUND',roundOpp:n=>'ROUND TO '+n,winYou:'YOU',winL:(won,one)=>(won?'WIN':'WINS')+(one?'!':' THE MATCH!'),
+  show:'SHOW: ',all:'ALL',phone:'THIS PHONE',noContact:'No connection. Last fetched list.',fetching:'Loading…',pending:n=>n+(n===1?' score is':' scores are')+' waiting to be sent.',
+  cloudOff:'Shared high scores are off. Turn them on in SETTINGS.',noScores:'No scores yet',
+  classic:'CLASSIC',oneOne:'1 LINE = 1 LINE',oneRound:'ONE ROUND',bestOf:n=>'BEST OF '+n,filled:n=>n+'% FILLED',empty:'EMPTY',
+  rule:'RULE: ',match:'MATCH: ',start:'START: ',startLv:'START LEVEL: ',pausedBy:n=>n+' PAUSED',someone:'SOMEONE',pauseIn:n=>'WAIT '+n+' S',
+  ended:'ENDED',leftMatch:n=>n+' left the match',disc:'DISCONNECTED',noContact30:'No connection for 30 seconds',
+  waitingFor:(n,s)=>'Waiting for '+n+'… '+s+' s',oppLost:(n,s)=>n+' lost the connection… '+s+' s',
+  connect:'CONNECT',wait:'WAIT…',cancel:'CANCEL',ready:'READY',copied:'COPIED! PASTE IT IN THE CHAT',link:'LINK: ',connected:'CONNECTED',inRoom:'IN THE ROOM',
+  error:'ERROR ',reconnecting:'RECONNECTING',connecting:'CONNECTING',vs:'VS: ',nobody:'nobody yet',oppLv:n=>' (LEVEL '+n+')',
+  keyDenied:c=>'The relay service rejects the key (code '+c+').',netDown:'No contact with the relay service. Check the network and press CONNECT.',retry:'Press CONNECT to try again.',
+  waitOther:c=>'Waiting. The other player enters the code '+c+'.',connectingS:'Connecting…',opp:'OPPONENT',updateApp:'Update the app on both phones.',
+  syncing:'Syncing settings…',waitReady:n=>'Waiting for '+n+' to press READY.',oppReady:n=>n+' is ready!',pressReady:'Press READY when you are both set.',
+  room:'ROOM ',nextRound:'NEXT ROUND',again:'AGAIN',player:'PLAYER',lvOpt:n=>'LEVEL '+n,nameFirst:'ENTER YOUR NAME FIRST',nameHint:'ENTER YOUR NAME',
+  musOn:'MUSIC ON',musOff:'MUSIC OFF',cOpp:'OPPONENT',cWait:'WAITING',cWins:'WINS',cScore:'SCORE',cBest:'BEST',cLevel:'LEVEL',cLines:'LINES',cNext:'NEXT',pressStart:'PRESS START'}};
+let lang=store.get('lang',null);if(lang!=='sv'&&lang!=='en')lang=/^sv\b/i.test(navigator.language||'')?'sv':'en';
+const tr=(k,...a)=>{const v=TX[lang][k]??TX.sv[k];return typeof v==='function'?v(...a):v};
 
 /* ---------- pieces ---------- */
 const SH={I:[[0,1],[1,1],[2,1],[3,1]],O:[[1,0],[2,0],[1,1],[2,1]],T:[[0,1],[1,1],[2,1],[1,2]],S:[[1,1],[2,1],[0,2],[1,2]],Z:[[0,1],[1,1],[1,2],[2,2]],J:[[0,1],[1,1],[2,1],[2,2]],L:[[0,1],[1,1],[2,1],[0,2]]};
@@ -327,7 +382,7 @@ function setVol(kind,d){
     if(mGain&&AC){mGain.gain.cancelScheduledValues(AC.currentTime);mGain.gain.setTargetAtTime(musGain(),AC.currentTime,.05)}}
   else{sfxVol=Math.max(0,Math.min(10,sfxVol+d));store.set('sfxVol',sfxVol);beep(523,.08)}
   renderVol()}
-function renderVol(){setText('cView','VY: '+VIEW_NAMES[view]);setText('cCloud','DELA TOPPLISTA: '+(cloudOn?'PÅ':'AV'));for(const [id,v] of [['musBar',musVol],['sfxBar',sfxVol]])document.getElementById(id).innerHTML=Array.from({length:10},(_,i)=>i<v?'<i class="on"></i>':'<i></i>').join('')}
+function renderVol(){setText('cView',tr('view')+tr(view));setText('cCloud',tr('share')+tr(cloudOn?'on':'off'));setText('cLang',tr('lang'));for(const [id,v] of [['musBar',musVol],['sfxBar',sfxVol]])document.getElementById(id).innerHTML=Array.from({length:10},(_,i)=>i<v?'<i class="on"></i>':'<i></i>').join('')}
 function beep(f,d=.05,type='square',v=.04,when=0){if(!snd||!AC||!sfxVol)return;v*=sfxVol/7;try{const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
 const tune=(fs,gap,d,type)=>fs.forEach((f,i)=>beep(f,d,type||'square',.05,i*gap));
 
@@ -358,7 +413,7 @@ function lock(){let top=false;for(const [x,y] of cellsOf(G.cur)){if(y<0)top=true
   if(rows.length){G.clearing=rows;G.clearT=0;tune(rows.length===4?[523,659,784,1047,1319]:[523,659,784].slice(0,rows.length+1),.07,.09)}else after()}
 function finish(){const rows=G.clearing,n=rows.length;G.grid=Array(n*W).fill(0).concat(G.grid.filter((_,i)=>!rows.includes(i/W|0)));
   G.lines+=n;G.score+=[0,40,100,300,1200][n]*(G.lv+1);{const pl=G.lv;G.lv=levelFor(G.start,G.lines);if(G.lv>pl)levelUp()}G.clearing=null;
-  if(G.mode==='vs'){const s=cfg.r==='kl'?[0,0,1,2,4][n]:n;G.sent+=s;setMe({sent:G.sent,l:G.lines});if(s)toast(s===1?'+1 RAD!':'+'+s+' RADER!')}
+  if(G.mode==='vs'){const s=cfg.r==='kl'?[0,0,1,2,4][n]:n;G.sent+=s;setMe({sent:G.sent,l:G.lines});if(s)toast(tr('plusLines',s))}
   after()}
 function after(){if(G.pend){const n=Math.min(G.pend,H);G.pend=0;let top=false;for(let i=0;i<n*W;i++)if(G.grid[i])top=true;
     const h=G.hr()*W|0;G.grid=G.grid.slice(n*W);for(let k=0;k<n;k++)for(let x=0;x<W;x++)G.grid.push(x===h?0:8);beep(80,.18,'sawtooth',.05);if(top){lose();return}}
@@ -372,26 +427,26 @@ function update(dt){
   else{G.fallT+=dt;while(G.cur&&G.fallT>=iv&&!grounded()){G.fallT-=iv;G.cur={...G.cur,y:G.cur.y+1};if(G.soft&&G.mode==='solo')G.score++}}
 }
 /* Level up: a rising fanfare after the line-clear sound, and the new level on the screen */
-function levelUp(){[523,659,784,1047,784,1047,1319].forEach((f,i)=>beep(f,.09,'triangle',.06,.38+i*.075));setTimeout(()=>{if(G&&!G.over)toast('NIVÅ '+G.lv+'!')},350)}
+function levelUp(){[523,659,784,1047,784,1047,1319].forEach((f,i)=>beep(f,.09,'triangle',.06,.38+i*.075));setTimeout(()=>{if(G&&!G.over)toast(tr('levelUp',G.lv))},350)}
 function endRound(){G.over=true;G.cur=null;G.soft=false;hold.d=0}
 /* Game over curtain: a short pause on the final position, then the field fills row by row from
    the bottom, so the piece that did not fit is covered last. Result screen after it. */
 const CURTAIN_WAIT=400,CURTAIN_ROW=45,CURTAIN_HOLD=450,CURTAIN_MS=CURTAIN_WAIT+H*CURTAIN_ROW+CURTAIN_HOLD;
 function lose(){endRound();const g=G;g.overT=-CURTAIN_WAIT;tune([392,330,262,196],.14,.16);
-  if(g.mode==='solo'){const rank=addTop(g.score,g.lines,g.lv);setTimeout(()=>{if(G===g){showRes('SPELET SLUT','POÄNG '+g.score+(rank?'\nPLACERING '+rank+' PÅ TELEFONEN':''));globalRank()}},CURTAIN_MS)}
+  if(g.mode==='solo'){const rank=addTop(g.score,g.lines,g.lv);setTimeout(()=>{if(G===g){showRes(tr('gameOver'),tr('score',g.score)+(rank?'\n'+tr('rankPhone',rank):''));globalRank()}},CURTAIN_MS)}
   else{opW++;setMe({st:'over',b:boardStr()});setTimeout(()=>{if(G===g)roundEnd(false)},CURTAIN_MS)}}
 function win(){endRound();const g=G;myW++;setMe({st:'won'});tune([523,659,784,1047,784,1047],.11,.12);setTimeout(()=>{if(G===g)roundEnd(true)},700)}
 /* Match: best of 1, 3, 5 or 7 rounds. A round result shows between rounds; the winner box
    with the trophy shows when someone reaches the wins needed. */
 const need=()=>(cfg.b+1)/2;
-let lastOppName='MOTSPELAREN';
-const oppName=()=>{const o=getOpp();if(o&&str(o.n,8))lastOppName=str(o.n,8);return lastOppName};
+let lastOppName='';
+const oppName=()=>{const o=getOpp();if(o&&str(o.n,8))lastOppName=str(o.n,8);return lastOppName||tr('opponent')};
 function roundEnd(iWon){
-  if(G&&G.draw)return showRes('OAVGJORT',myW+' - '+opW+' · FÖRST TILL '+need());
+  if(G&&G.draw)return showRes(tr('draw'),myW+' - '+opW+' · '+tr('firstTo',need()),true);
   if(myW>=need()||opW>=need())return showWin();
-  showRes(iWon?'RUNDAN TILL DIG':'RUNDAN TILL '+oppName(),myW+' - '+opW+' · FÖRST TILL '+need())}
+  showRes(iWon?tr('roundYou'):tr('roundOpp',oppName()),myW+' - '+opW+' · '+tr('firstTo',need()),true)}
 function showWin(){const won=myW>opW;
-  $('winT').textContent=won?'DU':oppName();$('winL').textContent=cfg.b===1?'VANN!':'VANN MATCHEN!';$('winS').textContent=myW+' - '+opW;
+  $('winT').textContent=won?tr('winYou'):oppName();$('winL').textContent=tr('winL',won,cfg.b===1);$('winS').textContent=myW+' - '+opW;
   show('s-win');if(won)tune([523,659,784,1047,1319,1047,1319,1568],.12,.14)}
 /* Top list for 1 player: the ten best scores on this device. */
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -441,14 +496,14 @@ async function flushPending(){if(flushing||!cloudOn)return;const q=store.get('to
 /* On the result screen, show the place in the shared list once it is known (whichever of the
    result screen and the cloud answer comes first) */
 function globalRank(){const g=(cloudList||[]).findIndex(x=>x.id===lastEntry);
-  if(g>=0&&g<10&&cur==='s-res'&&mode==='solo'){const t=$('resS').textContent.split('\n')[0];$('resS').textContent=t+'\nPLACERING '+(g+1)+' AV ALLA'}}
-function renderTop(){$('bTopTab').style.display=cloudOn?'':'none';const all=cloudOn&&topTab==='alla';setText('bTopTab','VISA: '+(all?'ALLA':'TELEFONEN'));
+  if(g>=0&&g<10&&cur==='s-res'&&mode==='solo'){const h=$('resS').textContent.split('\n')[0];$('resS').textContent=h+'\n'+tr('rankAll',g+1)}}
+function renderTop(){$('bTopTab').style.display=cloudOn?'':'none';const all=cloudOn&&topTab==='alla';setText('bTopTab',tr('show')+tr(all?'all':'phone'));
   let list,note='';
-  if(all){if(cloudList)list=cloudList.slice(0,10);else{list=store.get('cloudTop',[]);note=cloudErr?'Ingen kontakt. Senast hämtade lista.':'Hämtar…'}
-    const q=store.get('topPend',[]);if(q.length)note=(note?note+' ':'')+q.length+' resultat väntar på att skickas.'+(cloudErr&&cloudList?' ('+cloudErr+')':'')}
-  else{list=topList();if(!cloudOn)note='Den delade topplistan är avstängd. Slå på den under INSTÄLLNINGAR.'}
+  if(all){if(cloudList)list=cloudList.slice(0,10);else{list=store.get('cloudTop',[]);note=cloudErr?tr('noContact'):tr('fetching')}
+    const q=store.get('topPend',[]);if(q.length)note=(note?note+' ':'')+tr('pending',q.length)+(cloudErr&&cloudList?' ('+cloudErr+')':'')}
+  else{list=topList();if(!cloudOn)note=tr('cloudOff')}
   const hl=all?list.findIndex(x=>x.id===lastEntry):topHl-1;
-  $('topL').innerHTML=list.map((e,i)=>`<li${i===hl?' class="me"':''}><span>${i+1}.</span><span>${esc(e.n)}</span><span>${e.s|0}</span></li>`).join('')||'<li class="none">Inga resultat än</li>';
+  $('topL').innerHTML=list.map((e,i)=>`<li${i===hl?' class="me"':''}><span>${i+1}.</span><span>${esc(e.n)}</span><span>${e.s|0}</span></li>`).join('')||'<li class="none">'+tr('noScores')+'</li>';
   setText('topS',note)}
 function showTop(){if(cur!=='s-top')topBack=cur||'s-menu';renderTop();show('s-top');if(cloudOn&&topTab==='alla'){flushPending();cloudOpen().then(()=>{if(cur==='s-top')renderTop()},()=>{if(cur==='s-top')renderTop()})}}
 function boardStr(){const a=G.grid.slice();if(G.cur)for(const [x,y] of cellsOf(G.cur))if(y>=0)a[y*W+x]=G.cur.t;return a.join('')}
@@ -459,7 +514,7 @@ function toast(s){toastS=s;toastT=1200}
    Both join the channel "blockduell:<code>". Each side publishes its own absolute state: small
    patches at most 5 times a second and the full state every 2 seconds; the other side keeps the
    latest copy. Ably counts each publish and each delivery, so the rates are kept low. */
-const SWV='v52';
+const SWV='v53';
 /* The Ably key, lightly obfuscated so it is not in plain text (this is not protection: anyone
    can run the page and read it; the key's own permissions are what limit it). */
 const ABLY_KEY=(e=>{const m='blockduell',b=atob(e);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^m.charCodeAt(i%m.length));return o})('LiIfDQ4TW1EUNhooLlkGUhI8G10RVQg5Jh1NLAQPFh0wFDMOODxdFAQYXDAAHTYLXVwwKCE8GgwW');
@@ -477,7 +532,7 @@ const QS=new URLSearchParams(location.search);
 const myId=(()=>{const f=()=>'p'+rnd32().toString(36)+rnd32().toString(36);if(QS.has('test'))return f();let id=store.get('cid','');if(!/^p[a-z0-9]{2,20}$/.test(id)){id=f();store.set('cid',id)}return id})();
 function setMe(p){Object.assign(me,p);Object.assign(patch,p)}
 const linkOpen=()=>!!(NR&&NR.state==='attached');
-function linkSend(d){try{Promise.resolve(NR.ch.publish('s',d)).catch(e=>{linkErr='sänd '+String(e&&e.code||'')});return true}catch(e){linkErr='sänd';return false}}
+function linkSend(d){try{Promise.resolve(NR.ch.publish('s',d)).catch(e=>{linkErr='send '+String(e&&e.code||'')});return true}catch(e){linkErr='send';return false}}
 setInterval(()=>{if(!linkOpen())return;
   if(G&&mode==='vs'&&me.st==='play'&&!G.over){const b=boardStr();if(b!==me.b)setMe({b});const h=stackH();if(h!==me.h)setMe({h})}
   const now=Date.now();
@@ -496,8 +551,8 @@ function openLink(code){
   n.ably.connection.on(s=>{if(NR!==n)return;const c=s.current,r=s.reason||{},code=r.code||r.statusCode||'';
     if(r.message){let m=String(r.message),cz=r.cause,i=0;while(cz&&i++<3){m+=' / orsak '+(cz.code||cz.statusCode||'')+' '+(cz.message||'');cz=cz.cause}linkMsg=m.slice(0,300)}
     if(c==='failed'){n.state='failed';joining=false;linkErr=code>=40100&&code<40200?'nyckel '+code:'ably '+code}
-    else if(c==='suspended'){n.state='failed';joining=false;linkErr='nät '+code}
-    else if(c==='disconnected')linkErr=(code>=40100&&code<40200?'nyckel ':'nät ')+code;
+    else if(c==='suspended'){n.state='failed';joining=false;linkErr='net '+code}
+    else if(c==='disconnected')linkErr=(code>=40100&&code<40200?'key ':'net ')+code;
     else if(c==='connected'){linkMsg='';if(n.state==='attached')linkErr=''}});
   n.ch=n.ably.channels.get('blockduell:'+code.toLowerCase());
   Promise.resolve(n.ch.subscribe('s',m=>{if(NR!==n||m.clientId===myId)return;onData(m.data,m.clientId)}))
@@ -513,10 +568,11 @@ function syncCfg(o){const c=o&&o.cfg;if(!cfgOk(c))return;const ov=num(c.v);
   if(cfgSame(c,cfg)){if(ov>cfg.v)cfg.v=ov;return}
   if(ov>cfg.v||(ov===cfg.v&&String(oppPeer)>myId)){cfg={r:c.r,b:c.b,f:c.f,v:ov};store.set('cfg',{r:cfg.r,b:cfg.b,f:cfg.f});
     setMe({cfg:{...cfg}});if(me.st==='ready')setMe({st:'lobby'});renderCfg()}}
-const cfgText=()=>(cfg.r==='kl'?'KLASSISK':'1 RAD = 1 RAD')+' · '+(cfg.b===1?'EN RUNDA':'BÄST AV '+cfg.b)+' · '+(cfg.f?cfg.f+'% FYLLT':'TOM PLAN');
+const cfgRule=()=>tr(cfg.r==='kl'?'classic':'oneOne'),cfgBest=()=>cfg.b===1?tr('oneRound'):tr('bestOf',cfg.b),cfgFill=()=>cfg.f?tr('filled',cfg.f):tr('empty');
+const cfgText=()=>cfgRule()+' · '+cfgBest()+' · '+cfgFill();
 function renderCfg(){setText('cfgLine',cfgText());
-  setText('cR','REGEL: '+(cfg.r==='kl'?'KLASSISK':'1 RAD = 1 RAD'));setText('cB','MATCH: '+(cfg.b===1?'EN RUNDA':'BÄST AV '+cfg.b));
-  setText('cF','START: '+(cfg.f?cfg.f+'% FYLLT':'TOM PLAN'));setText('cL','STARTNIVÅ: '+lvSel())}
+  setText('cR',tr('rule')+cfgRule());setText('cB',tr('match')+cfgBest());
+  setText('cF',tr('start')+cfgFill());setText('cL',tr('startLv')+lvSel())}
 function startVs(g){lostPause=false;setMe({st:'play',g,sent:0,l:0,b:'',h:0,lp:0});newGame(g,me.lv,'vs',cfg.f);cd=3000;paused=false;lostT=0;
   if(pz.on){pz={on:false,by:'',v:pz.v+1};setMe({pz:{...pz}})}show(null)}
 /* Shared pause in 2 players: either player can pause or resume with START, and it applies to
@@ -525,10 +581,10 @@ function startVs(g){lostPause=false;setMe({st:'play',g,sent:0,l:0,b:'',h:0,lp:0}
    pauses by itself. */
 let pz={on:false,by:'',v:0},myPauseAt=-1e9,lostPause=false;const LOST_MAX=30000;
 function applyPause(on,by){if(!G||G.over)return;
-  if(on){paused=true;hold.d=0;if(G)G.soft=false;$('vpBy').textContent=(by||'NÅGON')+' PAUSADE';show('s-vpause')}
+  if(on){paused=true;hold.d=0;if(G)G.soft=false;$('vpBy').textContent=tr('pausedBy',by||tr('someone'));show('s-vpause')}
   else if(paused){paused=false;show(null);cd=3000}}
 function vsPause(auto){if(mode!=='vs'||!G||G.over||me.st!=='play')return;const o=getOpp(),ov=o&&o.pz?num(o.pz.v):0;
-  if(!pz.on&&!auto){const left=Math.ceil((60000-(Date.now()-myPauseAt))/1000);if(left>0){toast('PAUS OM '+left+' S');beep(200,.1);return}myPauseAt=Date.now()}
+  if(!pz.on&&!auto){const left=Math.ceil((60000-(Date.now()-myPauseAt))/1000);if(left>0){toast(tr('pauseIn',left));beep(200,.1);return}myPauseAt=Date.now()}
   pz={on:!pz.on,by:myName(),v:Math.max(pz.v,ov)+1};setMe({pz:{...pz}});applyPause(pz.on,pz.by)}
 function syncPause(o){const c=o&&o.pz;if(!c||typeof c.on!=='boolean')return;const ov=num(c.v);
   if(ov>pz.v||(ov===pz.v&&c.on!==pz.on&&String(oppPeer)>myId)){pz={on:c.on,by:str(c.by,8),v:ov};if(G&&!G.over&&me.st==='play')applyPause(pz.on,pz.by)}}
@@ -539,10 +595,10 @@ function netTick(dt){if(mode!=='vs')return;const o=getOpp();if(o&&me.st!=='play'
   if(G&&!G.over&&me.st==='play'){
     const same=!!o&&num(o.g)===me.g;
     /* The opponent chose to quit (AVSLUTA): end at once instead of waiting 30 s for the link */
-    if(oppLeft&&!same){lostPause=false;paused=false;endRound();setMe({st:'lobby',lp:0});showRes('AVSLUTAT',oppName()+' lämnade matchen');return}
+    if(oppLeft&&!same){lostPause=false;paused=false;endRound();setMe({st:'lobby',lp:0});showRes(tr('ended'),tr('leftMatch',oppName()));return}
     if(same){const s=num(o.sent);if(s>G.recv){G.pend+=s-G.recv;G.recv=s}
       if(o.st==='over')win();
-      else if(o.st==='lobby'){lostPause=false;paused=false;endRound();setMe({st:'lobby',lp:0});showRes('BORTKOPPLAD','Ingen kontakt på 30 sekunder')}}
+      else if(o.st==='lobby'){lostPause=false;paused=false;endRound();setMe({st:'lobby',lp:0});showRes(tr('disc'),tr('noContact30'))}}
     /* Lost contact: pause at once, wait up to 30 s, then end the round. If only one side stops
        hearing the other, it says so (lp), and the other side pauses too, so nobody plays on alone. */
     const gone=!same,remote=same&&o.lp===1;
@@ -550,8 +606,8 @@ function netTick(dt){if(mode!=='vs')return;const o=getOpp();if(o&&me.st!=='play'
       if(!lostPause){lostPause=true;lostT=0;paused=true;hold.d=0;G.soft=false;show('s-lost')}
       if(gone&&me.lp!==1)setMe({lp:1});if(!gone&&me.lp===1)setMe({lp:0});
       lostT+=dt;const left=Math.max(0,Math.ceil((LOST_MAX-lostT)/1000));
-      setText('lostS',gone?'Väntar på '+oppName()+'… '+left+' s':oppName()+' har tappat kontakten… '+left+' s');
-      if(lostT>LOST_MAX){lostPause=false;paused=false;endRound();setMe({st:'lobby',lp:0});showRes('BORTKOPPLAD','Ingen kontakt på 30 sekunder')}}
+      setText('lostS',gone?tr('waitingFor',oppName(),left):tr('oppLost',oppName(),left));
+      if(lostT>LOST_MAX){lostPause=false;paused=false;endRound();setMe({st:'lobby',lp:0});showRes(tr('disc'),tr('noContact30'))}}
     else if(lostPause&&G&&!G.over){lostPause=false;setMe({lp:0});if(pz.on)applyPause(true,pz.by);else{paused=false;show(null);cd=3000}}}
   /* Both lost the same round within the network delay: a draw, nobody scores (both sides
      see the same, so the match score stays in step) */
@@ -561,20 +617,20 @@ function setText(id,t){const e=$(id);if(e.textContent!==t)e.textContent=t}
 function roomUI(o){
   setText('cfgLine',cfgText());
   const dead=!NR||NR.state==='failed';
-  setText('bReady',dead?'ANSLUT':joining?'VÄNTA…':me.st==='ready'?'AVBRYT':'REDO');
-  if(Date.now()<copiedUntil){setText('linkS','KOPIERAT! KLISTRA IN I CHATTEN')}else setText('linkS','LÄNK: '+(linkOpen()?(o?'ANSLUTEN':'I RUMMET'):dead?'FEL '+(linkErr||'?'):linkErr?'ÅTERANSLUTER ('+linkErr+')':'ANSLUTER')+(linkMsg&&!linkOpen()?' · '+linkMsg:''));
-  if(dead){setText('oppLine','MOT: …');setText('roomS',linkErr.startsWith('nyckel')?'Kopplingstjänsten nekar nyckeln (kod '+linkErr.slice(7)+').':linkErr==='nät'?'Ingen kontakt med kopplingstjänsten. Kolla nätet och tryck ANSLUT.':'Tryck ANSLUT för att försöka igen.');return}
-  if(!o){setText('oppLine','MOT: ingen än');setText('roomS',linkOpen()?'Väntar. Den andra skriver koden '+roomCode+'.':'Ansluter…');return}
-  const on=str(o.n,8)||'MOTSPELARE';setText('oppLine','MOT: '+on+' (NIVÅ '+num(o.lv)+')');
+  setText('bReady',tr(dead?'connect':joining?'wait':me.st==='ready'?'cancel':'ready'));
+  if(Date.now()<copiedUntil){setText('linkS',tr('copied'))}else setText('linkS',tr('link')+(linkOpen()?tr(o?'connected':'inRoom'):dead?tr('error')+(linkErr||'?'):linkErr?tr('reconnecting')+' ('+linkErr+')':tr('connecting'))+(linkMsg&&!linkOpen()?' · '+linkMsg:''));
+  if(dead){setText('oppLine',tr('vs')+'…');setText('roomS',linkErr.startsWith('key')?tr('keyDenied',linkErr.slice(4)):linkErr.startsWith('net')?tr('netDown'):tr('retry'));return}
+  if(!o){setText('oppLine',tr('vs')+tr('nobody'));setText('roomS',linkOpen()?tr('waitOther',roomCode):tr('connectingS'));return}
+  const on=str(o.n,8)||tr('opp');setText('oppLine',tr('vs')+on+tr('oppLv',num(o.lv)));
   let s;
-  if(!o.cfg)s='Uppdatera appen på båda telefonerna.';
-  else if(!cfgSame(o.cfg,cfg))s='Synkar inställningar…';
-  else if(me.st==='ready')s='Väntar på att '+on+' trycker REDO.';
-  else if(o.st==='ready')s=on+' är redo!';
-  else s='Tryck REDO när ni är klara.';
+  if(!o.cfg)s=tr('updateApp');
+  else if(!cfgSame(o.cfg,cfg))s=tr('syncing');
+  else if(me.st==='ready')s=tr('waitReady',on);
+  else if(o.st==='ready')s=tr('oppReady',on);
+  else s=tr('pressReady');
   setText('roomS',s)}
 async function joinRoom(){const code=$('code').value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);if(code.length<3){$('code').focus();return}
-  if(joining&&NR)return;roomCode=code;store.set('code',code);$('roomT').textContent='RUM '+code;me.st='lobby';linkErr='';show('s-room');
+  if(joining&&NR)return;roomCode=code;store.set('code',code);$('roomT').textContent=tr('room')+code;me.st='lobby';linkErr='';show('s-room');
   closeLink();oppPeer=null;myW=opW=0;Object.assign(me,{n:myName(),lv:lvSel(),cfg:{...cfg},st:'lobby'});patch={};
   if(typeof AblyPubSub!=='object'||typeof AblyPubSub.createClient!=='function'){linkErr='bibliotek';roomUI(null);return}
   openLink(code);roomUI(null)}
@@ -609,16 +665,27 @@ function menuKey(k){if(document.activeElement&&document.activeElement.tagName===
 /* START in a menu: back to the start menu (in the pause menu: carry on playing) */
 function toStart(){if(cur==='s-pause'){$('bCont').click();return}if(cur==='s-lost'){leaveRoom();return}if(cur==='s-vpause'){vsPause();return}if(cur==='s-menu')return;
   if(mode==='vs')leaveRoom();else{G=null;paused=false;mode='menu';show('s-menu')}}
-function showRes(t,s){$('resT').textContent=t;$('resS').textContent=s;$('bAgain').textContent=mode==='vs'&&G&&G.mode==='vs'&&s.includes('FÖRST')?'NÄSTA RUNDA':'IGEN';$('bTopRes').style.display=mode==='solo'?'':'none';show('s-res')}
-const myName=()=>($('name').value.trim().toUpperCase()||'SPELARE').slice(0,8);
+function showRes(h,s,next){$('resT').textContent=h;$('resS').textContent=s;$('bAgain').textContent=tr(next&&mode==='vs'&&G&&G.mode==='vs'?'nextRound':'again');$('bTopRes').style.display=mode==='solo'?'':'none';show('s-res')}
+const myName=()=>($('name').value.trim().toUpperCase()||tr('player')).slice(0,8);
 const lvSel=()=>+$('lv').value||0;
 const newCode=()=>Array.from({length:4},()=>'ABCDEFGHJKLMNPRSTUVXYZ'[Math.random()*22|0]).join('');
-$('lv').innerHTML=Array.from({length:10},(_,i)=>`<option value="${i}">NIVÅ ${i}</option>`).join('');
+/* Swedish or English everywhere: static texts carry data-i (text), data-ia (aria-label),
+   data-ip (placeholder) and data-il (the label under a button) keys */
+function applyLang(){document.documentElement.lang=lang;
+  for(const e of document.querySelectorAll('[data-i]'))e.textContent=tr(e.dataset.i);
+  for(const e of document.querySelectorAll('[data-ia]'))e.setAttribute('aria-label',tr(e.dataset.ia));
+  for(const e of document.querySelectorAll('[data-ip]'))e.placeholder=tr(e.dataset.ip);
+  for(const e of document.querySelectorAll('[data-il]'))e.dataset.l=tr(e.dataset.il);
+  if($('nameHint').textContent)$('nameHint').textContent=tr($('name').value.trim()?'nameFirst':'nameHint');
+  lvOptions();renderVol()}
+function setLang(l){lang=l==='en'?'en':'sv';store.set('lang',lang);applyLang()}
+function lvOptions(){const v=$('lv').value;$('lv').innerHTML=Array.from({length:10},(_,i)=>`<option value="${i}">${tr('lvOpt',i)}</option>`).join('');if(v)$('lv').value=v}
+lvOptions();
 $('name').value=store.get('name','');$('lv').value=String(store.get('lv',0));
 $('name').addEventListener('input',()=>store.set('name',$('name').value));
 $('lv').addEventListener('change',()=>{store.set('lv',lvSel());if(NR)setMe({lv:lvSel()})});
 /* A name is needed (top list, opponent's screen): ask for it before starting */
-function needName(){if($('name').value.trim())return false;$('nameHint').textContent='SKRIV DITT NAMN FÖRST';setSel($('name'));
+function needName(){if($('name').value.trim())return false;$('nameHint').textContent=tr('nameFirst');setSel($('name'));
   try{$('name').focus()}catch(e){}beep(200,.12);return true}
 $('name').addEventListener('input',()=>{if($('name').value.trim())$('nameHint').textContent=''});
 $('bSolo').onclick=()=>{if(!needName())startSolo()};
@@ -643,6 +710,7 @@ $('bVpQuit').onclick=()=>{lostPause=false;paused=false;leaveRoom()};
 $('bLostQuit').onclick=()=>{lostPause=false;paused=false;leaveRoom()};
 $('bTop').onclick=()=>{topHl=0;lastEntry='';showTop()};
 $('cCloud').onclick=()=>setCloud(!cloudOn);
+$('cLang').onclick=()=>setLang(lang==='sv'?'en':'sv');
 $('cView').onclick=()=>{setView(VIEWS[(VIEWS.indexOf(view)+1)%VIEWS.length]);renderVol()};
 $('bTopTab').onclick=()=>{topTab=topTab==='alla'?'tel':'alla';store.set('topTab',topTab);renderTop();
   if(topTab==='alla'){flushPending();cloudOpen().then(()=>{if(cur==='s-top')renderTop()},()=>{if(cur==='s-top')renderTop()})}};$('bTopRes').onclick=showTop;$('bTopBack').onclick=()=>show(topBack);
@@ -663,7 +731,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='so
 /* ---------- input ---------- */
 function press(k){
   if(mode==='title'){leaveTitle();return}
-  if(k==='SEL'){mus=!mus;store.set('mus',mus);toast(mus?'MUSIK PÅ':'MUSIK AV');return}
+  if(k==='SEL'){mus=!mus;store.set('mus',mus);toast(tr(mus?'musOn':'musOff'));return}
   if(cur&&menuKey(k))return;
   if(k==='START'){if(mode==='solo'&&G&&!G.over){paused=!paused;show(paused?'s-pause':null)}else if(mode==='vs'&&G&&!G.over)vsPause();else if(cur==='s-res')again();return}
   if(!G||G.over||paused||cd>0||!G.cur)return;
@@ -690,7 +758,7 @@ document.querySelectorAll('[data-k]').forEach(b=>{if(b.closest('.dpad'))return;c
 document.addEventListener('pointerdown',()=>{unlockAudio();if(mode==='title')leaveTitle()});
 /* The tap that leaves the title screen must not also press the menu button that appears under it */
 document.addEventListener('click',e=>{if(e.isTrusted&&Date.now()-titleLeftAt<500){e.stopPropagation();e.preventDefault()}},true);
-function leaveTitle(){if(mode!=='title')return;mode='menu';titleLeftAt=Date.now();jingle=true;unlockAudio();show('s-menu');if(!$('name').value.trim())$('nameHint').textContent='SKRIV DITT NAMN'}
+function leaveTitle(){if(mode!=='title')return;mode='menu';titleLeftAt=Date.now();jingle=true;unlockAudio();show('s-menu');if(!$('name').value.trim())$('nameHint').textContent=tr('nameHint')}
 document.addEventListener('contextmenu',e=>e.preventDefault());
 /* Game controllers (Bluetooth or USB) through the Gamepad API, standard layout, by position like
    the handheld: right face button = A (rotate right), bottom = B (drop), left/top face buttons and
@@ -727,7 +795,7 @@ let S=2,LW=160;
 function fit(){const r=cv.getBoundingClientRect();if(!r.width)return;S=Math.max(1,Math.round(r.width*(devicePixelRatio||1)/LW));cv.width=LW*S;cv.height=144*S;
   const ui=$('ui');ui.style.width=LW*4+'px';ui.style.height='576px';ui.style.transform='scale('+(r.width/(LW*4))+')'}
 /* Three views: handheld, big screen with touch pads, and controller (top half, no buttons) */
-const VIEWS=['hand','pad'],VIEW_NAMES={hand:'HANDKONSOL',pad:'HANDKONTROLL'};let view='hand';
+const VIEWS=['hand','pad'];let view='hand';
 function setView(m){if(!VIEWS.includes(m))m='hand';view=m;
   document.body.classList.toggle('padv',m==='pad');LW=160;store.set('view',m);requestAnimationFrame(fit)}
 /* Controller view has no buttons on screen: tapping the screen during a game does what START
@@ -780,18 +848,18 @@ function renderClassic(now,o){
   ctx.save();ctx.translate(BX,0);drawBoard(now);ctx.restore();
   f(1,PX,0,56,144);
   if(vs){
-    txt(o?(str(o.n,9)||'MOTSPEL'):'VÄNTAR',C,3,3,'center',6);
+    txt(o?(str(o.n,9)||tr('cOpp')):tr('cWait'),C,3,3,'center',6);
     f(3,PX+12,11,32,56);f(0,PX+13,12,30,54);
     const b=o&&num(o.g)===me.g?str(o.b,W*H):'';for(let i=0;i<b.length;i++){const t=+b[i];if(t>0)mini(t,PX+13+(i%W)*3,12+(i/W|0)*3,3)}
     if(isKO(o)){f(3,PX+14,34,28,12);txt('KO',C,36,0,'center')}
-    txt('VINST',X,72,3,'left',6);txt(myW+'-'+opW,R,79,3,'right');
+    txt(tr('cWins'),X,72,3,'left',6);txt(myW+'-'+opW,R,79,3,'right');
   }else if(G){
-    txt('POÄNG',X,4,3,'left',6);txt(String(G.score),R,12,3,'right');
-    txt('BÄST',X,28,3,'left',6);txt(String(Math.max(bestScore(),G.score)),R,36,3,'right');
+    txt(tr('cScore'),X,4,3,'left',6);txt(String(G.score),R,12,3,'right');
+    txt(tr('cBest'),X,28,3,'left',6);txt(String(Math.max(bestScore(),G.score)),R,36,3,'right');
     for(let i=0;i<3;i++)cell(PX+6+i*14,56+(i%2)*6,i+5);
   }
-  if(G){txt('NIVÅ',X,90,3,'left',6);txt(String(G.lv),R,89,3,'right');txt('RADER',X,101,3,'left',6);txt(String(G.lines),R,100,3,'right');
-    txt('NÄSTA',C,112,3,'center',6);f(3,PX+8,119,40,22);f(0,PX+9,120,38,20);nextAt(PX+9,120,38,20,8)}}
+  if(G){txt(tr('cLevel'),X,90,3,'left',6);txt(String(G.lv),R,89,3,'right');txt(tr('cLines'),X,101,3,'left',6);txt(String(G.lines),R,100,3,'right');
+    txt(tr('cNext'),C,112,3,'center',6);f(3,PX+8,119,40,22);f(0,PX+9,120,38,20);nextAt(PX+9,120,38,20,8)}}
 /* Title screen: an original pixel skyline of onion-domed towers behind a swallowtail wall,
    the name dropping in from above and a blinking TRYCK START. */
 const STARS=Array.from({length:22},(_,i)=>[(i*53+17)%160,(i*29+5)%52,i%3]);
@@ -819,8 +887,8 @@ function renderTitle(now){const W2=LW/2,t=now-titleT0;
   f(2,0,112,LW,32);for(let x=0;x<LW;x+=8){f(2,x+1,106,6,6);f(1,x+3,106,2,3)}
   for(let y=114;y<144;y+=6)for(let x=((y/6)%2)*4;x<LW;x+=8)f(3,x,y,1,5);for(let y=114;y<144;y+=6)f(3,0,y,LW,1);
   const drop=Math.max(0,1-t/800),dy=-60*drop*drop+(t>800&&t<1000?-Math.sin((t-800)/200*Math.PI)*3:0);
-  for(const [w,y] of [['BLOCK',8],['DUELL',27]]){for(const [ox,oy] of [[-1,0],[1,0],[0,-1],[0,1],[1,1],[2,2]])txt(w,W2+ox,y+oy+dy,ox===2?2:0,'center',16);txt(w,W2,y+dy,3,'center',16)}
-  if(t>900&&((now/500)|0)%2===0){f(3,W2-48,128,96,13);f(0,W2-47,129,94,11);txt('TRYCK START',W2,131,3,'center')}}
+  for(const [w,y] of [['BLOCK',8],['DUEL',27]]){for(const [ox,oy] of [[-1,0],[1,0],[0,-1],[0,1],[1,1],[2,2]])txt(w,W2+ox,y+oy+dy,ox===2?2:0,'center',16);txt(w,W2,y+dy,3,'center',16)}
+  if(t>900&&((now/500)|0)%2===0){f(3,W2-48,128,96,13);f(0,W2-47,129,94,11);txt(tr('pressStart'),W2,131,3,'center')}}
 function render(now){
   ctx.setTransform(S,0,0,S,0,0);f(0,0,0,LW,144);
   if(mode==='title'){renderTitle(now);return}
@@ -839,7 +907,7 @@ function frame(now){const dt=Math.min(100,now-last);last=now;
   requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 preloadMusic();
-setView(store.get('view','hand'));
+setView(store.get('view','hand'));applyLang();
 setTimeout(flushPending,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(flushPending,2000)});
 setSel(defaultSel());
 if(store.get('code',''))$('code').value=store.get('code','');

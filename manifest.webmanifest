@@ -1,8 +1,8 @@
 {
-  "name": "Blockduell",
-  "short_name": "Blockduell",
-  "description": "Blockspel för två, telefon mot telefon, i retrostil.",
-  "lang": "sv",
+  "name": "Block Duel",
+  "short_name": "Block Duel",
+  "description": "Two-player falling blocks, phone against phone, in retro style.",
+  "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

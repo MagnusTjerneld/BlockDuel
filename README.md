@@ -1,12 +1,16 @@
-# Blockduell
+# Block Duel
 
 Blockspel för två i retrostil, med en handkonsol på skärmen. Två telefoner kopplas ihop med en rumskod och spelar mot varandra; rensade rader skickas som skräprader till motspelaren. Installeras som app (PWA) och fungerar utan konton.
+
+## Språk
+
+Spelet finns på svenska och engelska. Första gången väljs språket efter telefonens språkinställning (svenska om den är svenska, annars engelska); sedan byter man under INSTÄLLNINGAR, SPRÅK. Alla texter ligger i tabellen `TX` i `index.html`.
 
 ## Så funkar länken
 
 Telefonerna kopplas ihop via [Ably](https://ably.com/), en färdig realtidstjänst med gratisnivå, så ingen egen server behövs och det fungerar oavsett nät. Spelet använder Ablys enhetsbibliotek `@ably/pubsub-device`, som krävs för konton med MAU-prissättning.
 
-- Båda går med i kanalen `blockduell:<kod>`.
+- Båda går med i kanalen `blockduell:<kod>`. Kanalnamnen behåller det gamla namnet så att äldre versioner och den sparade topplistan fortsätter fungera.
 - Varje sida skickar sitt eget tillstånd (bräde, status, antal skickade rader): små ändringar högst fem gånger i sekunden och hela tillståndet varannan sekund. Takten hålls låg eftersom Ably räknar varje meddelande.
 - Båda får samma bitsekvens: frön från båda spelarna kombineras.
 - API-nyckeln ligger i `index.html` och har bara rättigheterna publish och subscribe.
@@ -17,7 +21,7 @@ Telefonerna kopplas ihop via [Ably](https://ably.com/), en färdig realtidstjän
 
 ## Handkontroll
 
-Vyerna är HANDKONSOL och HANDKONTROLL (under INSTÄLLNINGAR). Vyn HANDKONTROLL är gjord för kontroller som täcker den nedre halvan av telefonen, till exempel sådana som fälls över skärmen: konsolramen och skärmen ligger i övre halvan och inga knappar ritas på skärmen. Pekskärmen fungerar fortfarande i menyerna.
+Vyerna är HANDKONSOL och HANDKONTROLL (under INSTÄLLNINGAR). Vyn HANDKONTROLL är gjord för kontroller som täcker den nedre halvan av telefonen, till exempel sådana som fälls över skärmen: konsolramen och skärmen ligger i övre halvan och inga knappar ritas på skärmen. Pekskärmen fungerar fortfarande i menyerna, och ett tryck på skärmen under spel pausar (som START).
 
 Bluetooth- eller USB-handkontroller fungerar via webbläsarens Gamepad-stöd (standardlayout), efter knapparnas placering:
 
