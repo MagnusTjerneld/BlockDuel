@@ -17,7 +17,7 @@ Telefonerna kopplas ihop via [Ably](https://ably.com/), en färdig realtidstjän
 
 ## Handkontroll
 
-Vyn HANDKONTROLL (under INSTÄLLNINGAR) är gjord för kontroller som täcker den nedre halvan av telefonen, till exempel sådana som fälls över skärmen: konsolramen och skärmen ligger i övre halvan och inga knappar ritas på skärmen. Pekskärmen fungerar fortfarande i menyerna.
+Vyerna är HANDKONSOL och HANDKONTROLL (under INSTÄLLNINGAR). Vyn HANDKONTROLL är gjord för kontroller som täcker den nedre halvan av telefonen, till exempel sådana som fälls över skärmen: konsolramen och skärmen ligger i övre halvan och inga knappar ritas på skärmen. Pekskärmen fungerar fortfarande i menyerna.
 
 Bluetooth- eller USB-handkontroller fungerar via webbläsarens Gamepad-stöd (standardlayout), efter knapparnas placering:
 
