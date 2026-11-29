@@ -340,7 +340,7 @@ function lock(){let top=false;for(const [x,y] of cellsOf(G.cur)){if(y<0)top=true
   const rows=[];for(let y=0;y<H;y++){let f=true;for(let x=0;x<W;x++)if(!G.grid[y*W+x]){f=false;break}if(f)rows.push(y)}
   if(rows.length){G.clearing=rows;G.clearT=0;tune(rows.length===4?[523,659,784,1047,1319]:[523,659,784].slice(0,rows.length+1),.07,.09)}else after()}
 function finish(){const rows=G.clearing,n=rows.length;G.grid=Array(n*W).fill(0).concat(G.grid.filter((_,i)=>!rows.includes(i/W|0)));
-  G.lines+=n;G.score+=[0,40,100,300,1200][n]*(G.lv+1);G.lv=levelFor(G.start,G.lines);G.clearing=null;
+  G.lines+=n;G.score+=[0,40,100,300,1200][n]*(G.lv+1);{const pl=G.lv;G.lv=levelFor(G.start,G.lines);if(G.lv>pl)levelUp()}G.clearing=null;
   if(G.mode==='vs'){const s=cfg.r==='kl'?[0,0,1,2,4][n]:n;G.sent+=s;setMe({sent:G.sent,l:G.lines});if(s)toast(s===1?'+1 RAD!':'+'+s+' RADER!')}
   after()}
 function after(){if(G.pend){const n=Math.min(G.pend,H);G.pend=0;let top=false;for(let i=0;i<n*W;i++)if(G.grid[i])top=true;
@@ -354,10 +354,15 @@ function update(dt){
   if(grounded()){G.fallT=0;G.lockT+=dt;if(G.lockT>=450)lock()}
   else{G.lockT=0;G.fallT+=dt;while(G.cur&&G.fallT>=iv&&!grounded()){G.fallT-=iv;G.cur={...G.cur,y:G.cur.y+1};if(G.soft&&G.mode==='solo')G.score++}}
 }
+/* Level up: a rising fanfare after the line-clear sound, and the new level on the screen */
+function levelUp(){[523,659,784,1047,784,1047,1319].forEach((f,i)=>beep(f,.09,'triangle',.06,.38+i*.075));setTimeout(()=>{if(G&&!G.over)toast('NIVÅ '+G.lv+'!')},350)}
 function endRound(){G.over=true;G.cur=null;G.soft=false;hold.d=0}
-function lose(){endRound();const g=G;tune([392,330,262,196],.14,.16);
-  if(g.mode==='solo'){const rank=addTop(g.score,g.lines,g.lv);setTimeout(()=>{if(G===g)showRes('SPELET SLUT','POÄNG '+g.score+(rank?'\nPLACERING '+rank:''))},1500)}
-  else{opW++;setMe({st:'over',b:boardStr()});setTimeout(()=>{if(G===g)roundEnd(false)},1500)}}
+/* Game over curtain: a short pause on the final position, then the field fills row by row from
+   the bottom, so the piece that did not fit is covered last. Result screen after it. */
+const CURTAIN_WAIT=400,CURTAIN_ROW=45,CURTAIN_HOLD=450,CURTAIN_MS=CURTAIN_WAIT+H*CURTAIN_ROW+CURTAIN_HOLD;
+function lose(){endRound();const g=G;g.overT=-CURTAIN_WAIT;tune([392,330,262,196],.14,.16);
+  if(g.mode==='solo'){const rank=addTop(g.score,g.lines,g.lv);setTimeout(()=>{if(G===g)showRes('SPELET SLUT','POÄNG '+g.score+(rank?'\nPLACERING '+rank:''))},CURTAIN_MS)}
+  else{opW++;setMe({st:'over',b:boardStr()});setTimeout(()=>{if(G===g)roundEnd(false)},CURTAIN_MS)}}
 function win(){endRound();const g=G;myW++;setMe({st:'won'});tune([523,659,784,1047,784,1047],.11,.12);setTimeout(()=>{if(G===g)roundEnd(true)},700)}
 /* Match: best of 1, 3, 5 or 7 rounds. A round result shows between rounds; the winner box
    with the trophy shows when someone reaches the wins needed. */
@@ -387,7 +392,7 @@ function toast(s){toastS=s;toastT=1200}
    Both join the channel "blockduell:<code>". Each side publishes its own absolute state: small
    patches at most 5 times a second and the full state every 2 seconds; the other side keeps the
    latest copy. Ably counts each publish and each delivery, so the rates are kept low. */
-const SWV='v30';
+const SWV='v32';
 const ABLY_KEY='LNpnew.hvLT0A:nqo9iWcMBuFfPMdrsxAzUPHzMBfKK44H3MiP_jC_jhk';
 let copiedUntil=0,linkMsg='',NR=null,patch={},oppPeer=null,myW=0,opW=0,lostT=0,roomCode='',linkErr='',joining=false,lastRecv=0,opp=null,lastFull=0;
 /* Match settings shared by both players: rule, best of, start fill. Whoever changed them last
@@ -647,6 +652,8 @@ function drawBoard(now){
   if(G.cur){let g=G.cur;while(fits({...g,y:g.y+1}))g={...g,y:g.y+1};
     if(g.y!==G.cur.y)for(const [x,y] of cellsOf(g))if(y>=0){f(2,x*8,y*8,8,1);f(2,x*8,y*8+7,8,1);f(2,x*8,y*8,1,8);f(2,x*8+7,y*8,1,8)}
     for(const [x,y] of cellsOf(G.cur))if(y>=0)cell(x*8,y*8,G.cur.t)}
+  if(G.over&&G.overT!=null){const n=Math.min(H,Math.floor(Math.max(0,G.overT)/CURTAIN_ROW));
+    for(let i=0;i<n;i++){const Y=(H-1-i)*8;for(let x=0;x<W;x++){const X=x*8;f(3,X,Y,8,8);f(2,X+1,Y+1,6,6);f(1,X+1,Y+1,6,1);f(3,X+3,Y+3,2,2)}}}
   if(cd>0){f(3,22,52,36,36);f(0,24,54,32,32);txt(String(Math.ceil(cd/1000)),41,62,3,'center',16)}
   if(toastT>0){f(3,2,118,76,14);txt(toastS,40,121,0,'center')}}
 /* Handheld view, laid out like the classic handheld block game.
@@ -719,6 +726,7 @@ let last=performance.now();
 function frame(now){const dt=Math.min(100,now-last);last=now;
   try{pollPads();netTick(dt);musicTick();
     if(toastT>0)toastT-=dt;
+    if(G&&G.over&&G.overT!=null&&G.overT<CURTAIN_MS){const r0=Math.floor(Math.max(0,G.overT)/CURTAIN_ROW);G.overT+=dt;const r1=Math.floor(Math.max(0,G.overT)/CURTAIN_ROW);if(r1>r0&&r1<=H&&r1%2===0)beep(140+r1*12,.03,'square',.03)}
     if(G&&!G.over&&!paused){if(cd>0){const c=Math.ceil(cd/1000);cd-=dt;if(Math.ceil(cd/1000)!==c&&cd>0)beep(440,.08);if(cd<=0)beep(880,.12)}else update(dt)}
     render(now)}catch(e){console.error(e)}
   requestAnimationFrame(frame)}
