@@ -118,6 +118,7 @@ body.full .pad{grid-area:pad;display:grid;grid-template-columns:1fr 1fr;gap:2vh;
 /* Fixed page scale: no pinch, double-tap or pull gestures anywhere (Android Chrome/Edge honour touch-action) */
 html,body{touch-action:none;overscroll-behavior:none}
 .ov h1.mid{font-size:6cqw}
+.ov .pl{white-space:pre-line}.hint:empty{display:none}.hint{background:var(--l3);color:var(--l0);padding:1cqw 2cqw}
 .ov .row.lk{gap:1cqw}.ov .row.lk .link{padding:0}
 #s-match{gap:1.8cqw;padding-block:3cqw}.ov .cyc{min-height:54px;font-size:max(3.4cqw,11px);text-align:left;padding:0 3cqw}
 .top{list-style:none;margin:0;padding:0;font-size:max(3.3cqw,11px);line-height:1.6;text-align:left;overflow-y:auto;min-height:0}
@@ -148,10 +149,11 @@ html,body{touch-action:none;overscroll-behavior:none}
         <div class="stripes"></div>
         <h1 class="big">BLOCK<br>DUELL</h1>
         <div class="row">
-          <input id="name" maxlength="8" placeholder="NAMN" autocomplete="off" aria-label="Ditt namn">
+          <input id="name" maxlength="8" placeholder="DITT NAMN" autocomplete="off" aria-label="Ditt namn">
           <select id="lv" aria-label="Startnivå"></select>
         </div>
         <div class="row"><button class="p" id="bVs">2 SPELARE</button><button id="bSolo">1 SPELARE</button></div>
+        <p class="sm hint" id="nameHint"></p>
         <div class="row lk"><button class="link" id="bTop">TOPPLISTA</button><button class="link" id="bSet">INSTÄLLNINGAR</button></div>
       </div>
 
@@ -176,7 +178,7 @@ html,body{touch-action:none;overscroll-behavior:none}
       <div class="ov" id="s-res">
         <div class="stripes"></div>
         <h1 class="big" id="resT">DU VANN!</h1>
-        <p id="resS"></p>
+        <p id="resS" class="pl"></p>
         <div class="row"><button class="p" id="bAgain">IGEN</button><button id="bMenu">MENY</button></div>
         <button class="link" id="bTopRes">TOPPLISTA</button>
       </div>
@@ -329,7 +331,7 @@ function pull(){if(!G.bag.length){const b=[1,2,3,4,5,6,7];for(let i=6;i>0;i--){c
 const cellsOf=p=>PC[p.t-1][p.r].map(([x,y])=>[x+p.x,y+p.y]);
 const fits=p=>cellsOf(p).every(([x,y])=>x>=0&&x<W&&y<H&&(y<0||!G.grid[y*W+x]));
 const grounded=()=>!fits({...G.cur,y:G.cur.y+1});
-function spawn(){const t=G.next;G.next=pull();const my=Math.min(...PC[t-1][0].map(c=>c[1]));const p={t,r:0,x:3,y:-my};G.lockT=0;G.lockN=0;G.fallT=0;if(!fits(p)){lose();return}G.cur=p}
+function spawn(){const t=G.next;G.next=pull();const my=Math.min(...PC[t-1][0].map(c=>c[1]));const p={t,r:0,x:3,y:-my};G.lockT=0;G.lockN=0;G.fallT=0;if(!fits(p)){for(const [x,y] of cellsOf(p))if(y>=0&&y<H)G.grid[y*W+x]=t;lose();return}G.cur=p}
 function move(d){const q={...G.cur,x:G.cur.x+d};if(fits(q)){G.cur=q;reLock();beep(190,.02)}}
 function rotate(d){const c=G.cur;if(c.t===2)return;const r=(c.r+d+4)%4;for(const [dx,dy] of [[0,0],[-1,0],[1,0],[0,-1],[-2,0],[2,0]]){const q={...c,r,x:c.x+dx,y:c.y+dy};if(fits(q)){G.cur=q;reLock();beep(320,.03);return}}}
 function reLock(){if(G.lockN<15){G.lockT=0;G.lockN++}}
@@ -354,8 +356,8 @@ function update(dt){
 }
 function endRound(){G.over=true;G.cur=null;G.soft=false;hold.d=0}
 function lose(){endRound();const g=G;tune([392,330,262,196],.14,.16);
-  if(g.mode==='solo'){const rank=addTop(g.score,g.lines,g.lv);setTimeout(()=>{if(G===g)showRes('SLUT','POÄNG '+g.score+(rank?' · PLATS '+rank:''))},900)}
-  else{opW++;setMe({st:'over',b:boardStr()});setTimeout(()=>{if(G===g)roundEnd(false)},900)}}
+  if(g.mode==='solo'){const rank=addTop(g.score,g.lines,g.lv);setTimeout(()=>{if(G===g)showRes('SPELET SLUT','POÄNG '+g.score+(rank?'\nPLACERING '+rank:''))},1500)}
+  else{opW++;setMe({st:'over',b:boardStr()});setTimeout(()=>{if(G===g)roundEnd(false)},1500)}}
 function win(){endRound();const g=G;myW++;setMe({st:'won'});tune([523,659,784,1047,784,1047],.11,.12);setTimeout(()=>{if(G===g)roundEnd(true)},700)}
 /* Match: best of 1, 3, 5 or 7 rounds. A round result shows between rounds; the winner box
    with the trophy shows when someone reaches the wins needed. */
@@ -385,7 +387,7 @@ function toast(s){toastS=s;toastT=1200}
    Both join the channel "blockduell:<code>". Each side publishes its own absolute state: small
    patches at most 5 times a second and the full state every 2 seconds; the other side keeps the
    latest copy. Ably counts each publish and each delivery, so the rates are kept low. */
-const SWV='v29';
+const SWV='v30';
 const ABLY_KEY='LNpnew.hvLT0A:nqo9iWcMBuFfPMdrsxAzUPHzMBfKK44H3MiP_jC_jhk';
 let copiedUntil=0,linkMsg='',NR=null,patch={},oppPeer=null,myW=0,opW=0,lostT=0,roomCode='',linkErr='',joining=false,lastRecv=0,opp=null,lastFull=0;
 /* Match settings shared by both players: rule, best of, start fill. Whoever changed them last
@@ -505,8 +507,12 @@ $('lv').innerHTML=Array.from({length:10},(_,i)=>`<option value="${i}">NIVÅ ${i}
 $('name').value=store.get('name','');$('lv').value=String(store.get('lv',0));
 $('name').addEventListener('input',()=>store.set('name',$('name').value));
 $('lv').addEventListener('change',()=>{store.set('lv',lvSel());if(NR)setMe({lv:lvSel()})});
-$('bSolo').onclick=()=>startSolo();
-$('bVs').onclick=()=>{mode='vs';if(!$('code').value)$('code').value=newCode();show('s-join')};
+/* A name is needed (top list, opponent's screen): ask for it before starting */
+function needName(){if($('name').value.trim())return false;$('nameHint').textContent='SKRIV DITT NAMN FÖRST';setSel($('name'));
+  try{$('name').focus()}catch(e){}beep(200,.12);return true}
+$('name').addEventListener('input',()=>{if($('name').value.trim())$('nameHint').textContent=''});
+$('bSolo').onclick=()=>{if(!needName())startSolo()};
+$('bVs').onclick=()=>{if(needName())return;mode='vs';if(!$('code').value)$('code').value=newCode();show('s-join')};
 $('bNew').onclick=()=>{$('code').value=newCode()};
 $('bGo').onclick=joinRoom;
 $('code').addEventListener('keydown',e=>{if(e.key==='Enter')joinRoom()});
@@ -566,7 +572,7 @@ document.querySelectorAll('[data-k]').forEach(b=>{if(b.closest('.pad,.dpad'))ret
 document.addEventListener('pointerdown',()=>{unlockAudio();if(mode==='title')leaveTitle()});
 /* The tap that leaves the title screen must not also press the menu button that appears under it */
 document.addEventListener('click',e=>{if(e.isTrusted&&Date.now()-titleLeftAt<500){e.stopPropagation();e.preventDefault()}},true);
-function leaveTitle(){if(mode!=='title')return;mode='menu';titleLeftAt=Date.now();jingle=true;unlockAudio();show('s-menu')}
+function leaveTitle(){if(mode!=='title')return;mode='menu';titleLeftAt=Date.now();jingle=true;unlockAudio();show('s-menu');if(!$('name').value.trim())$('nameHint').textContent='SKRIV DITT NAMN'}
 document.addEventListener('contextmenu',e=>e.preventDefault());
 /* Game controllers (Bluetooth or USB) through the Gamepad API, standard layout, by position like
    the handheld: right face button = A (rotate right), bottom = B (drop), left/top face buttons and
