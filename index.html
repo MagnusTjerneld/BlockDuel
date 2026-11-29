@@ -244,7 +244,7 @@ body.padv :is(.ctl,.name,.grill,.help){display:none}
       <div class="ov" id="s-vpause">
         <h1>PAUS</h1>
         <p id="vpBy"></p>
-        <button class="p" id="bVpCont">FORTSÄTT</button>
+        <div class="row"><button class="p" id="bVpCont">FORTSÄTT</button><button id="bVpQuit">AVSLUTA</button></div>
         <p class="sm">Spelet fortsätter hos båda efter en nedräkning.</p>
       </div>
 
@@ -459,7 +459,7 @@ function toast(s){toastS=s;toastT=1200}
    Both join the channel "blockduell:<code>". Each side publishes its own absolute state: small
    patches at most 5 times a second and the full state every 2 seconds; the other side keeps the
    latest copy. Ably counts each publish and each delivery, so the rates are kept low. */
-const SWV='v51';
+const SWV='v52';
 /* The Ably key, lightly obfuscated so it is not in plain text (this is not protection: anyone
    can run the page and read it; the key's own permissions are what limit it). */
 const ABLY_KEY=(e=>{const m='blockduell',b=atob(e);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^m.charCodeAt(i%m.length));return o})('LiIfDQ4TW1EUNhooLlkGUhI8G10RVQg5Jh1NLAQPFh0wFDMOODxdFAQYXDAAHTYLXVwwKCE8GgwW');
@@ -483,13 +483,15 @@ setInterval(()=>{if(!linkOpen())return;
   const now=Date.now();
   if(now-lastFull>2000){lastFull=now;patch={};linkSend({...me,full:1});return}
   if(!Object.keys(patch).length)return;const p=patch;patch={};if(!linkSend(p))patch={...p,...patch}},200);
+let oppLeft=false;
 function onData(d,from){if(!d||typeof d!=='object'||typeof from!=='string')return;
   if(from!==oppPeer){if(opp&&Date.now()-lastRecv<6000)return;oppPeer=from;opp=null;myW=opW=0}
   lastRecv=Date.now();
-  if(d.bye){opp=null;return}
+  if(d.bye){opp=null;oppLeft=true;return}
+  oppLeft=false;
   if(d.full){if(d.app!=='bd')return;opp={...d}}else if(opp)opp={...opp,...d}}
 function openLink(code){
-  const n={code,state:'connecting',ably:null,ch:null};NR=n;joining=true;linkErr='';linkMsg='';
+  const n={code,state:'connecting',ably:null,ch:null};NR=n;oppLeft=false;joining=true;linkErr='';linkMsg='';
   try{n.ably=AblyPubSub.createClient({key:ABLY_KEY,clientId:myId,echoMessages:false})}catch(e){n.state='failed';joining=false;linkErr='ably';return}
   n.ably.connection.on(s=>{if(NR!==n)return;const c=s.current,r=s.reason||{},code=r.code||r.statusCode||'';
     if(r.message){let m=String(r.message),cz=r.cause,i=0;while(cz&&i++<3){m+=' / orsak '+(cz.code||cz.statusCode||'')+' '+(cz.message||'');cz=cz.cause}linkMsg=m.slice(0,300)}
@@ -536,6 +538,8 @@ function netTick(dt){if(mode!=='vs')return;const o=getOpp();if(o&&me.st!=='play'
     if(os&&cfgSame(o.cfg,cfg)&&(o.st==='ready'||(o.st==='play'&&num(o.g)===g)))startVs(g)}
   if(G&&!G.over&&me.st==='play'){
     const same=!!o&&num(o.g)===me.g;
+    /* The opponent chose to quit (AVSLUTA): end at once instead of waiting 30 s for the link */
+    if(oppLeft&&!same){lostPause=false;paused=false;endRound();setMe({st:'lobby',lp:0});showRes('AVSLUTAT',oppName()+' lämnade matchen');return}
     if(same){const s=num(o.sent);if(s>G.recv){G.pend+=s-G.recv;G.recv=s}
       if(o.st==='over')win();
       else if(o.st==='lobby'){lostPause=false;paused=false;endRound();setMe({st:'lobby',lp:0});showRes('BORTKOPPLAD','Ingen kontakt på 30 sekunder')}}
@@ -635,6 +639,7 @@ $('linkS').onclick=()=>{let st='?';try{st=NR&&NR.ably?NR.ably.connection.state:'
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fallback);else fallback()};
 $('bAgain').onclick=again;
 $('bVpCont').onclick=()=>vsPause();
+$('bVpQuit').onclick=()=>{lostPause=false;paused=false;leaveRoom()};
 $('bLostQuit').onclick=()=>{lostPause=false;paused=false;leaveRoom()};
 $('bTop').onclick=()=>{topHl=0;lastEntry='';showTop()};
 $('cCloud').onclick=()=>setCloud(!cloudOn);
@@ -725,6 +730,9 @@ function fit(){const r=cv.getBoundingClientRect();if(!r.width)return;S=Math.max(
 const VIEWS=['hand','pad'],VIEW_NAMES={hand:'HANDKONSOL',pad:'HANDKONTROLL'};let view='hand';
 function setView(m){if(!VIEWS.includes(m))m='hand';view=m;
   document.body.classList.toggle('padv',m==='pad');LW=160;store.set('view',m);requestAnimationFrame(fit)}
+/* Controller view has no buttons on screen: tapping the screen during a game does what START
+   does (pause), and the pause menu is touch-operated */
+$('lcd').addEventListener('pointerdown',e=>{if(view==='pad'&&!cur&&G&&!G.over&&(mode==='solo'||mode==='vs')){e.preventDefault();press('START')}});
 const ro=new ResizeObserver(fit);ro.observe(cv);
 function f(c,x,y,w,h){ctx.fillStyle=L[c];ctx.fillRect(x,y,w,h)}
 function cell(X,Y,t){switch(t){
@@ -839,7 +847,7 @@ if(store.get('code',''))$('code').value=store.get('code','');
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
-let lastTouchEnd=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lastTouchEnd<350&&!(e.target.closest&&e.target.closest('input,select')))e.preventDefault();lastTouchEnd=t},{passive:false});
+let lastTouchEnd=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lastTouchEnd<350&&!(e.target.closest&&e.target.closest('input,select,button')))e.preventDefault();lastTouchEnd=t},{passive:false});
 document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
 if(QS.has('test'))window.__bd={get music(){return mNow},get cfg(){return cfg},get wins(){return [myW,opW]},get G(){return G},me,getOpp,send(n){G.sent+=n;setMe({sent:G.sent})},die(){lose()}};
 /* keep the screen awake while a round is running */
