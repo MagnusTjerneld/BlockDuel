@@ -129,7 +129,7 @@ html,body{touch-action:none;overscroll-behavior:none}
     <div class="lcd" id="lcd">
       <canvas id="cv" width="320" height="288" aria-label="Spelplan"></canvas>
 
-      <div class="ov on" id="s-menu">
+      <div class="ov" id="s-menu">
         <div class="stripes"></div>
         <h1 class="big">BLOCK<br>DUELL</h1>
         <div class="row">
@@ -262,7 +262,7 @@ function beep(f,d=.05,type='square',v=.04,when=0){if(!snd||!AC||!sfxVol)return;v
 const tune=(fs,gap,d,type)=>fs.forEach((f,i)=>beep(f,d,type||'square',.05,i*gap));
 
 /* ---------- game ---------- */
-let G=null,cd=0,paused=false,toastT=0,toastS='',mode='menu';
+let G=null,cd=0,paused=false,toastT=0,toastS='',mode='title',titleT0=performance.now(),titleLeftAt=0;
 const hold={d:0,t:0};
 function newGame(seed,lv,m){G={grid:Array(W*H).fill(0),bag:[],r:rng(seed),hr:rng(rnd32()),cur:null,next:0,lines:0,lv,start:lv,pend:0,sent:0,recv:0,score:0,over:false,mode:m,clearing:null,clearT:0,fallT:0,lockT:0,lockN:0,soft:false};G.next=pull();spawn()}
 function pull(){if(!G.bag.length){const b=[1,2,3,4,5,6,7];for(let i=6;i>0;i--){const j=G.r()*(i+1)|0;[b[i],b[j]]=[b[j],b[i]]}G.bag=b}return G.bag.pop()}
@@ -305,7 +305,7 @@ function toast(s){toastS=s;toastT=1200}
    Both join the channel "blockduell:<code>". Each side publishes its own absolute state: small
    patches at most 5 times a second and the full state every 2 seconds; the other side keeps the
    latest copy. Ably counts each publish and each delivery, so the rates are kept low. */
-const SWV='v22';
+const SWV='v23';
 const ABLY_KEY='LNpnew.hvLT0A:nqo9iWcMBuFfPMdrsxAzUPHzMBfKK44H3MiP_jC_jhk';
 let copiedUntil=0,linkMsg='',NR=null,patch={},oppPeer=null,myW=0,opW=0,lostT=0,roomCode='',linkErr='',joining=false,lastRecv=0,opp=null,lastFull=0;
 const me={app:'bd',n:'',st:'lobby',seed:0,g:0,sent:0,b:'',l:0,lv:0,rule:'all'};
@@ -375,7 +375,7 @@ async function joinRoom(){const code=$('code').value.toUpperCase().replace(/[^A-
 function leaveRoom(){closeLink();patch={};me.st='lobby';G=null;mode='menu';joining=false;$('led').classList.remove('on');show('s-menu')}
 
 /* ---------- menus ---------- */
-let cur='s-menu';
+let cur=null;
 function show(id){document.querySelectorAll('.ov').forEach(e=>e.classList.toggle('on',e.id===id));cur=id;setSel(null);if(id)setSel(defaultSel())}
 /* Menus are driven by the device's own buttons too: the D-pad moves a cursor between the
    controls of the open screen, A presses (or types into a field, or steps a list), B goes back
@@ -435,6 +435,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='so
 
 /* ---------- input ---------- */
 function press(k){
+  if(mode==='title'){leaveTitle();return}
   if(k==='SEL'){mus=!mus;store.set('mus',mus);toast(mus?'MUSIK PÅ':'MUSIK AV');return}
   if(cur&&menuKey(k))return;
   if(k==='START'){if(mode==='solo'&&G&&!G.over){paused=!paused;show(paused?'s-pause':null)}else if(cur==='s-res')again();return}
@@ -459,11 +460,15 @@ document.querySelectorAll('[data-k]').forEach(b=>{if(b.closest('.pad,.dpad'))ret
   b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add('on');unlockAudio();if(k==='RR'||k==='RL'||k==='DROP')vib();press(k)});
   const up=()=>{if(!b.classList.contains('on'))return;b.classList.remove('on');release(k)};
   ['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,up))});
-document.addEventListener('pointerdown',unlockAudio);
+document.addEventListener('pointerdown',()=>{unlockAudio();if(mode==='title')leaveTitle()});
+/* The tap that leaves the title screen must not also press the menu button that appears under it */
+document.addEventListener('click',e=>{if(e.isTrusted&&Date.now()-titleLeftAt<500){e.stopPropagation();e.preventDefault()}},true);
+function leaveTitle(){if(mode!=='title')return;mode='menu';titleLeftAt=Date.now();unlockAudio();tune([392,523,659,784],.08,.1);show('s-menu')}
 document.addEventListener('contextmenu',e=>e.preventDefault());
 const KM={ArrowLeft:'L',ArrowRight:'R',ArrowDown:'D',ArrowUp:'RR',' ':'DROP',x:'RR',X:'RR',z:'RL',Z:'RL',Enter:'START',Shift:'SEL'};
 const MENU_KEYS={ArrowUp:'RL',ArrowDown:'D',ArrowLeft:'L',ArrowRight:'R',Enter:'RR',' ':'RR',x:'RR',X:'RR',Escape:'DROP',Backspace:'DROP',z:'DROP',Z:'DROP',Shift:'SEL'};
 addEventListener('keydown',e=>{
+  if(mode==='title'){if(['Shift','Control','Alt','Meta','Tab'].includes(e.key))return;e.preventDefault();leaveTitle();return}
   if(cur&&!(cur==='s-pause'&&e.key==='Enter')){const typing=e.target&&e.target.tagName==='INPUT';
     if(typing&&!['ArrowUp','ArrowDown','Escape','Enter'].includes(e.key))return;
     if(typing&&e.key==='Enter'&&e.target.id==='code')return;
@@ -542,8 +547,38 @@ function renderClassic(now,o){
   }
   if(G){txt('NIVÅ',X,90,3,'left',6);txt(String(G.lv),R,89,3,'right');txt('RADER',X,101,3,'left',6);txt(String(G.lines),R,100,3,'right');
     txt('NÄSTA',C,112,3,'center',6);f(3,PX+8,119,40,22);f(0,PX+9,120,38,20);nextAt(PX+9,120,38,20,8)}}
+/* Title screen: an original pixel skyline of onion-domed towers behind a swallowtail wall,
+   the name dropping in from above and a blinking TRYCK START. */
+const STARS=Array.from({length:22},(_,i)=>[(i*53+17)%160,(i*29+5)%52,i%3]);
+function dome(cx,top,w,h,pat){const hw=w/2;
+  for(let y=0;y<h;y++){const t=y/(h-1);
+    const k=t<.18?t/.18*.22:t<.62?.22+.78*Math.sin((t-.18)/.44*Math.PI/2):1-(t-.62)/.38*.5;
+    const half=Math.max(.5,hw*k),x0=Math.round(cx-half),x1=Math.round(cx+half);
+    for(let x=x0;x<x1;x++){const e=x===x0||x===x1-1;let c;
+      if(e)c=3;else if(pat===0)c=((x+y)>>1)%3===0?3:2;else if(pat===1)c=((x>>1)+(y>>1))%2?1:2;else if(pat===2)c=(y>>1)%2?1:3;else c=Math.abs(x-cx)%4<2?2:1;
+      f(c,x,top+y,1,1)}}
+  f(3,cx-hw*.5|0,top+h,Math.ceil(hw)|0||1,1)}
+function tower(cx,top,w,h,dw,dh,pat,ground){
+  f(3,cx,top-dh-7,1,7);f(3,cx-1,top-dh-5,3,1);f(3,cx-1,top-dh-8,3,1);
+  dome(cx,top-dh,dw,dh,pat);
+  f(3,cx-(w>>1),top,w,ground-top);f(2,cx-(w>>1)+1,top+1,w-2,ground-top-1);
+  for(let y=top+4;y<ground-4;y+=9){f(3,cx-1,y,2,4);if(w>=12){f(3,cx-(w>>1)+2,y+2,1,3);f(3,cx+(w>>1)-3,y+2,1,3)}}
+  f(1,cx-(w>>1)+1,top+1,1,ground-top-2)}
+function renderTitle(now){const W2=LW/2,t=now-titleT0;
+  f(1,0,0,LW,96);f(0,0,60,LW,40);
+  for(const [x,y,k] of STARS)if(x<LW&&((now/400+k*7+x)|0)%5)f(k?2:3,x,y,1,1);
+  const ground=126;
+  tower(W2*.32|0,96,10,0,16,16,2,ground);tower(W2*1.68|0,96,10,0,16,16,1,ground);
+  tower(W2*.62|0,84,12,0,20,20,3,ground);tower(W2*1.38|0,84,12,0,20,20,0,ground);
+  tower(W2|0,72,16,0,28,26,1,ground);
+  f(2,0,112,LW,32);for(let x=0;x<LW;x+=8){f(2,x+1,106,6,6);f(1,x+3,106,2,3)}
+  for(let y=114;y<144;y+=6)for(let x=((y/6)%2)*4;x<LW;x+=8)f(3,x,y,1,5);for(let y=114;y<144;y+=6)f(3,0,y,LW,1);
+  const drop=Math.max(0,1-t/800),dy=-60*drop*drop+(t>800&&t<1000?-Math.sin((t-800)/200*Math.PI)*3:0);
+  for(const [w,y] of [['BLOCK',8],['DUELL',27]]){for(const [ox,oy] of [[-1,0],[1,0],[0,-1],[0,1],[1,1],[2,2]])txt(w,W2+ox,y+oy+dy,ox===2?2:0,'center',16);txt(w,W2,y+dy,3,'center',16)}
+  if(t>900&&((now/500)|0)%2===0){f(3,W2-48,128,96,13);f(0,W2-47,129,94,11);txt('TRYCK START',W2,131,3,'center')}}
 function render(now){
   ctx.setTransform(S,0,0,S,0,0);f(0,0,0,LW,144);
+  if(mode==='title'){renderTitle(now);return}
   const o=mode==='vs'?getOpp():null;
   if(LW===160){renderClassic(now,o);return}
   drawBoard(now);
