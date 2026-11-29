@@ -81,6 +81,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelate
 .ov input.code{font-size:max(8cqw,20px);text-align:center;letter-spacing:.2em}
 .ov button.link{background:none;border:0;min-height:36px;text-decoration:underline;font-size:max(3.2cqw,11px)}
 .ov :focus-visible{outline:3px dashed var(--l2);outline-offset:2px}
+.ov .sel{outline:3px solid var(--l3);outline-offset:3px;box-shadow:0 0 0 1px var(--l0) inset}
+.ov button.link.sel{outline-offset:0}
 .bar,.pad{display:none}
 body.full{padding:0;background:var(--l3);display:block}
 body.full .gb{width:100%;height:100%;border-radius:0;background:var(--l3);box-shadow:none;container-type:normal;display:grid;grid-template:"bar" auto "scr" minmax(0,1fr) "pad" auto/minmax(0,1fr);gap:10px;
@@ -209,7 +211,7 @@ const combine=(a,b)=>((Math.imul(Math.min(a,b),2654435761)^Math.max(a,b))>>>0)||
 const GRAV=[800,720,630,550,470,380,300,220,140,100,85,80,70,65,60,55,50,45,40,35];
 
 /* ---------- sound ---------- */
-let AC=null,snd=store.get('snd',true);
+let AC=null,snd=true,mus=store.get('mus',true);
 function unlockAudio(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();loadTrack('menu');loadTrack('game')}catch(e){}}
 /* Music: the short theme loops in the menus, the long one while a round is running. Both are
    decoded once and looped with Web Audio. The LJUD button turns music and effects on and off. */
@@ -220,7 +222,7 @@ function loadTrack(k){if(!AC||mBuf[k]||mLoad[k])return;
 function stopMusic(){if(!mSrc)return;const s=mSrc,g=mGain,t=AC.currentTime;mSrc=mGain=null;
   try{g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.25);s.stop(t+.3)}catch(e){}}
 function musicTick(){
-  const want=!snd||!AC||AC.state!=='running'||document.hidden?null:G&&!G.over?(paused?null:'game'):'menu';
+  const want=!mus||!AC||AC.state!=='running'||document.hidden?null:G&&!G.over?(paused?null:'game'):'menu';
   if(want===mNow&&(!want||mSrc))return;
   stopMusic();mNow=null;if(!want)return;
   if(!mBuf[want]){loadTrack(want);return}
@@ -273,7 +275,7 @@ function toast(s){toastS=s;toastT=1200}
    Both join the channel "blockduell:<code>". Each side publishes its own absolute state: small
    patches at most 5 times a second and the full state every 2 seconds; the other side keeps the
    latest copy. Ably counts each publish and each delivery, so the rates are kept low. */
-const SWV='v18';
+const SWV='v19';
 const ABLY_KEY='LNpnew.hvLT0A:nqo9iWcMBuFfPMdrsxAzUPHzMBfKK44H3MiP_jC_jhk';
 let copiedUntil=0,linkMsg='',NR=null,patch={},oppPeer=null,myW=0,opW=0,lostT=0,roomCode='',linkErr='',joining=false,lastRecv=0,opp=null,lastFull=0;
 const me={app:'bd',n:'',st:'lobby',seed:0,g:0,sent:0,b:'',l:0,lv:0,rule:'all'};
@@ -344,7 +346,30 @@ function leaveRoom(){closeLink();patch={};me.st='lobby';G=null;mode='menu';joini
 
 /* ---------- menus ---------- */
 let cur='s-menu';
-function show(id){document.querySelectorAll('.ov').forEach(e=>e.classList.toggle('on',e.id===id));cur=id}
+function show(id){document.querySelectorAll('.ov').forEach(e=>e.classList.toggle('on',e.id===id));cur=id;setSel(null);if(id)setSel(defaultSel())}
+/* Menus are driven by the device's own buttons too: the D-pad moves a cursor between the
+   controls of the open screen, A presses (or types into a field, or steps a list), B goes back
+   and START presses the screen's main button. */
+let selEl=null;
+const navItems=()=>{const ov=cur&&document.getElementById(cur);return ov?[...ov.querySelectorAll('button,input,select')].filter(e=>e.offsetParent!==null&&!e.disabled):[]};
+const defaultSel=()=>{const it=navItems();return it.find(e=>e.classList.contains('p'))||it[0]||null};
+function setSel(e){if(selEl)selEl.classList.remove('sel');selEl=e;if(e)e.classList.add('sel')}
+function navMove(dir){const it=navItems();if(!it.length)return;if(!selEl||!it.includes(selEl)){setSel(defaultSel());return}
+  const r=selEl.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let best=null,bd=1e9;
+  for(const e of it){if(e===selEl)continue;const q=e.getBoundingClientRect(),dx=q.left+q.width/2-cx,dy=q.top+q.height/2-cy;
+    const ok=dir==='U'?dy<-4:dir==='D'?dy>4:dir==='L'?dx<-4:dx>4;if(!ok)continue;
+    const d=dir==='U'||dir==='D'?Math.abs(dy)+2*Math.abs(dx):Math.abs(dx)+2*Math.abs(dy);if(d<bd){bd=d;best=e}}
+  if(best){setSel(best);beep(260,.03)}}
+function navPress(){const e=selEl;if(!e)return setSel(defaultSel());
+  if(e.tagName==='INPUT'){e.focus();try{e.select()}catch(_){}}
+  else if(e.tagName==='SELECT'){e.selectedIndex=(e.selectedIndex+1)%e.options.length;e.dispatchEvent(new Event('change'))}
+  else e.click();beep(520,.04)}
+const BACK={'s-join':'bBack','s-room':'bLeave','s-res':'bMenu','s-pause':'bCont'};
+function navBack(){const id=BACK[cur];if(id)$(id).click()}
+function menuKey(k){if(document.activeElement&&document.activeElement.tagName==='INPUT')document.activeElement.blur();
+  const m={RL:'U',D:'D',L:'L',R:'R'}[k];if(m){navMove(m);return true}
+  if(k==='RR'){navPress();return true}if(k==='DROP'){navBack();return true}
+  if(k==='START'){const p=defaultSel();if(p&&p.tagName==='BUTTON')p.click();return true}return false}
 function showRes(t,s){$('resT').textContent=t;$('resS').textContent=s;show('s-res')}
 const myName=()=>($('name').value.trim().toUpperCase()||'SPELARE').slice(0,8);
 const lvSel=()=>+$('lv').value||0;
@@ -377,7 +402,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='so
 
 /* ---------- input ---------- */
 function press(k){
-  if(k==='SEL'){snd=!snd;store.set('snd',snd);toast(snd?'LJUD PÅ':'LJUD AV');return}
+  if(k==='SEL'){mus=!mus;store.set('mus',mus);toast(mus?'MUSIK PÅ':'MUSIK AV');return}
+  if(cur&&menuKey(k))return;
   if(k==='START'){if(mode==='solo'&&G&&!G.over){paused=!paused;show(paused?'s-pause':null)}else if(cur==='s-res')again();return}
   if(!G||G.over||paused||cd>0||!G.cur)return;
   if(k==='L'||k==='R'){const d=k==='L'?-1:1;hold.d=d;hold.t=-170;move(d)}
@@ -403,7 +429,15 @@ document.querySelectorAll('[data-k]').forEach(b=>{if(b.closest('.pad,.dpad'))ret
 document.addEventListener('pointerdown',unlockAudio);
 document.addEventListener('contextmenu',e=>e.preventDefault());
 const KM={ArrowLeft:'L',ArrowRight:'R',ArrowDown:'D',ArrowUp:'RR',' ':'DROP',x:'RR',X:'RR',z:'RL',Z:'RL',Enter:'START',Shift:'SEL'};
-addEventListener('keydown',e=>{const k=KM[e.key];if(!k)return;if(cur&&e.target.closest&&e.target.closest('input,select,button'))return;e.preventDefault();if(e.repeat)return;unlockAudio();press(k)});
+const MENU_KEYS={ArrowUp:'RL',ArrowDown:'D',ArrowLeft:'L',ArrowRight:'R',Enter:'RR',' ':'RR',x:'RR',X:'RR',Escape:'DROP',Backspace:'DROP',z:'DROP',Z:'DROP',Shift:'SEL'};
+addEventListener('keydown',e=>{
+  if(cur&&!(cur==='s-pause'&&e.key==='Enter')){const typing=e.target&&e.target.tagName==='INPUT';
+    if(typing&&!['ArrowUp','ArrowDown','Escape','Enter'].includes(e.key))return;
+    if(typing&&e.key==='Enter'&&e.target.id==='code')return;
+    const k=MENU_KEYS[e.key];if(!k)return;e.preventDefault();if(e.repeat&&!['RL','D','L','R'].includes(k))return;unlockAudio();
+    if(typing){e.target.blur();if(e.key==='Enter'){navMove('D');return}}
+    if(k==='SEL')press('SEL');else menuKey(k);return}
+  const k=KM[e.key];if(!k)return;e.preventDefault();if(e.repeat)return;unlockAudio();press(k)});
 addEventListener('keyup',e=>{const k=KM[e.key];if(k)release(k)});
 
 /* ---------- drawing ---------- */
@@ -450,28 +484,31 @@ function drawBoard(now){
     for(const [x,y] of cellsOf(G.cur))if(y>=0)cell(x*8,y*8,G.cur.t)}
   if(cd>0){f(3,22,52,36,36);f(0,24,54,32,32);txt(String(Math.ceil(cd/1000)),41,62,3,'center',16)}
   if(toastT>0){f(3,2,118,76,14);txt(toastS,40,121,0,'center')}}
-/* Handheld view, laid out like Game Boy Tetris: brick wall (2 tiles), playfield (10 tiles),
-   brick wall (1 tile), info panel (7 tiles, 35%). In 2 players the left wall doubles as the
-   meter for the opponent's stack height, and the right wall blinks with incoming rows. */
+/* Handheld view, laid out like Game Boy Tetris.
+   1 player: three equal brick walls (one tile each): wall, playfield (10 tiles), wall, info panel
+   (7 tiles), wall.
+   2 players: a two-tile wall on the left that doubles as the meter for the opponent's stack
+   height, playfield, a one-tile wall that blinks with incoming rows, info panel. */
 function renderClassic(now,o){
-  for(let y=0;y<144;y+=8){brick(0,y);brick(8,y);brick(96,y)}
-  if(mode==='vs'&&o){const h=oppHeight(o)*8;if(h){f(0,2,144-h,12,h);f(3,4,144-h+2,8,Math.max(0,h-2))}}
-  if(G&&G.pend){const h=Math.min(144,G.pend*8);if((now/150|0)%2)f(3,96,144-h,8,h);else f(0,97,144-h,6,h)}
-  ctx.save();ctx.translate(16,0);drawBoard(now);ctx.restore();
-  f(1,104,0,56,144);const X=107,R=157,C=132;
-  if(mode==='vs'){
+  const vs=mode==='vs',BX=vs?16:8,MW=BX+80,PX=MW+8,X=PX+3,R=PX+53,C=PX+28;
+  for(let y=0;y<144;y+=8){brick(0,y);if(vs)brick(8,y);brick(MW,y);if(!vs)brick(152,y)}
+  if(vs&&o){const h=oppHeight(o)*8;if(h){f(0,2,144-h,12,h);f(3,4,144-h+2,8,Math.max(0,h-2))}}
+  if(G&&G.pend){const h=Math.min(144,G.pend*8);if((now/150|0)%2)f(3,MW,144-h,8,h);else f(0,MW+1,144-h,6,h)}
+  ctx.save();ctx.translate(BX,0);drawBoard(now);ctx.restore();
+  f(1,PX,0,56,144);
+  if(vs){
     txt(o?(str(o.n,9)||'MOTSPEL'):'VÄNTAR',C,3,3,'center',6);
-    f(3,116,11,32,56);f(0,117,12,30,54);
-    const b=o&&num(o.g)===me.g?str(o.b,W*H):'';for(let i=0;i<b.length;i++){const t=+b[i];if(t>0)mini(t,117+(i%W)*3,12+(i/W|0)*3,3)}
-    if(isKO(o)){f(3,118,34,28,12);txt('KO',C,36,0,'center')}
+    f(3,PX+12,11,32,56);f(0,PX+13,12,30,54);
+    const b=o&&num(o.g)===me.g?str(o.b,W*H):'';for(let i=0;i<b.length;i++){const t=+b[i];if(t>0)mini(t,PX+13+(i%W)*3,12+(i/W|0)*3,3)}
+    if(isKO(o)){f(3,PX+14,34,28,12);txt('KO',C,36,0,'center')}
     txt('VINST',X,72,3,'left',6);txt(myW+'-'+opW,R,79,3,'right');
   }else if(G){
     txt('POÄNG',X,4,3,'left',6);txt(String(G.score),R,12,3,'right');
     txt('BÄST',X,28,3,'left',6);txt(String(Math.max(store.get('best',0),G.score)),R,36,3,'right');
-    for(let i=0;i<3;i++)cell(110+i*14,56+(i%2)*6,i+5);
+    for(let i=0;i<3;i++)cell(PX+6+i*14,56+(i%2)*6,i+5);
   }
   if(G){txt('NIVÅ',X,90,3,'left',6);txt(String(G.lv),R,89,3,'right');txt('RADER',X,101,3,'left',6);txt(String(G.lines),R,100,3,'right');
-    txt('NÄSTA',C,112,3,'center',6);f(3,112,119,40,22);f(0,113,120,38,20);nextAt(113,120,38,20,8)}}
+    txt('NÄSTA',C,112,3,'center',6);f(3,PX+8,119,40,22);f(0,PX+9,120,38,20);nextAt(PX+9,120,38,20,8)}}
 function render(now){
   ctx.setTransform(S,0,0,S,0,0);f(0,0,0,LW,144);
   const o=mode==='vs'?getOpp():null;
@@ -492,6 +529,7 @@ function frame(now){const dt=Math.min(100,now-last);last=now;
   requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 setView(!!store.get('full',false));
+setSel(defaultSel());
 if(store.get('code',''))$('code').value=store.get('code','');
 /* Fixed page scale, also where the browser ignores the viewport tag */
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
