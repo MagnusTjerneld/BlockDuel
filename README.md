@@ -11,6 +11,10 @@ Telefonerna kopplas ihop via [Ably](https://ably.com/) med enhetsbiblioteket `@a
 - Båda får samma bitsekvens: frön från båda spelarna kombineras.
 - API-nyckeln ligger i `index.html` och är begränsad till publish/subscribe på `blockduell:*`.
 
+## Musik
+
+`music/menu.mp3` loopar i menyerna och `music/ingame.mp3` under en omgång. Knappen LJUD slår av och på både musik och ljudeffekter.
+
 ## Publicera
 
 Allt är statiska filer. Kräver HTTPS för att kunna installeras som app.

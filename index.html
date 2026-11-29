@@ -210,7 +210,22 @@ const GRAV=[800,720,630,550,470,380,300,220,140,100,85,80,70,65,60,55,50,45,40,3
 
 /* ---------- sound ---------- */
 let AC=null,snd=store.get('snd',true);
-function unlockAudio(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
+function unlockAudio(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();loadTrack('menu');loadTrack('game')}catch(e){}}
+/* Music: the short theme loops in the menus, the long one while a round is running. Both are
+   decoded once and looped with Web Audio. The LJUD button turns music and effects on and off. */
+const MUSIC={menu:'music/menu.mp3',game:'music/ingame.mp3'},mBuf={},mLoad={};
+let mNow=null,mSrc=null,mGain=null;
+function loadTrack(k){if(!AC||mBuf[k]||mLoad[k])return;
+  mLoad[k]=fetch(MUSIC[k]).then(r=>r.arrayBuffer()).then(a=>new Promise((ok,bad)=>AC.decodeAudioData(a,ok,bad))).then(b=>{mBuf[k]=b},()=>{delete mLoad[k]})}
+function stopMusic(){if(!mSrc)return;const s=mSrc,g=mGain,t=AC.currentTime;mSrc=mGain=null;
+  try{g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.25);s.stop(t+.3)}catch(e){}}
+function musicTick(){
+  const want=!snd||!AC||AC.state!=='running'||document.hidden?null:G&&!G.over?(paused?null:'game'):'menu';
+  if(want===mNow&&(!want||mSrc))return;
+  stopMusic();mNow=null;if(!want)return;
+  if(!mBuf[want]){loadTrack(want);return}
+  const t=AC.currentTime,g=AC.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+.4);g.connect(AC.destination);
+  const src=AC.createBufferSource();src.buffer=mBuf[want];src.loop=true;src.connect(g);src.start();mSrc=src;mGain=g;mNow=want}
 function beep(f,d=.05,type='square',v=.04,when=0){if(!snd||!AC)return;try{const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
 const tune=(fs,gap,d,type)=>fs.forEach((f,i)=>beep(f,d,type||'square',.05,i*gap));
 
@@ -258,7 +273,7 @@ function toast(s){toastS=s;toastT=1200}
    Both join the channel "blockduell:<code>". Each side publishes its own absolute state: small
    patches at most 5 times a second and the full state every 2 seconds; the other side keeps the
    latest copy. Ably counts each publish and each delivery, so the rates are kept low. */
-const SWV='v17';
+const SWV='v18';
 const ABLY_KEY='LNpnew.hvLT0A:nqo9iWcMBuFfPMdrsxAzUPHzMBfKK44H3MiP_jC_jhk';
 let copiedUntil=0,linkMsg='',NR=null,patch={},oppPeer=null,myW=0,opW=0,lostT=0,roomCode='',linkErr='',joining=false,lastRecv=0,opp=null,lastFull=0;
 const me={app:'bd',n:'',st:'lobby',seed:0,g:0,sent:0,b:'',l:0,lv:0,rule:'all'};
@@ -470,7 +485,7 @@ function render(now){
 /* ---------- loop ---------- */
 let last=performance.now();
 function frame(now){const dt=Math.min(100,now-last);last=now;
-  try{netTick(dt);
+  try{netTick(dt);musicTick();
     if(toastT>0)toastT-=dt;
     if(G&&!G.over&&!paused){if(cd>0){const c=Math.ceil(cd/1000);cd-=dt;if(Math.ceil(cd/1000)!==c&&cd>0)beep(440,.08);if(cd<=0)beep(880,.12)}else update(dt)}
     render(now)}catch(e){console.error(e)}
@@ -484,7 +499,7 @@ document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.pre
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 let lastTouchEnd=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lastTouchEnd<350&&!(e.target.closest&&e.target.closest('input,select')))e.preventDefault();lastTouchEnd=t},{passive:false});
 document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
-if(QS.has('test'))window.__bd={get G(){return G},me,getOpp,send(n){G.sent+=n;setMe({sent:G.sent})},die(){lose()}};
+if(QS.has('test'))window.__bd={get music(){return mNow},get G(){return G},me,getOpp,send(n){G.sent+=n;setMe({sent:G.sent})},die(){lose()}};
 /* keep the screen awake while a round is running */
 let wake=null;setInterval(()=>{const want=!!(G&&!G.over&&!paused&&!document.hidden);
   if(want&&!wake&&navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{wake=w;w.addEventListener('release',()=>{wake=null})},()=>{});
