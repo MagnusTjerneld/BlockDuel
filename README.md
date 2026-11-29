@@ -43,6 +43,19 @@ Allt är statiska filer. Kräver HTTPS för att kunna installeras som app.
 
 Öppna `index.html?test` i två flikar. Med `?test` exponeras `window.__bd` för automatiska tester.
 
+## Framtida förbättringar
+
+**Optimering av nätverkstrafiken** (inte nödvändig i dag; gratiskvoten räcker till omkring 200 timmars duell i månaden):
+
+- Skicka bara högen i brädet, inte den fallande biten. Brädet ändras då bara när en bit landar, i stället för vid varje steg biten tar. Motståndarens lilla plan visar då högen men inte biten som faller.
+- Glesa ut livstecknet (helt tillstånd) från varannan till var femte sekund, och höj gränsen för när en motståndare räknas som borta från 6 till 12 sekunder.
+- Väntad effekt: ungefär 0,5 meddelande per sekund och spelare under spel, mot 2 till 5 i dag.
+
+**Idéer som diskuterats:**
+
+- Gemensam topplista i molnet via Ably LiveObjects (kräver objekträttigheter på nyckeln; data sparas 90 dagar efter senaste uppdatering).
+- Ännu mer originaltrogna regler: ingen skuggbit, vridning utan sidoknuffar, låsning direkt vid landning med kort paus före nästa bit, friare slump i stället för sjupåse, originalets hastighet för att hålla in vänster/höger.
+
 ## Licens
 
 Koden är licensierad under [MIT](LICENSE). Ably-biblioteket (Apache 2.0) och typsnitten Press Start 2P och Rubik (SIL Open Font License 1.1) har egna licenser, se `vendor/` och `fonts/`. Musiken i `music/` omfattas inte av MIT-licensen.
