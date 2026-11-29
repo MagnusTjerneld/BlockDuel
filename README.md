@@ -17,7 +17,7 @@ Telefonerna kopplas ihop via [Ably](https://ably.com/), en färdig realtidstjän
 
 ## Topplista
 
-1 spelare har en lista per telefon och, om man slår på DELA TOPPLISTA under INSTÄLLNINGAR (av som standard), en gemensam topplista i molnet (Ably LiveObjects, kanalen `blockduell:topplista`). Varje delat resultat bär telefonens id (syns inte). De 20 bästa sparas i molnet och de 10 bästa visas. Resultat som görs utan nät köas på telefonen och skickas nästa gång. Ably sparar datan i 90 dagar efter senaste ändringen. Med `?test` används kanalen `blockduell:topptest`.
+1 spelare har en lista per telefon och, om man slår på DELA TOPPLISTA under INSTÄLLNINGAR (av som standard), en gemensam topplista i molnet (Ably LiveObjects, kanalen `blockduell:topplista`). Varje delat resultat bär telefonens id (syns inte). De 20 bästa sparas i molnet och de 8 bästa visas (även på telefonen). Resultat som görs utan nät köas på telefonen och skickas nästa gång. Ably sparar datan i 90 dagar efter senaste ändringen. Med `?test` används kanalen `blockduell:topptest`.
 
 ## Regler
 
