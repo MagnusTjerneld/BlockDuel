@@ -228,7 +228,14 @@ const levelFor=(start,lines)=>lines<start*10+10?start:start+1+Math.floor((lines-
 
 /* ---------- sound ---------- */
 let AC=null,snd=true,mus=store.get('mus',true);
-function unlockAudio(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();preloadMusic()}catch(e){}}
+/* Mobile browsers only let audio start from an activating event: a key, a click, or the
+   finger LIFTING (pointerup/touchend), not pointerdown. So unlock on all of them. */
+let jingle=false;
+function unlockAudio(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+  if(AC.state!=='running')Promise.resolve(AC.resume()).then(()=>{if(jingle&&AC.state==='running'){jingle=false;playJingle()}},()=>{});
+  else if(jingle){jingle=false;playJingle()}preloadMusic()}catch(e){}}
+['pointerup','touchend','click','keydown','mousedown'].forEach(t=>window.addEventListener(t,unlockAudio,{capture:true,passive:true}));
+function playJingle(){tune([392,523,659,784],.08,.1)}
 /* Music: the short theme loops in the menus, the long one while a round is running. Both are
    decoded once and looped with Web Audio. The LJUD button turns music and effects on and off. */
 const MUSIC={menu:'music/menu.mp3',game:'music/ingame.mp3'},mBuf={},mLoad={};
@@ -305,7 +312,7 @@ function toast(s){toastS=s;toastT=1200}
    Both join the channel "blockduell:<code>". Each side publishes its own absolute state: small
    patches at most 5 times a second and the full state every 2 seconds; the other side keeps the
    latest copy. Ably counts each publish and each delivery, so the rates are kept low. */
-const SWV='v23';
+const SWV='v24';
 const ABLY_KEY='LNpnew.hvLT0A:nqo9iWcMBuFfPMdrsxAzUPHzMBfKK44H3MiP_jC_jhk';
 let copiedUntil=0,linkMsg='',NR=null,patch={},oppPeer=null,myW=0,opW=0,lostT=0,roomCode='',linkErr='',joining=false,lastRecv=0,opp=null,lastFull=0;
 const me={app:'bd',n:'',st:'lobby',seed:0,g:0,sent:0,b:'',l:0,lv:0,rule:'all'};
@@ -463,7 +470,7 @@ document.querySelectorAll('[data-k]').forEach(b=>{if(b.closest('.pad,.dpad'))ret
 document.addEventListener('pointerdown',()=>{unlockAudio();if(mode==='title')leaveTitle()});
 /* The tap that leaves the title screen must not also press the menu button that appears under it */
 document.addEventListener('click',e=>{if(e.isTrusted&&Date.now()-titleLeftAt<500){e.stopPropagation();e.preventDefault()}},true);
-function leaveTitle(){if(mode!=='title')return;mode='menu';titleLeftAt=Date.now();unlockAudio();tune([392,523,659,784],.08,.1);show('s-menu')}
+function leaveTitle(){if(mode!=='title')return;mode='menu';titleLeftAt=Date.now();jingle=true;unlockAudio();show('s-menu')}
 document.addEventListener('contextmenu',e=>e.preventDefault());
 const KM={ArrowLeft:'L',ArrowRight:'R',ArrowDown:'D',ArrowUp:'RR',' ':'DROP',x:'RR',X:'RR',z:'RL',Z:'RL',Enter:'START',Shift:'SEL'};
 const MENU_KEYS={ArrowUp:'RL',ArrowDown:'D',ArrowLeft:'L',ArrowRight:'R',Enter:'RR',' ':'RR',x:'RR',X:'RR',Escape:'DROP',Backspace:'DROP',z:'DROP',Z:'DROP',Shift:'SEL'};
