@@ -57,7 +57,7 @@ Allt är statiska filer. Kräver HTTPS för att kunna installeras som app.
 
 **Idéer som diskuterats:**
 
-- Ännu mer originaltrogna regler: ingen skuggbit, vridning utan sidoknuffar, låsning direkt vid landning med kort paus före nästa bit, friare slump i stället för sjupåse, originalets hastighet för att hålla in vänster/höger.
+- Ännu mer originaltrogna regler: ingen skuggbit, vridning utan sidoknuffar, kort paus före nästa bit, friare slump i stället för sjupåse, originalets hastighet för att hålla in vänster/höger. (Låsningen följer redan originalet.)
 
 ## Licens
 
