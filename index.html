@@ -395,6 +395,9 @@ function thud(n){if(!snd||!AC||!sfxVol)return;try{const t=AC.currentTime,v=.2*sf
 const tune=(fs,gap,d,type)=>fs.forEach((f,i)=>beep(f,d,type||'square',.05,i*gap));
 
 /* ---------- game ---------- */
+/* Opening curtain when a game starts: the playfield starts covered and the cover lifts row by
+   row from the bottom (the game-over curtain in reverse). openT<0 means no curtain. */
+const OPEN_HOLD=150,OPEN_ROW=35,OPEN_MS=OPEN_HOLD+H*OPEN_ROW+60;let openT=-1;
 let G=null,cd=0,paused=false,toastT=0,toastS='',mode='title',titleT0=performance.now(),titleLeftAt=0;
 const hold={d:0,t:0};
 function newGame(seed,lv,m,fill=0){G={grid:Array(W*H).fill(0),bag:[],r:rng(seed),hr:rng(rnd32()),cur:null,next:0,lines:0,lv,start:lv,pend:0,sent:0,recv:0,score:0,over:false,mode:m,clearing:null,clearT:0,fallT:0,lockT:0,lockN:0,soft:false};
@@ -522,7 +525,7 @@ function toast(s){toastS=s;toastT=1200}
    Both join the channel "blockduell:<code>". Each side publishes its own absolute state: small
    patches at most 5 times a second and the full state every 2 seconds; the other side keeps the
    latest copy. Ably counts each publish and each delivery, so the rates are kept low. */
-const SWV='v55';
+const SWV='v56';
 /* The Ably key, lightly obfuscated so it is not in plain text (this is not protection: anyone
    can run the page and read it; the key's own permissions are what limit it). */
 const ABLY_KEY=(e=>{const m='blockduell',b=atob(e);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^m.charCodeAt(i%m.length));return o})('LiIfDQ4TW1EUNhooLlkGUhI8G10RVQg5Jh1NLAQPFh0wFDMOODxdFAQYXDAAHTYLXVwwKCE8GgwW');
@@ -581,7 +584,7 @@ const cfgText=()=>cfgRule()+' · '+cfgBest()+' · '+cfgFill();
 function renderCfg(){setText('cfgLine',cfgText());
   setText('cR',tr('rule')+cfgRule());setText('cB',tr('match')+cfgBest());
   setText('cF',tr('start')+cfgFill());setText('cL',tr('startLv')+lvSel())}
-function startVs(g){lostPause=false;setMe({st:'play',g,sent:0,l:0,b:'',h:0,lp:0});newGame(g,me.lv,'vs',cfg.f);cd=3000;paused=false;lostT=0;
+function startVs(g){lostPause=false;setMe({st:'play',g,sent:0,l:0,b:'',h:0,lp:0});newGame(g,me.lv,'vs',cfg.f);cd=3000;openT=0;paused=false;lostT=0;
   if(pz.on){pz={on:false,by:'',v:pz.v+1};setMe({pz:{...pz}})}show(null)}
 /* Shared pause in 2 players: either player can pause or resume with START, and it applies to
    both. Whoever changed it last wins (version counter, ties broken by id). Resuming runs a
@@ -604,7 +607,7 @@ function netTick(dt){if(mode!=='vs')return;const o=getOpp();if(o&&me.st!=='play'
     const same=!!o&&num(o.g)===me.g;
     /* The opponent chose to quit (AVSLUTA): end at once instead of waiting 30 s for the link */
     if(oppLeft&&!same){lostPause=false;paused=false;endRound();setMe({st:'lobby',lp:0});showRes(tr('ended'),tr('leftMatch',oppName()));return}
-    if(same){const s=num(o.sent);if(s>G.recv){G.pend+=s-G.recv;G.recv=s}
+    if(same){const s=num(o.sent);if(s>G.recv){G.pend+=s-G.recv;G.recv=s;beep(660,.06,'square',.05);beep(440,.09,'square',.05,.08)}
       if(o.st==='over')win();
       else if(o.st==='lobby'){lostPause=false;paused=false;endRound();setMe({st:'lobby',lp:0});showRes(tr('disc'),tr('noContact30'))}}
     /* Lost contact: pause at once, wait up to 30 s, then end the round. If only one side stops
@@ -731,7 +734,7 @@ $('cL').onclick=()=>{$('lv').value=String((lvSel()+1)%10);store.set('lv',lvSel()
 $('bMenu').onclick=()=>{if(mode==='vs')leaveRoom();else{G=null;mode='menu';show('s-menu')}};
 $('bCont').onclick=()=>{paused=false;show(null)};
 $('bQuit').onclick=()=>{G=null;mode='menu';paused=false;show('s-menu')};
-function startSolo(){mode='solo';paused=false;newGame(rnd32(),lvSel(),'solo');cd=2000;show(null)}
+function startSolo(){mode='solo';paused=false;newGame(rnd32(),lvSel(),'solo');cd=0;openT=0;show(null)}
 function again(){if(mode==='solo')startSolo();else if(mode==='vs'){G=null;show('s-room');if(NR)setMe({st:'ready',seed:rnd32(),n:myName(),lv:lvSel()})}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='solo'&&G&&!G.over){paused=true;show('s-pause')}
   if(document.hidden&&mode==='vs'&&G&&!G.over&&!pz.on)vsPause(true)});
@@ -841,6 +844,8 @@ function drawBoard(now){
     for(const [x,y] of cellsOf(G.cur))if(y>=0)cell(x*8,y*8,G.cur.t)}
   if(G.over&&G.overT!=null){const n=Math.min(H,Math.floor(Math.max(0,G.overT)/CURTAIN_ROW));
     for(let i=0;i<n;i++){const Y=(H-1-i)*8;for(let x=0;x<W;x++){const X=x*8;f(3,X,Y,8,8);f(2,X+1,Y+1,6,6);f(1,X+1,Y+1,6,1);f(3,X+3,Y+3,2,2)}}}
+  if(openT>=0&&!G.over){const n=H-Math.min(H,Math.floor(Math.max(0,openT-OPEN_HOLD)/OPEN_ROW));
+    for(let y=0;y<n;y++){const Y=y*8;for(let x=0;x<W;x++){const X=x*8;f(3,X,Y,8,8);f(2,X+1,Y+1,6,6);f(1,X+1,Y+1,6,1);f(3,X+3,Y+3,2,2)}}}
   if(cd>0){f(3,22,52,36,36);f(0,24,54,32,32);txt(String(Math.ceil(cd/1000)),41,62,3,'center',16)}
   if(toastT>0){f(3,2,118,76,14);txt(toastS,40,121,0,'center')}}
 /* Handheld view, laid out like the classic handheld block game.
@@ -910,7 +915,9 @@ function frame(now){const dt=Math.min(100,now-last);last=now;
   try{pollPads();netTick(dt);musicTick();
     if(toastT>0)toastT-=dt;
     if(G&&G.over&&G.overT!=null&&G.overT<CURTAIN_MS){const r0=Math.floor(Math.max(0,G.overT)/CURTAIN_ROW);G.overT+=dt;const r1=Math.floor(Math.max(0,G.overT)/CURTAIN_ROW);if(r1>r0&&r1<=H&&r1%2===0)beep(140+r1*12,.03,'square',.03)}
-    if(G&&!G.over&&!paused){if(cd>0){const c=Math.ceil(cd/1000);cd-=dt;if(Math.ceil(cd/1000)!==c&&cd>0)beep(440,.08);if(cd<=0)beep(880,.12)}else update(dt)}
+    if(G&&!G.over&&!paused&&openT>=0){const r0=Math.floor(Math.max(0,openT-OPEN_HOLD)/OPEN_ROW);openT+=dt;const r1=Math.floor(Math.max(0,openT-OPEN_HOLD)/OPEN_ROW);
+      if(r1>r0&&r1<=H&&r1%2===0)beep(170+r1*14,.03,'square',.03);if(openT>=OPEN_MS){openT=-1;if(cd<=0)beep(880,.12)}}
+    if(G&&!G.over&&!paused&&(cd>0||openT<0)){if(cd>0){const c=Math.ceil(cd/1000);cd-=dt;if(Math.ceil(cd/1000)!==c&&cd>0)beep(440,.08);if(cd<=0)beep(880,.12)}else update(dt)}
     render(now)}catch(e){console.error(e)}
   requestAnimationFrame(frame)}
 requestAnimationFrame(frame);

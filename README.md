@@ -37,7 +37,7 @@ Bluetooth- eller USB-handkontroller fungerar via webbläsarens Gamepad-stöd (st
 
 ## Musik
 
-`music/menu.mp3` loopar i menyerna och `music/ingame.mp3` under en omgång. Knappen LJUD slår av och på både musik och ljudeffekter.
+`music/menu.mp3` loopar i menyerna och `music/ingame.mp3` under en omgång. Knappen LJUD slår av och på musiken; volymen för musik och ljudeffekter ställs under INSTÄLLNINGAR.
 
 ## Publicera
 
