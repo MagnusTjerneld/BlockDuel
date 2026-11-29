@@ -395,7 +395,7 @@ let cloudC=null,cloudRoot=null,cloudP=null,cloudTimer=0,cloudList=null,cloudErr=
 const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);
 function cloudOpen(){clearTimeout(cloudTimer);cloudTimer=setTimeout(cloudClose,30000);if(cloudP)return cloudP;
   if(typeof AblyPubSub!=='object'||typeof AblyLiveObjectsPlugin!=='object')return Promise.reject(new Error('bibliotek'));
-  cloudP=(async()=>{cloudC=AblyPubSub.createClient({key:ABLY_KEY,clientId:myId,echoMessages:false,plugins:{LiveObjects:AblyLiveObjectsPlugin.LiveObjects}});
+  cloudP=(async()=>{cloudC=AblyPubSub.createClient({key:ABLY_KEY,clientId:myId,plugins:{LiveObjects:AblyLiveObjectsPlugin.LiveObjects}});
     const ch=cloudC.channels.get(TOP_CH,{modes:['OBJECT_SUBSCRIBE','OBJECT_PUBLISH']});
     const root=await withTimeout(ch.object.get(),12000);cloudRoot=root;cloudErr='';readCloud();
     try{root.subscribe(()=>{readCloud();if(cur==='s-top')renderTop()})}catch(e){}
@@ -423,12 +423,12 @@ async function flushPending(){if(flushing)return;const q=store.get('topPend',[])
 function renderTop(){const all=topTab==='alla';setText('bTopTab','VISA: '+(all?'ALLA':'TELEFONEN'));
   let list,note='';
   if(all){if(cloudList)list=cloudList.slice(0,10);else{list=store.get('cloudTop',[]);note=cloudErr?'Ingen kontakt. Senast hämtade lista.':'Hämtar…'}
-    const q=store.get('topPend',[]);if(q.length)note=(note?note+' ':'')+q.length+' resultat väntar på att skickas.'}
+    const q=store.get('topPend',[]);if(q.length)note=(note?note+' ':'')+q.length+' resultat väntar på att skickas.'+(cloudErr&&cloudList?' ('+cloudErr+')':'')}
   else list=topList();
   const hl=all?list.findIndex(x=>x.id===lastEntry):topHl-1;
   $('topL').innerHTML=list.map((e,i)=>`<li${i===hl?' class="me"':''}><span>${i+1}.</span><span>${esc(e.n)}</span><span>${e.s|0}</span></li>`).join('')||'<li class="none">Inga resultat än</li>';
   setText('topS',note)}
-function showTop(){topBack=cur||'s-menu';renderTop();show('s-top');if(topTab==='alla')cloudOpen().then(()=>{if(cur==='s-top')renderTop()},()=>{if(cur==='s-top')renderTop()})}
+function showTop(){topBack=cur||'s-menu';renderTop();show('s-top');if(topTab==='alla'){flushPending();cloudOpen().then(()=>{if(cur==='s-top')renderTop()},()=>{if(cur==='s-top')renderTop()})}}
 function boardStr(){const a=G.grid.slice();if(G.cur)for(const [x,y] of cellsOf(G.cur))if(y>=0)a[y*W+x]=G.cur.t;return a.join('')}
 function toast(s){toastS=s;toastT=1200}
 
@@ -437,7 +437,7 @@ function toast(s){toastS=s;toastT=1200}
    Both join the channel "blockduell:<code>". Each side publishes its own absolute state: small
    patches at most 5 times a second and the full state every 2 seconds; the other side keeps the
    latest copy. Ably counts each publish and each delivery, so the rates are kept low. */
-const SWV='v33';
+const SWV='v34';
 const ABLY_KEY='LNpnew.4xZxDA:m6gYw1s9gZMy8Ihctq_wXjMY1xft3SkyCn10RDN_qhc';
 let copiedUntil=0,linkMsg='',NR=null,patch={},oppPeer=null,myW=0,opW=0,lostT=0,roomCode='',linkErr='',joining=false,lastRecv=0,opp=null,lastFull=0;
 /* Match settings shared by both players: rule, best of, start fill. Whoever changed them last
