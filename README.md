@@ -21,7 +21,7 @@ Telefonerna kopplas ihop via [Ably](https://ably.com/), en färdig realtidstjän
 
 ## Regler
 
-Reglerna följer det klassiska handhållna originalet (59,73 bildrutor per sekund): originalets fallhastighet per nivå, poäng och nivåregel; biten låses vid nästa fallsteg efter att den landat; ingen skuggbit; vridning utan sidoknuffar (I, S och Z har två lägen); originalets slumpning (L är ovanligast, O, S och T vanligast); 93 bildrutor från låsning till nästa bit när rader rensas och 2 bildrutor annars.
+Reglerna följer det klassiska handhållna originalet (59,73 bildrutor per sekund): originalets fallhastighet per nivå, poäng och nivåregel; biten låses vid nästa fallsteg efter att den landat; vridning utan sidoknuffar (I, S och Z har två lägen); originalets slumpning (L är ovanligast, O, S och T vanligast); 93 bildrutor från låsning till nästa bit när rader rensas och 2 bildrutor annars.
 
 ## Handkontroll
 
@@ -68,6 +68,7 @@ Allt är statiska filer. Kräver HTTPS för att kunna installeras som app.
 **Kvarvarande avvikelser från originalet** (medvetna):
 
 - B släpper biten hela vägen ned (originalet saknar hårt släpp).
+- En svag skuggbit visar var biten landar (finns inte i originalet).
 - En sidledsförflyttning sker direkt vid knapptrycket; i originalet kommer den två bildrutor (33 ms) senare.
 - En intryckt riktning upprepas efter 12 bildrutor och sedan var 5:e (originalet: 23 och 9), för ett jämnare flyt.
 

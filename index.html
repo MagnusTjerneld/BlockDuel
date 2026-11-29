@@ -537,7 +537,7 @@ function toast(s){toastS=s;toastT=1200}
    Both join the channel "blockduell:<code>". Each side publishes its own absolute state: small
    patches at most 5 times a second and the full state every 2 seconds; the other side keeps the
    latest copy. Ably counts each publish and each delivery, so the rates are kept low. */
-const SWV='v58';
+const SWV='v59';
 /* The Ably key, lightly obfuscated so it is not in plain text (this is not protection: anyone
    can run the page and read it; the key's own permissions are what limit it). */
 const ABLY_KEY=(e=>{const m='blockduell',b=atob(e);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^m.charCodeAt(i%m.length));return o})('LiIfDQ4TW1EUNhooLlkGUhI8G10RVQg5Jh1NLAQPFh0wFDMOODxdFAQYXDAAHTYLXVwwKCE8GgwW');
@@ -854,7 +854,10 @@ function drawBoard(now){
   for(let y=0;y<H;y++)for(let x=0;x<W;x++)f(1,x*8+3,y*8+3,2,2);
   if(!G)return;const fl=G.clearing&&(G.clearT>=CLEAR_MS-420||(G.clearT/150|0)%2);
   for(let y=0;y<H;y++){const clr=G.clearing&&G.clearing.includes(y);for(let x=0;x<W;x++){const t=G.grid[y*W+x];if(!t)continue;if(clr&&fl)f(0,x*8,y*8,8,8);else cell(x*8,y*8,t)}}
-  if(G.cur)for(const [x,y] of cellsOf(G.cur))if(y>=0)cell(x*8,y*8,G.cur.t)
+  /* Landing shadow: a faint outline in the palette's second-lightest shade */
+  if(G.cur){let g=G.cur;while(fits({...g,y:g.y+1}))g={...g,y:g.y+1};
+    if(g.y!==G.cur.y)for(const [x,y] of cellsOf(g))if(y>=0){f(1,x*8,y*8,8,1);f(1,x*8,y*8+7,8,1);f(1,x*8,y*8,1,8);f(1,x*8+7,y*8,1,8)}
+    for(const [x,y] of cellsOf(G.cur))if(y>=0)cell(x*8,y*8,G.cur.t)}
   if(G.over&&G.overT!=null){const n=Math.min(H,Math.floor(Math.max(0,G.overT)/CURTAIN_ROW));
     for(let i=0;i<n;i++){const Y=(H-1-i)*8;for(let x=0;x<W;x++){const X=x*8;f(3,X,Y,8,8);f(2,X+1,Y+1,6,6);f(1,X+1,Y+1,6,1);f(3,X+3,Y+3,2,2)}}}
   if(openT>=0&&!G.over){const n=H-Math.min(H,Math.floor(Math.max(0,openT-OPEN_HOLD)/OPEN_ROW));
