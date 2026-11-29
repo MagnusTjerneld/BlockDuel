@@ -340,8 +340,9 @@ const SH={I:[[0,1],[1,1],[2,1],[3,1]],O:[[1,0],[2,0],[1,1],[2,1]],T:[[0,1],[1,1]
 const TWO={I:[[[0,2],[1,2],[2,2],[3,2]],[[1,0],[1,1],[1,2],[1,3]]],S:[[[1,1],[2,1],[0,2],[1,2]],[[0,0],[0,1],[1,1],[1,2]]],Z:[[[0,1],[1,1],[1,2],[2,2]],[[1,0],[0,1],[1,1],[0,2]]]};
 const PC=[...'IOTSZJL'].map(k=>{if(TWO[k])return [0,1,2,3].map(i=>TWO[k][i%2]);const r=[SH[k]];for(let i=1;i<4;i++)r.push(k==='O'?SH.O:r[i-1].map(([x,y])=>[2-y,x]));return r});
 /* Classic timing in frames at 59.73 a second: line clear plus entry 93 frames, entry without a
-   clear 2 frames, held direction repeats after 23 frames and then every 9 */
-const FR=1000/59.73,ARE_MS=2*FR,CLEAR_MS=91*FR,DAS_INIT=23*FR,DAS_REP=9*FR;
+   clear 2 frames. A held direction repeats after 12 frames and then every 5 (the original's 23
+   and 9 felt sluggish; this is between that and a modern feel) */
+const FR=1000/59.73,ARE_MS=2*FR,CLEAR_MS=91*FR,DAS_INIT=12*FR,DAS_REP=5*FR;
 const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const rnd32=()=>(Math.random()*4294967295>>>0)||1;
 const combine=(a,b)=>((Math.imul(Math.min(a,b),2654435761)^Math.max(a,b))>>>0)||1;
@@ -536,7 +537,7 @@ function toast(s){toastS=s;toastT=1200}
    Both join the channel "blockduell:<code>". Each side publishes its own absolute state: small
    patches at most 5 times a second and the full state every 2 seconds; the other side keeps the
    latest copy. Ably counts each publish and each delivery, so the rates are kept low. */
-const SWV='v57';
+const SWV='v58';
 /* The Ably key, lightly obfuscated so it is not in plain text (this is not protection: anyone
    can run the page and read it; the key's own permissions are what limit it). */
 const ABLY_KEY=(e=>{const m='blockduell',b=atob(e);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^m.charCodeAt(i%m.length));return o})('LiIfDQ4TW1EUNhooLlkGUhI8G10RVQg5Jh1NLAQPFh0wFDMOODxdFAQYXDAAHTYLXVwwKCE8GgwW');
