@@ -187,6 +187,7 @@ body.padv :is(.ctl,.name,.grill,.help){display:none}
         <div class="stripes"></div>
         <h1 class="big" id="resT">DU VANN!</h1>
         <p id="resS" class="pl"></p>
+        <p class="sm" id="resW"></p>
         <div class="row"><button class="p" id="bAgain">IGEN</button><button id="bMenu" data-i="menu">MENY</button></div>
         <button class="link" id="bTopRes" data-i="top">TOPPLISTA</button>
       </div>
@@ -303,7 +304,7 @@ sv:{strip:'LINK · 2 SPELARE',field:'Spelplan',yourName:'DITT NAMN',startLevel:'
   error:'FEL ',reconnecting:'ÅTERANSLUTER',connecting:'ANSLUTER',vs:'MOT: ',nobody:'ingen än',oppLv:n=>' (NIVÅ '+n+')',
   keyDenied:c=>'Kopplingstjänsten nekar nyckeln (kod '+c+').',netDown:'Ingen kontakt med kopplingstjänsten. Kolla nätet och tryck ANSLUT.',retry:'Tryck ANSLUT för att försöka igen.',
   waitOther:c=>'Väntar. Den andra skriver koden '+c+'.',connectingS:'Ansluter…',opp:'MOTSPELARE',updateApp:'Uppdatera appen på båda telefonerna.',
-  syncing:'Synkar inställningar…',waitReady:n=>'Väntar på att '+n+' trycker REDO.',oppReady:n=>n+' är redo!',pressReady:'Tryck REDO när ni är klara.',
+  syncing:'Synkar inställningar…',waitReady:n=>'Väntar på att '+n+' trycker REDO.',oppReady:n=>n+' är redo!',pressReady:'Tryck REDO när ni är klara.',waitNext:n=>'Väntar på '+n+'…',oppNext:n=>n+' är redo för nästa runda!',
   room:'RUM ',nextRound:'NÄSTA RUNDA',again:'IGEN',player:'SPELARE',lvOpt:n=>'NIVÅ '+n,nameFirst:'SKRIV DITT NAMN FÖRST',nameHint:'SKRIV DITT NAMN',
   musOn:'MUSIK PÅ',musOff:'MUSIK AV',cOpp:'MOTSPEL',cWait:'VÄNTAR',cWins:'VINST',cScore:'POÄNG',cBest:'BÄST',cLevel:'NIVÅ',cLines:'RADER',cNext:'NÄSTA',pressStart:'TRYCK START'},
 en:{strip:'LINK · 2 PLAYERS',field:'Playfield',yourName:'YOUR NAME',startLevel:'Start level',p2:'2 PLAYERS',p1:'1 PLAYER',top:'HIGH SCORES',settings:'SETTINGS',
@@ -327,7 +328,7 @@ en:{strip:'LINK · 2 PLAYERS',field:'Playfield',yourName:'YOUR NAME',startLevel:
   error:'ERROR ',reconnecting:'RECONNECTING',connecting:'CONNECTING',vs:'VS: ',nobody:'nobody yet',oppLv:n=>' (LEVEL '+n+')',
   keyDenied:c=>'The relay service rejects the key (code '+c+').',netDown:'No contact with the relay service. Check the network and press CONNECT.',retry:'Press CONNECT to try again.',
   waitOther:c=>'Waiting. The other player enters the code '+c+'.',connectingS:'Connecting…',opp:'OPPONENT',updateApp:'Update the app on both phones.',
-  syncing:'Syncing settings…',waitReady:n=>'Waiting for '+n+' to press READY.',oppReady:n=>n+' is ready!',pressReady:'Press READY when you are both set.',
+  syncing:'Syncing settings…',waitReady:n=>'Waiting for '+n+' to press READY.',oppReady:n=>n+' is ready!',pressReady:'Press READY when you are both set.',waitNext:n=>'Waiting for '+n+'…',oppNext:n=>n+' is ready for the next round!',
   room:'ROOM ',nextRound:'NEXT ROUND',again:'AGAIN',player:'PLAYER',lvOpt:n=>'LEVEL '+n,nameFirst:'ENTER YOUR NAME FIRST',nameHint:'ENTER YOUR NAME',
   musOn:'MUSIC ON',musOff:'MUSIC OFF',cOpp:'OPPONENT',cWait:'WAITING',cWins:'WINS',cScore:'SCORE',cBest:'BEST',cLevel:'LEVEL',cLines:'LINES',cNext:'NEXT',pressStart:'PRESS START'}};
 let lang=store.get('lang',null);if(lang!=='sv'&&lang!=='en')lang=/^sv\b/i.test(navigator.language||'')?'sv':'en';
@@ -538,7 +539,7 @@ function toast(s){toastS=s;toastT=G&&G.mode==='solo'?2200:1200}
    Both join the channel "blockduell:<code>". Each side publishes its own absolute state: small
    patches at most 5 times a second and the full state every 2 seconds; the other side keeps the
    latest copy. Ably counts each publish and each delivery, so the rates are kept low. */
-const SWV='v60';
+const SWV='v61';
 /* The Ably key, lightly obfuscated so it is not in plain text (this is not protection: anyone
    can run the page and read it; the key's own permissions are what limit it). */
 const ABLY_KEY=(e=>{const m='blockduell',b=atob(e);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^m.charCodeAt(i%m.length));return o})('LiIfDQ4TW1EUNhooLlkGUhI8G10RVQg5Jh1NLAQPFh0wFDMOODxdFAQYXDAAHTYLXVwwKCE8GgwW');
@@ -597,7 +598,7 @@ const cfgText=()=>cfgRule()+' · '+cfgBest()+' · '+cfgFill();
 function renderCfg(){setText('cfgLine',cfgText());
   setText('cR',tr('rule')+cfgRule());setText('cB',tr('match')+cfgBest());
   setText('cF',tr('start')+cfgFill());setText('cL',tr('startLv')+lvSel())}
-function startVs(g){lostPause=false;setMe({st:'play',g,sent:0,l:0,b:'',h:0,lp:0});newGame(g,me.lv,'vs',cfg.f);cd=3000;openT=0;paused=false;lostT=0;
+function startVs(g){lostPause=false;resNext=false;setMe({st:'play',g,sent:0,l:0,b:'',h:0,lp:0});newGame(g,me.lv,'vs',cfg.f);cd=3000;openT=0;paused=false;lostT=0;
   if(pz.on){pz={on:false,by:'',v:pz.v+1};setMe({pz:{...pz}})}show(null)}
 /* Shared pause in 2 players: either player can pause or resume with START, and it applies to
    both. Whoever changed it last wins (version counter, ties broken by id). Resuming runs a
@@ -612,7 +613,7 @@ function vsPause(auto){if(mode!=='vs'||!G||G.over||me.st!=='play')return;const o
   pz={on:!pz.on,by:myName(),v:Math.max(pz.v,ov)+1};setMe({pz:{...pz}});applyPause(pz.on,pz.by)}
 function syncPause(o){const c=o&&o.pz;if(!c||typeof c.on!=='boolean')return;const ov=num(c.v);
   if(ov>pz.v||(ov===pz.v&&c.on!==pz.on&&String(oppPeer)>myId)){pz={on:c.on,by:str(c.by,8),v:ov};if(G&&!G.over&&me.st==='play')applyPause(pz.on,pz.by)}}
-function netTick(dt){if(mode!=='vs')return;const o=getOpp();if(o&&me.st!=='play')syncCfg(o);if(o&&num(o.g)===me.g)syncPause(o);
+function netTick(dt){if(mode!=='vs')return;const o=getOpp();if(o)oppName();if(o&&me.st!=='play')syncCfg(o);if(o&&num(o.g)===me.g)syncPause(o);
   $('led').classList.toggle('on',!!o);
   if(me.st==='ready'&&o){const os=num(o.seed),g=combine(me.seed,os);
     if(os&&cfgSame(o.cfg,cfg)&&(o.st==='ready'||(o.st==='play'&&num(o.g)===g)))startVs(g)}
@@ -625,7 +626,8 @@ function netTick(dt){if(mode!=='vs')return;const o=getOpp();if(o&&me.st!=='play'
       else if(o.st==='lobby'){lostPause=false;paused=false;endRound();setMe({st:'lobby',lp:0});showRes(tr('disc'),tr('noContact30'))}}
     /* Lost contact: pause at once, wait up to 30 s, then end the round. If only one side stops
        hearing the other, it says so (lp), and the other side pauses too, so nobody plays on alone. */
-    const gone=!same,remote=same&&o.lp===1;
+    /* An opponent still marked ready is about to start this same round: not gone */
+    const gone=!same&&!(o&&o.st==='ready'),remote=same&&o.lp===1;
     if(G&&!G.over&&(gone||remote)){
       if(!lostPause){lostPause=true;lostT=0;paused=true;hold.d=0;G.soft=false;show('s-lost')}
       if(gone&&me.lp!==1)setMe({lp:1});if(!gone&&me.lp===1)setMe({lp:0});
@@ -636,6 +638,8 @@ function netTick(dt){if(mode!=='vs')return;const o=getOpp();if(o&&me.st!=='play'
   /* Both lost the same round within the network delay: a draw, nobody scores (both sides
      see the same, so the match score stays in step) */
   if(G&&G.over&&me.st==='over'&&!G.draw&&o&&num(o.g)===me.g&&o.st==='over'){G.draw=true;opW=Math.max(0,opW-1);if(cur==='s-res'||cur==='s-win')roundEnd(false)}
+  if(cur==='s-res'&&resNext){const on=oppName();
+    setText('resW',oppLeft?tr('leftMatch',on):me.st==='ready'?tr('waitNext',on):o&&o.st==='ready'?tr('oppNext',on):'')}
   if(cur==='s-room')roomUI(o)}
 function setText(id,t){const e=$(id);if(e.textContent!==t)e.textContent=t}
 function roomUI(o){
@@ -689,7 +693,7 @@ function menuKey(k){if(document.activeElement&&document.activeElement.tagName===
 /* START in a menu: back to the start menu (in the pause menu: carry on playing) */
 function toStart(){if(cur==='s-pause'){$('bCont').click();return}if(cur==='s-lost'){leaveRoom();return}if(cur==='s-vpause'){vsPause();return}if(cur==='s-menu')return;
   if(mode==='vs')leaveRoom();else{G=null;paused=false;mode='menu';show('s-menu')}}
-function showRes(h,s,next){$('resT').textContent=h;$('resS').textContent=s;$('bAgain').textContent=tr(next&&mode==='vs'&&G&&G.mode==='vs'?'nextRound':'again');$('bTopRes').style.display=mode==='solo'?'':'none';show('s-res')}
+function showRes(h,s,next){resNext=!!(next&&mode==='vs'&&G&&G.mode==='vs');$('resT').textContent=h;$('resS').textContent=s;$('resW').textContent='';$('bAgain').textContent=tr(resNext?'nextRound':'again');$('bTopRes').style.display=mode==='solo'?'':'none';show('s-res')}
 const myName=()=>($('name').value.trim().toUpperCase()||tr('player')).slice(0,8);
 const lvSel=()=>+$('lv').value||0;
 const newCode=()=>Array.from({length:4},()=>'ABCDEFGHJKLMNPRSTUVXYZ'[Math.random()*22|0]).join('');
@@ -748,7 +752,11 @@ $('bMenu').onclick=()=>{if(mode==='vs')leaveRoom();else{G=null;mode='menu';show(
 $('bCont').onclick=()=>{paused=false;show(null)};
 $('bQuit').onclick=()=>{G=null;mode='menu';paused=false;show('s-menu')};
 function startSolo(){mode='solo';paused=false;newGame(rnd32(),lvSel(),'solo');cd=0;openT=0;show(null)}
-function again(){if(mode==='solo')startSolo();else if(mode==='vs'){G=null;show('s-room');if(NR)setMe({st:'ready',seed:rnd32(),n:myName(),lv:lvSel()})}}
+/* Between rounds of a match both players stay on the result screen: NÄSTA RUNDA marks you ready
+   and the next round starts when the other one has pressed it too (no trip back to the room) */
+let resNext=false;
+function again(){if(mode==='vs'&&resNext&&cur==='s-res'){if(me.st!=='ready'){setMe({st:'ready',seed:rnd32(),n:myName(),lv:lvSel()});G=null;setText('bAgain',tr('wait'))}return}
+  if(mode==='solo')startSolo();else if(mode==='vs'){G=null;show('s-room');if(NR)setMe({st:'ready',seed:rnd32(),n:myName(),lv:lvSel()})}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='solo'&&G&&!G.over){paused=true;show('s-pause')}
   if(document.hidden&&mode==='vs'&&G&&!G.over&&!pz.on)vsPause(true)});
 
