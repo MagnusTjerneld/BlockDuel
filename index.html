@@ -335,7 +335,13 @@ const tr=(k,...a)=>{const v=TX[lang][k]??TX.sv[k];return typeof v==='function'?v
 
 /* ---------- pieces ---------- */
 const SH={I:[[0,1],[1,1],[2,1],[3,1]],O:[[1,0],[2,0],[1,1],[2,1]],T:[[0,1],[1,1],[2,1],[1,2]],S:[[1,1],[2,1],[0,2],[1,2]],Z:[[0,1],[1,1],[1,2],[2,2]],J:[[0,1],[1,1],[2,1],[2,2]],L:[[0,1],[1,1],[2,1],[0,2]]};
-const PC=[...'IOTSZJL'].map(k=>{const n=k==='I'?4:3,r=[SH[k]];for(let i=1;i<4;i++)r.push(k==='O'?SH.O:r[i-1].map(([x,y])=>[n-1-y,x]));return r});
+/* Classic rotation (no wall kicks): J, L and T turn about their centre in four states; I, S and Z
+   have two states, the vertical one on the left (I in the second column); O does not turn */
+const TWO={I:[[[0,2],[1,2],[2,2],[3,2]],[[1,0],[1,1],[1,2],[1,3]]],S:[[[1,1],[2,1],[0,2],[1,2]],[[0,0],[0,1],[1,1],[1,2]]],Z:[[[0,1],[1,1],[1,2],[2,2]],[[1,0],[0,1],[1,1],[0,2]]]};
+const PC=[...'IOTSZJL'].map(k=>{if(TWO[k])return [0,1,2,3].map(i=>TWO[k][i%2]);const r=[SH[k]];for(let i=1;i<4;i++)r.push(k==='O'?SH.O:r[i-1].map(([x,y])=>[2-y,x]));return r});
+/* Classic timing in frames at 59.73 a second: line clear plus entry 93 frames, entry without a
+   clear 2 frames, held direction repeats after 23 frames and then every 9 */
+const FR=1000/59.73,ARE_MS=2*FR,CLEAR_MS=91*FR,DAS_INIT=23*FR,DAS_REP=9*FR;
 const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const rnd32=()=>(Math.random()*4294967295>>>0)||1;
 const combine=(a,b)=>((Math.imul(Math.min(a,b),2654435761)^Math.max(a,b))>>>0)||1;
@@ -399,8 +405,8 @@ const tune=(fs,gap,d,type)=>fs.forEach((f,i)=>beep(f,d,type||'square',.05,i*gap)
    row from the bottom (the game-over curtain in reverse). openT<0 means no curtain. */
 const OPEN_HOLD=150,OPEN_ROW=35,OPEN_MS=OPEN_HOLD+H*OPEN_ROW+60;let openT=-1;
 let G=null,cd=0,paused=false,toastT=0,toastS='',mode='title',titleT0=performance.now(),titleLeftAt=0;
-const hold={d:0,t:0};
-function newGame(seed,lv,m,fill=0){G={grid:Array(W*H).fill(0),bag:[],r:rng(seed),hr:rng(rnd32()),cur:null,next:0,lines:0,lv,start:lv,pend:0,sent:0,recv:0,score:0,over:false,mode:m,clearing:null,clearT:0,fallT:0,lockT:0,lockN:0,soft:false};
+const hold={d:0,t:0,pend:0};
+function newGame(seed,lv,m,fill=0){hold.pend=0;G={grid:Array(W*H).fill(0),bag:[],r:rng(seed),hr:rng(rnd32()),cur:null,next:0,lines:0,lv,start:lv,pend:0,sent:0,recv:0,score:0,over:false,mode:m,clearing:null,clearT:0,fallT:0,lockT:0,lockN:0,soft:false};
   /* Start scenario: the bottom 25 or 50 % filled with random blocks, every row with at least one
      hole. Seeded from the round's seed on its own stream, so both players get the same field and
      the piece order is unchanged. */
@@ -408,13 +414,18 @@ function newGame(seed,lv,m,fill=0){G={grid:Array(W*H).fill(0),bag:[],r:rng(seed)
     for(let y=H-rows;y<H;y++){let holes=0;for(let x=0;x<W;x++){const on=fr()<.7;G.grid[y*W+x]=on?1+(fr()*7|0):0;if(!on)holes++}
       if(!holes)G.grid[y*W+(fr()*W|0)]=0}}
   G.next=pull();spawn()}
-function pull(){if(!G.bag.length){const b=[1,2,3,4,5,6,7];for(let i=6;i>0;i--){const j=G.r()*(i+1)|0;[b[i],b[j]]=[b[j],b[i]]}G.bag=b}return G.bag.pop()}
+/* Classic randomizer: pick a piece; if (locked | preview | pick) equals the locked piece's code,
+   pick again, at most three picks. The codes make L rarest (about 11 %) and O, S, T commonest
+   (about 16 %), as in the original. Seeded, so both players get the same order. */
+const CODE=[2,3,6,5,4,1,0];
+function pull(locked,preview){let p;for(let k=0;k<3;k++){p=1+(G.r()*7|0);if(!locked||!preview||(CODE[locked-1]|CODE[preview-1]|CODE[p-1])!==CODE[locked-1])break}return p}
 const cellsOf=p=>PC[p.t-1][p.r].map(([x,y])=>[x+p.x,y+p.y]);
 const fits=p=>cellsOf(p).every(([x,y])=>x>=0&&x<W&&y<H&&(y<0||!G.grid[y*W+x]));
 const grounded=()=>!fits({...G.cur,y:G.cur.y+1});
-function spawn(){const t=G.next;G.next=pull();const my=Math.min(...PC[t-1][0].map(c=>c[1]));const p={t,r:0,x:3,y:-my};G.lockT=0;G.lockN=0;G.fallT=0;if(!fits(p)){for(const [x,y] of cellsOf(p))if(y>=0&&y<H)G.grid[y*W+x]=t;lose();return}G.cur=p}
+function spawn(){const t=G.next;G.next=pull(G.last,t);G.last=t;const my=Math.min(...PC[t-1][0].map(c=>c[1]));const p={t,r:0,x:3,y:-my};G.lockT=0;G.lockN=0;G.fallT=0;if(!fits(p)){for(const [x,y] of cellsOf(p))if(y>=0&&y<H)G.grid[y*W+x]=t;lose();return}G.cur=p;
+  if(hold.pend){const d=hold.pend;hold.pend=0;move(d)}}
 function move(d){const q={...G.cur,x:G.cur.x+d};if(fits(q)){G.cur=q;reLock();beep(190,.02)}}
-function rotate(d){const c=G.cur;if(c.t===2)return;const r=(c.r+d+4)%4;for(const [dx,dy] of [[0,0],[-1,0],[1,0],[0,-1],[-2,0],[2,0]]){const q={...c,r,x:c.x+dx,y:c.y+dy};if(fits(q)){G.cur=q;reLock();beep(320,.03);return}}}
+function rotate(d){const c=G.cur;if(c.t===2)return;const r=(c.r+d+4)%4;const q={...c,r};if(fits(q)){G.cur=q;reLock();beep(320,.03)}}
 /* Classic locking: a landed piece locks at the next gravity step (one fall interval after it
    lands, much shorter when soft dropping). Moving or turning it does not buy more time. */
 function reLock(){}
@@ -428,18 +439,18 @@ function finish(){const rows=G.clearing,n=rows.length;G.grid=Array(n*W).fill(0).
   after()}
 function after(){if(G.pend){const n=Math.min(G.pend,H);G.pend=0;let top=false;for(let i=0;i<n*W;i++)if(G.grid[i])top=true;
     const h=G.hr()*W|0;G.grid=G.grid.slice(n*W);for(let k=0;k<n;k++)for(let x=0;x<W;x++)G.grid.push(x===h?0:8);beep(80,.18,'sawtooth',.05);if(top){lose();return}}
-  spawn()}
+  G.areT=ARE_MS}
 function update(dt){
-  if(G.clearing){G.clearT+=dt;if(G.clearT>=320)finish();return}
-  if(!G.cur)return;
-  if(hold.d){hold.t+=dt;while(hold.t>=55){hold.t-=55;move(hold.d)}}
+  if(G.clearing){G.clearT+=dt;if(G.clearT>=CLEAR_MS)finish();return}
+  if(!G.cur){if(G.areT>0){G.areT-=dt;if(G.areT<=0){G.areT=0;spawn()}}return}
+  if(hold.d){hold.t+=dt;while(G.cur&&hold.t>=DAS_REP){hold.t-=DAS_REP;move(hold.d)}}
   const base=GRAV[Math.min(G.lv,GRAV.length-1)],iv=G.soft?Math.min(3000/59.73,base):base;
   if(grounded()){G.fallT+=dt;if(G.fallT>=iv){G.fallT=0;lock()}}
   else{G.fallT+=dt;while(G.cur&&G.fallT>=iv&&!grounded()){G.fallT-=iv;G.cur={...G.cur,y:G.cur.y+1};if(G.soft&&G.mode==='solo')G.score++}}
 }
 /* Level up: a rising fanfare after the line-clear sound, and the new level on the screen */
 function levelUp(){[523,659,784,1047,784,1047,1319].forEach((f,i)=>beep(f,.09,'triangle',.06,.38+i*.075));setTimeout(()=>{if(G&&!G.over)toast(tr('levelUp',G.lv))},350)}
-function endRound(){G.over=true;G.cur=null;G.soft=false;hold.d=0}
+function endRound(){G.over=true;G.cur=null;G.soft=false;hold.d=0;hold.pend=0}
 /* Game over curtain: a short pause on the final position, then the field fills row by row from
    the bottom, so the piece that did not fit is covered last. Result screen after it. */
 const CURTAIN_WAIT=400,CURTAIN_ROW=45,CURTAIN_HOLD=450,CURTAIN_MS=CURTAIN_WAIT+H*CURTAIN_ROW+CURTAIN_HOLD;
@@ -525,7 +536,7 @@ function toast(s){toastS=s;toastT=1200}
    Both join the channel "blockduell:<code>". Each side publishes its own absolute state: small
    patches at most 5 times a second and the full state every 2 seconds; the other side keeps the
    latest copy. Ably counts each publish and each delivery, so the rates are kept low. */
-const SWV='v56';
+const SWV='v57';
 /* The Ably key, lightly obfuscated so it is not in plain text (this is not protection: anyone
    can run the page and read it; the key's own permissions are what limit it). */
 const ABLY_KEY=(e=>{const m='blockduell',b=atob(e);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^m.charCodeAt(i%m.length));return o})('LiIfDQ4TW1EUNhooLlkGUhI8G10RVQg5Jh1NLAQPFh0wFDMOODxdFAQYXDAAHTYLXVwwKCE8GgwW');
@@ -745,9 +756,12 @@ function press(k){
   if(k==='SEL'){mus=!mus;store.set('mus',mus);toast(tr(mus?'musOn':'musOff'));return}
   if(cur&&menuKey(k))return;
   if(k==='START'){if(mode==='solo'&&G&&!G.over){paused=!paused;show(paused?'s-pause':null)}else if(mode==='vs'&&G&&!G.over)vsPause();else if(cur==='s-res')again();return}
-  if(!G||G.over||paused||cd>0||!G.cur)return;
-  if(k==='L'||k==='R'){const d=k==='L'?-1:1;hold.d=d;hold.t=-170;move(d)}
-  else if(k==='D'){G.soft=true;G.fallT=0}else if(k==='DROP')hardDrop();else if(k==='RR')rotate(1);else if(k==='RL')rotate(-1)}
+  if(!G||G.over||paused||cd>0||openT>=0)return;
+  /* A sideways press in the short entry gap moves the next piece when it appears; presses during
+     a line clear are ignored, as in the original */
+  if(k==='L'||k==='R'){const d=k==='L'?-1:1;hold.d=d;hold.t=DAS_REP-DAS_INIT;if(G.cur)move(d);else if(!G.clearing)hold.pend=d;return}
+  if(!G.cur)return;
+  if(k==='D'){G.soft=true;G.fallT=0}else if(k==='DROP')hardDrop();else if(k==='RR')rotate(1);else if(k==='RL')rotate(-1)}
 function release(k){if((k==='L'&&hold.d===-1)||(k==='R'&&hold.d===1))hold.d=0;if(k==='D'&&G)G.soft=false}
 /* D-pad and thumb pads: one pointer per finger; a finger held on left, right or down can slide
    to a neighbour and the press moves with it. Rotate and drop never fire from a slide. */
@@ -837,11 +851,9 @@ function oppHeight(o){return o&&num(o.g)===me.g?Math.max(0,Math.min(H,num(o.h)))
 function stackH(){if(!G)return 0;for(let i=0;i<W*H;i++)if(G.grid[i])return H-(i/W|0);return 0}
 function drawBoard(now){
   for(let y=0;y<H;y++)for(let x=0;x<W;x++)f(1,x*8+3,y*8+3,2,2);
-  if(!G)return;const fl=G.clearing&&((G.clearT/64|0)%2);
+  if(!G)return;const fl=G.clearing&&(G.clearT>=CLEAR_MS-420||(G.clearT/150|0)%2);
   for(let y=0;y<H;y++){const clr=G.clearing&&G.clearing.includes(y);for(let x=0;x<W;x++){const t=G.grid[y*W+x];if(!t)continue;if(clr&&fl)f(0,x*8,y*8,8,8);else cell(x*8,y*8,t)}}
-  if(G.cur){let g=G.cur;while(fits({...g,y:g.y+1}))g={...g,y:g.y+1};
-    if(g.y!==G.cur.y)for(const [x,y] of cellsOf(g))if(y>=0){f(2,x*8,y*8,8,1);f(2,x*8,y*8+7,8,1);f(2,x*8,y*8,1,8);f(2,x*8+7,y*8,1,8)}
-    for(const [x,y] of cellsOf(G.cur))if(y>=0)cell(x*8,y*8,G.cur.t)}
+  if(G.cur)for(const [x,y] of cellsOf(G.cur))if(y>=0)cell(x*8,y*8,G.cur.t)
   if(G.over&&G.overT!=null){const n=Math.min(H,Math.floor(Math.max(0,G.overT)/CURTAIN_ROW));
     for(let i=0;i<n;i++){const Y=(H-1-i)*8;for(let x=0;x<W;x++){const X=x*8;f(3,X,Y,8,8);f(2,X+1,Y+1,6,6);f(1,X+1,Y+1,6,1);f(3,X+3,Y+3,2,2)}}}
   if(openT>=0&&!G.over){const n=H-Math.min(H,Math.floor(Math.max(0,openT-OPEN_HOLD)/OPEN_ROW));

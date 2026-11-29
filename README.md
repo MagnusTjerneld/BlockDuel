@@ -19,6 +19,10 @@ Telefonerna kopplas ihop via [Ably](https://ably.com/), en färdig realtidstjän
 
 1 spelare har en lista per telefon och, om man slår på DELA TOPPLISTA under INSTÄLLNINGAR (av som standard), en gemensam topplista i molnet (Ably LiveObjects, kanalen `blockduell:topplista`). Varje delat resultat bär telefonens id (syns inte). De 20 bästa sparas i molnet och de 10 bästa visas. Resultat som görs utan nät köas på telefonen och skickas nästa gång. Ably sparar datan i 90 dagar efter senaste ändringen. Med `?test` används kanalen `blockduell:topptest`.
 
+## Regler
+
+Reglerna följer det klassiska handhållna originalet (59,73 bildrutor per sekund): originalets fallhastighet per nivå, poäng och nivåregel; biten låses vid nästa fallsteg efter att den landat; ingen skuggbit; vridning utan sidoknuffar (I, S och Z har två lägen); originalets slumpning (L är ovanligast, O, S och T vanligast); 93 bildrutor från låsning till nästa bit när rader rensas och 2 bildrutor annars; en intryckt riktning upprepas efter 23 bildrutor och sedan var 9:e.
+
 ## Handkontroll
 
 Vyerna är HANDKONSOL och HANDKONTROLL (under INSTÄLLNINGAR). Vyn HANDKONTROLL är gjord för kontroller som täcker den nedre halvan av telefonen, till exempel sådana som fälls över skärmen: konsolramen och skärmen ligger i övre halvan och inga knappar ritas på skärmen. Pekskärmen fungerar fortfarande i menyerna, och ett tryck på skärmen under spel pausar (som START).
@@ -61,9 +65,10 @@ Allt är statiska filer. Kräver HTTPS för att kunna installeras som app.
 - Glesa ut livstecknet (helt tillstånd) från varannan till var femte sekund, och höj gränsen för när en motståndare räknas som borta från 6 till 12 sekunder.
 - Väntad effekt: ungefär 0,5 meddelande per sekund och spelare under spel, mot 2 till 5 i dag.
 
-**Idéer som diskuterats:**
+**Kvarvarande avvikelser från originalet** (medvetna):
 
-- Ännu mer originaltrogna regler: ingen skuggbit, vridning utan sidoknuffar, kort paus före nästa bit, friare slump i stället för sjupåse, originalets hastighet för att hålla in vänster/höger. (Låsningen följer redan originalet.)
+- B släpper biten hela vägen ned (originalet saknar hårt släpp).
+- En sidledsförflyttning sker direkt vid knapptrycket; i originalet kommer den två bildrutor (33 ms) senare.
 
 ## Licens
 
