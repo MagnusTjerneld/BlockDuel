@@ -219,6 +219,7 @@ html,body{touch-action:none;overscroll-behavior:none}
         <h1 class="mid">INSTÄLLNINGAR</h1>
         <div class="vol"><span>MUSIK</span><button id="musMinus" aria-label="Sänk musiken">-</button><span class="vbar" id="musBar" aria-hidden="true"></span><button id="musPlus" aria-label="Höj musiken">+</button></div>
         <div class="vol"><span>LJUD</span><button id="sfxMinus" aria-label="Sänk ljudeffekterna">-</button><span class="vbar" id="sfxBar" aria-hidden="true"></span><button id="sfxPlus" aria-label="Höj ljudeffekterna">+</button></div>
+        <button class="cyc" id="cCloud">DELA TOPPLISTA: AV</button>
         <p class="sm">LJUD-knappen: musik på/av</p>
         <button class="p" id="bSetBack">KLAR</button>
         <p class="sm" id="ver"></p>
@@ -315,7 +316,7 @@ function setVol(kind,d){
     if(mGain&&AC){mGain.gain.cancelScheduledValues(AC.currentTime);mGain.gain.setTargetAtTime(musGain(),AC.currentTime,.05)}}
   else{sfxVol=Math.max(0,Math.min(10,sfxVol+d));store.set('sfxVol',sfxVol);beep(523,.08)}
   renderVol()}
-function renderVol(){for(const [id,v] of [['musBar',musVol],['sfxBar',sfxVol]])document.getElementById(id).innerHTML=Array.from({length:10},(_,i)=>i<v?'<i class="on"></i>':'<i></i>').join('')}
+function renderVol(){setText('cCloud','DELA TOPPLISTA: '+(cloudOn?'PÅ':'AV'));for(const [id,v] of [['musBar',musVol],['sfxBar',sfxVol]])document.getElementById(id).innerHTML=Array.from({length:10},(_,i)=>i<v?'<i class="on"></i>':'<i></i>').join('')}
 function beep(f,d=.05,type='square',v=.04,when=0){if(!snd||!AC||!sfxVol)return;v*=sfxVol/7;try{const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
 const tune=(fs,gap,d,type)=>fs.forEach((f,i)=>beep(f,d,type||'square',.05,i*gap));
 
@@ -385,11 +386,15 @@ const bestScore=()=>Math.max(store.get('best',0)|0,(topList()[0]||{s:0}).s);
 let topHl=0,topBack='s-menu';
 function addTop(score,lines,lv){if(score<=0)return 0;const t=topList(),e={n:myName(),s:score,l:lines,v:lv,d:Date.now()};
   t.push(e);t.sort((a,b)=>b.s-a.s);const r=t.indexOf(e)+1;store.set('top',t.slice(0,10));topHl=r<=10?r:0;
-  lastEntry=myId+'-'+e.d;cloudSubmit(e);return topHl}
+  lastEntry=myId+'-'+e.d;if(cloudOn)cloudSubmit(e);return topHl}
 /* Shared top list in the cloud: an Ably LiveObjects map on one channel, entry id -> JSON. Every
    device adds its own results and trims the list to the best 20. Results made offline wait in a
    queue on the phone and are sent the next time it gets through. The last fetched list is kept
    for showing offline. Ably keeps the data for 90 days after the latest change. */
+/* Sharing results in the cloud list is opt-in, under INSTÄLLNINGAR. Each shared entry carries this
+   device's id (not shown), so entries can be told apart per device. */
+let cloudOn=store.get('cloudOn',false)===true;
+function setCloud(on){cloudOn=on;store.set('cloudOn',on);if(!on){store.set('topPend',[]);cloudClose();cloudList=null}else flushPending();renderVol()}
 const TOP_CH=new URLSearchParams(location.search).has('test')?'blockduell:topptest':'blockduell:topplista',TOP_KEEP=20,TOP_MAX=999999;
 let cloudC=null,cloudRoot=null,cloudP=null,cloudTimer=0,cloudList=null,cloudErr='',lastEntry='',topTab=store.get('topTab','alla');
 const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);
@@ -406,10 +411,10 @@ function readCloud(){let j={};try{j=(cloudRoot&&cloudRoot.compactJson())||{}}cat
   const arr=[];for(const [id,v] of Object.entries(j)){try{const e=typeof v==='string'?JSON.parse(v):null;
     if(e&&typeof e.n==='string'&&Number.isFinite(e.s)&&e.s>0&&e.s<=TOP_MAX)arr.push({n:e.n.slice(0,8),s:e.s|0,id})}catch(_){}}
   arr.sort((a,b)=>b.s-a.s);cloudList=arr;store.set('cloudTop',arr.slice(0,10))}
-function cloudSubmit(e){const q=store.get('topPend',[]);q.push({n:e.n.slice(0,8),s:Math.min(TOP_MAX,e.s|0),l:e.l|0,v:e.v|0,d:e.d,id:myId+'-'+e.d});
+function cloudSubmit(e){const q=store.get('topPend',[]);q.push({n:e.n.slice(0,8),s:Math.min(TOP_MAX,e.s|0),l:e.l|0,v:e.v|0,d:e.d,u:myId,id:myId+'-'+e.d});
   store.set('topPend',q.slice(-20));flushPending()}
 let flushing=false;
-async function flushPending(){if(flushing)return;const q=store.get('topPend',[]);if(!Array.isArray(q)||!q.length)return;flushing=true;
+async function flushPending(){if(flushing||!cloudOn)return;const q=store.get('topPend',[]);if(!Array.isArray(q)||!q.length)return;flushing=true;
   try{const root=await cloudOpen();
     for(const e of q){const{id,...rest}=e;await withTimeout(root.set(id,JSON.stringify(rest)),10000)}
     store.set('topPend',[]);readCloud();
@@ -423,15 +428,15 @@ async function flushPending(){if(flushing)return;const q=store.get('topPend',[])
    result screen and the cloud answer comes first) */
 function globalRank(){const g=(cloudList||[]).findIndex(x=>x.id===lastEntry);
   if(g>=0&&g<10&&cur==='s-res'&&mode==='solo'){const t=$('resS').textContent.split('\n')[0];$('resS').textContent=t+'\nPLACERING '+(g+1)+' AV ALLA'}}
-function renderTop(){const all=topTab==='alla';setText('bTopTab','VISA: '+(all?'ALLA':'TELEFONEN'));
+function renderTop(){$('bTopTab').style.display=cloudOn?'':'none';const all=cloudOn&&topTab==='alla';setText('bTopTab','VISA: '+(all?'ALLA':'TELEFONEN'));
   let list,note='';
   if(all){if(cloudList)list=cloudList.slice(0,10);else{list=store.get('cloudTop',[]);note=cloudErr?'Ingen kontakt. Senast hämtade lista.':'Hämtar…'}
     const q=store.get('topPend',[]);if(q.length)note=(note?note+' ':'')+q.length+' resultat väntar på att skickas.'+(cloudErr&&cloudList?' ('+cloudErr+')':'')}
-  else list=topList();
+  else{list=topList();if(!cloudOn)note='Den delade topplistan är avstängd. Slå på den under INSTÄLLNINGAR.'}
   const hl=all?list.findIndex(x=>x.id===lastEntry):topHl-1;
   $('topL').innerHTML=list.map((e,i)=>`<li${i===hl?' class="me"':''}><span>${i+1}.</span><span>${esc(e.n)}</span><span>${e.s|0}</span></li>`).join('')||'<li class="none">Inga resultat än</li>';
   setText('topS',note)}
-function showTop(){if(cur!=='s-top')topBack=cur||'s-menu';renderTop();show('s-top');if(topTab==='alla'){flushPending();cloudOpen().then(()=>{if(cur==='s-top')renderTop()},()=>{if(cur==='s-top')renderTop()})}}
+function showTop(){if(cur!=='s-top')topBack=cur||'s-menu';renderTop();show('s-top');if(cloudOn&&topTab==='alla'){flushPending();cloudOpen().then(()=>{if(cur==='s-top')renderTop()},()=>{if(cur==='s-top')renderTop()})}}
 function boardStr(){const a=G.grid.slice();if(G.cur)for(const [x,y] of cellsOf(G.cur))if(y>=0)a[y*W+x]=G.cur.t;return a.join('')}
 function toast(s){toastS=s;toastT=1200}
 
@@ -440,7 +445,7 @@ function toast(s){toastS=s;toastT=1200}
    Both join the channel "blockduell:<code>". Each side publishes its own absolute state: small
    patches at most 5 times a second and the full state every 2 seconds; the other side keeps the
    latest copy. Ably counts each publish and each delivery, so the rates are kept low. */
-const SWV='v36';
+const SWV='v37';
 /* The Ably key, lightly obfuscated so it is not in plain text (this is not protection: anyone
    can run the page and read it; the key's own permissions are what limit it). */
 const ABLY_KEY=(e=>{const m='blockduell',b=atob(e);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^m.charCodeAt(i%m.length));return o})('LiIfDQ4TW1EUNhooLlkGUhI8G10RVQg5Jh1NLAQPFh0wFDMOODxdFAQYXDAAHTYLXVwwKCE8GgwW');
@@ -584,6 +589,7 @@ $('linkS').onclick=()=>{let st='?';try{st=NR&&NR.ably?NR.ably.connection.state:'
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fallback);else fallback()};
 $('bAgain').onclick=again;
 $('bTop').onclick=()=>{topHl=0;lastEntry='';showTop()};
+$('cCloud').onclick=()=>setCloud(!cloudOn);
 $('bTopTab').onclick=()=>{topTab=topTab==='alla'?'tel':'alla';store.set('topTab',topTab);renderTop();
   if(topTab==='alla'){flushPending();cloudOpen().then(()=>{if(cur==='s-top')renderTop()},()=>{if(cur==='s-top')renderTop()})}};$('bTopRes').onclick=showTop;$('bTopBack').onclick=()=>show(topBack);
 $('bNewMatch').onclick=()=>{myW=opW=0;again()};$('bWinMenu').onclick=leaveRoom;
