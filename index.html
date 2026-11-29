@@ -113,6 +113,11 @@ body.full .pad{grid-area:pad;display:grid;grid-template-columns:1fr 1fr;gap:2vh;
   body.full .lcd{width:calc((100vh - 90px)*118/144);width:calc((100dvh - 90px)*118/144)}}
 /* Fixed page scale: no pinch, double-tap or pull gestures anywhere (Android Chrome/Edge honour touch-action) */
 html,body{touch-action:none;overscroll-behavior:none}
+.ov h1.mid{font-size:6cqw}
+#s-set{gap:2.6cqw;padding-block:3cqw}
+.vol{display:grid;grid-template-columns:5.2em 44px minmax(0,1fr) 44px;gap:2cqw;align-items:center;text-align:left}
+.vol button{padding:0;font-size:max(5cqw,16px)}
+.vbar{display:flex;gap:.8cqw;height:6cqw;min-height:16px}.vbar i{flex:1;min-width:0;background:var(--l0);border:2px solid var(--l3)}.vbar i.on{background:var(--l3)}
 .stripes{height:3cqw;background:repeating-linear-gradient(90deg,var(--l3) 0 4cqw,var(--l1) 4cqw 8cqw)}
 </style>
 </head>
@@ -132,7 +137,7 @@ html,body{touch-action:none;overscroll-behavior:none}
           <select id="lv" aria-label="Startnivå"></select>
         </div>
         <div class="row"><button class="p" id="bVs">2 SPELARE</button><button id="bSolo">1 SPELARE</button></div>
-        <p class="sm" id="menuNote">Rensa rader så får den andra skräprader.</p>
+        <button class="link" id="bSet">INSTÄLLNINGAR</button>
       </div>
 
       <div class="ov" id="s-join">
@@ -160,6 +165,14 @@ html,body{touch-action:none;overscroll-behavior:none}
         <h1 class="big" id="resT">DU VANN!</h1>
         <p id="resS"></p>
         <div class="row"><button class="p" id="bAgain">IGEN</button><button id="bMenu">MENY</button></div>
+      </div>
+
+      <div class="ov" id="s-set">
+        <h1 class="mid">INSTÄLLNINGAR</h1>
+        <div class="vol"><span>MUSIK</span><button id="musMinus" aria-label="Sänk musiken">-</button><span class="vbar" id="musBar" aria-hidden="true"></span><button id="musPlus" aria-label="Höj musiken">+</button></div>
+        <div class="vol"><span>LJUD</span><button id="sfxMinus" aria-label="Sänk ljudeffekterna">-</button><span class="vbar" id="sfxBar" aria-hidden="true"></span><button id="sfxPlus" aria-label="Höj ljudeffekterna">+</button></div>
+        <p class="sm">LJUD-knappen: musik på/av</p>
+        <button class="p" id="bSetBack">KLAR</button>
       </div>
 
       <div class="ov" id="s-pause">
@@ -222,13 +235,22 @@ function loadTrack(k){if(!AC||mBuf[k]||mLoad[k])return;
 function stopMusic(){if(!mSrc)return;const s=mSrc,g=mGain,t=AC.currentTime;mSrc=mGain=null;
   try{g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.25);s.stop(t+.3)}catch(e){}}
 function musicTick(){
-  const want=!mus||!AC||AC.state!=='running'||document.hidden?null:G&&!G.over?(paused?null:'game'):'menu';
+  const want=!mus||!musVol||!AC||AC.state!=='running'||document.hidden?null:G&&!G.over?(paused?null:'game'):'menu';
   if(want===mNow&&(!want||mSrc))return;
   stopMusic();mNow=null;if(!want)return;
   if(!mBuf[want]){loadTrack(want);return}
-  const t=AC.currentTime,g=AC.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+.4);g.connect(AC.destination);
+  const t=AC.currentTime,g=AC.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(musGain(),t+.4);g.connect(AC.destination);
   const src=AC.createBufferSource();src.buffer=mBuf[want];src.loop=true;src.connect(g);src.start();mSrc=src;mGain=g;mNow=want}
-function beep(f,d=.05,type='square',v=.04,when=0){if(!snd||!AC)return;try{const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+/* Volumes 0..10, set under INSTÄLLNINGAR. 7 is the original level. */
+let musVol=store.get('musVol',7),sfxVol=store.get('sfxVol',7);
+const musGain=()=>.05*musVol;
+function setVol(kind,d){
+  if(kind==='mus'){musVol=Math.max(0,Math.min(10,musVol+d));store.set('musVol',musVol);if(musVol&&!mus){mus=true;store.set('mus',true)}
+    if(mGain&&AC){mGain.gain.cancelScheduledValues(AC.currentTime);mGain.gain.setTargetAtTime(musGain(),AC.currentTime,.05)}}
+  else{sfxVol=Math.max(0,Math.min(10,sfxVol+d));store.set('sfxVol',sfxVol);beep(523,.08)}
+  renderVol()}
+function renderVol(){for(const [id,v] of [['musBar',musVol],['sfxBar',sfxVol]])document.getElementById(id).innerHTML=Array.from({length:10},(_,i)=>i<v?'<i class="on"></i>':'<i></i>').join('')}
+function beep(f,d=.05,type='square',v=.04,when=0){if(!snd||!AC||!sfxVol)return;v*=sfxVol/7;try{const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
 const tune=(fs,gap,d,type)=>fs.forEach((f,i)=>beep(f,d,type||'square',.05,i*gap));
 
 /* ---------- game ---------- */
@@ -275,7 +297,7 @@ function toast(s){toastS=s;toastT=1200}
    Both join the channel "blockduell:<code>". Each side publishes its own absolute state: small
    patches at most 5 times a second and the full state every 2 seconds; the other side keeps the
    latest copy. Ably counts each publish and each delivery, so the rates are kept low. */
-const SWV='v19';
+const SWV='v20';
 const ABLY_KEY='LNpnew.hvLT0A:nqo9iWcMBuFfPMdrsxAzUPHzMBfKK44H3MiP_jC_jhk';
 let copiedUntil=0,linkMsg='',NR=null,patch={},oppPeer=null,myW=0,opW=0,lostT=0,roomCode='',linkErr='',joining=false,lastRecv=0,opp=null,lastFull=0;
 const me={app:'bd',n:'',st:'lobby',seed:0,g:0,sent:0,b:'',l:0,lv:0,rule:'all'};
@@ -364,7 +386,7 @@ function navPress(){const e=selEl;if(!e)return setSel(defaultSel());
   if(e.tagName==='INPUT'){e.focus();try{e.select()}catch(_){}}
   else if(e.tagName==='SELECT'){e.selectedIndex=(e.selectedIndex+1)%e.options.length;e.dispatchEvent(new Event('change'))}
   else e.click();beep(520,.04)}
-const BACK={'s-join':'bBack','s-room':'bLeave','s-res':'bMenu','s-pause':'bCont'};
+const BACK={'s-join':'bBack','s-room':'bLeave','s-res':'bMenu','s-pause':'bCont','s-set':'bSetBack'};
 function navBack(){const id=BACK[cur];if(id)$(id).click()}
 function menuKey(k){if(document.activeElement&&document.activeElement.tagName==='INPUT')document.activeElement.blur();
   const m={RL:'U',D:'D',L:'L',R:'R'}[k];if(m){navMove(m);return true}
@@ -387,6 +409,9 @@ $('code').addEventListener('keydown',e=>{if(e.key==='Enter')joinRoom()});
 $('bBack').onclick=()=>{mode='menu';show('s-menu')};
 $('bReady').onclick=()=>{if(!NR||NR.state==='failed'){joinRoom();return}if(!linkOpen())return;setMe(me.st==='ready'?{st:'lobby'}:{st:'ready',seed:rnd32(),n:myName(),lv:lvSel(),rule:$('rule').value})};
 $('bLeave').onclick=leaveRoom;
+$('bSet').onclick=()=>{renderVol();show('s-set')};$('bSetBack').onclick=()=>show('s-menu');
+$('musMinus').onclick=()=>setVol('mus',-1);$('musPlus').onclick=()=>setVol('mus',1);
+$('sfxMinus').onclick=()=>setVol('sfx',-1);$('sfxPlus').onclick=()=>setVol('sfx',1);
 $('linkS').onclick=()=>{let st='?';try{st=NR&&NR.ably?NR.ably.connection.state:'ingen'}catch(e){}
   const t=[$('linkS').textContent,'conn='+st,'kanal='+(NR?NR.state:'-'),'fel='+linkErr,'msg='+linkMsg,'sw='+SWV,'ua='+navigator.userAgent].join(' | ');
   const done=()=>{copiedUntil=Date.now()+2500};
