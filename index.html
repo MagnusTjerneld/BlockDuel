@@ -65,6 +65,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelate
 :root[data-theme=dark] .help{color:#d8d4cc}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .help{color:#d8d4cc}}
 @media (hover:hover) and (min-height:760px){.help{display:block}}
+/* The menu layer is laid out at a fixed size (4x the screen's pixels) and scaled to the screen
+   as a whole, so it looks the same in every browser, app window and phone. */
+.ui{position:absolute;left:0;top:0;width:640px;height:576px;transform-origin:0 0;container-type:inline-size;pointer-events:none}
+.ui>.ov{pointer-events:auto}
 .ov{position:absolute;inset:0;z-index:2;background:var(--l0);color:var(--l3);font:4.3cqw/1.5 "Press Start 2P",monospace;display:none;flex-direction:column;justify-content:center;gap:3.4cqw;padding:5cqw 6cqw;text-align:center}
 .ov.on{display:flex;justify-content:safe center;overflow-y:auto}
 #s-room .copy{min-height:0;border:2px dashed var(--l2);background:none;padding:1cqw 2cqw;font-size:max(3cqw,10px);line-height:1.5;user-select:text;-webkit-user-select:text;overflow-wrap:anywhere;cursor:copy}
@@ -74,12 +78,12 @@ canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelate
 .ov p{margin:0}
 .ov .sm{font-size:3.2cqw;line-height:1.6}
 .ov .row{display:flex;gap:3cqw}.ov .row>*{flex:1}
-.ov button,.ov input,.ov select{font:inherit;font-size:max(3.8cqw,12px);min-height:44px;border:3px solid var(--l3);background:var(--l1);color:var(--l3);border-radius:0;padding:0 2cqw;cursor:pointer}
+.ov button,.ov input,.ov select{font:inherit;font-size:max(3.8cqw,12px);min-height:62px;border:3px solid var(--l3);background:var(--l1);color:var(--l3);border-radius:0;padding:0 2cqw;cursor:pointer}
 .ov button.p{background:var(--l3);color:var(--l0)}
 .ov input,.ov select{background:var(--l0);width:100%;appearance:none;-webkit-appearance:none;cursor:text;text-transform:uppercase}
 .ov select{cursor:pointer;text-align:center}
 .ov input.code{font-size:max(8cqw,20px);text-align:center;letter-spacing:.2em}
-.ov button.link{background:none;border:0;min-height:36px;text-decoration:underline;font-size:max(3.2cqw,11px)}
+.ov button.link{background:none;border:0;min-height:52px;text-decoration:underline;font-size:max(3.2cqw,11px)}
 .ov :focus-visible{outline:3px dashed var(--l2);outline-offset:2px}
 .ov .sel{outline:3px solid var(--l3);outline-offset:3px;box-shadow:0 0 0 1px var(--l0) inset}
 .ov button.link.sel{outline-offset:0}
@@ -115,7 +119,7 @@ body.full .pad{grid-area:pad;display:grid;grid-template-columns:1fr 1fr;gap:2vh;
 html,body{touch-action:none;overscroll-behavior:none}
 .ov h1.mid{font-size:6cqw}
 .ov .row.lk{gap:1cqw}.ov .row.lk .link{padding:0}
-#s-match{gap:1.8cqw;padding-block:3cqw}.ov .cyc{min-height:34px;font-size:max(3.4cqw,11px);text-align:left;padding:0 3cqw}
+#s-match{gap:1.8cqw;padding-block:3cqw}.ov .cyc{min-height:54px;font-size:max(3.4cqw,11px);text-align:left;padding:0 3cqw}
 .top{list-style:none;margin:0;padding:0;font-size:max(3.3cqw,11px);line-height:1.6;text-align:left;overflow-y:auto;min-height:0}
 .top li{display:grid;grid-template-columns:2.6em minmax(0,1fr) auto;gap:1em;padding:0 1cqw}.top li span:last-child{text-align:right}
 .top li.me{background:var(--l3);color:var(--l0)}.top li.none{display:block;text-align:center}
@@ -125,7 +129,7 @@ html,body{touch-action:none;overscroll-behavior:none}
 @media (prefers-reduced-motion:reduce){.trophy .s{animation:none}}
 #s-room #bCfg{font-size:max(3.4cqw,11px)}
 #s-set{gap:2.6cqw;padding-block:3cqw}
-.vol{display:grid;grid-template-columns:5.2em 44px minmax(0,1fr) 44px;gap:2cqw;align-items:center;text-align:left}
+.vol{display:grid;grid-template-columns:5.2em 62px minmax(0,1fr) 62px;gap:2cqw;align-items:center;text-align:left}
 .vol button{padding:0;font-size:max(5cqw,16px)}
 .vbar{display:flex;gap:.8cqw;height:6cqw;min-height:16px}.vbar i{flex:1;min-width:0;background:var(--l0);border:2px solid var(--l3)}.vbar i.on{background:var(--l3)}
 .stripes{height:3cqw;background:repeating-linear-gradient(90deg,var(--l3) 0 4cqw,var(--l1) 4cqw 8cqw)}
@@ -139,6 +143,7 @@ html,body{touch-action:none;overscroll-behavior:none}
     <div class="lcd" id="lcd">
       <canvas id="cv" width="320" height="288" aria-label="Spelplan"></canvas>
 
+      <div class="ui" id="ui">
       <div class="ov" id="s-menu">
         <div class="stripes"></div>
         <h1 class="big">BLOCK<br>DUELL</h1>
@@ -218,6 +223,7 @@ html,body{touch-action:none;overscroll-behavior:none}
       <div class="ov" id="s-pause">
         <h1>PAUS</h1>
         <div class="row"><button class="p" id="bCont">FORTSÄTT</button><button id="bQuit">MENY</button></div>
+      </div>
       </div>
     </div>
   </div>
@@ -379,7 +385,7 @@ function toast(s){toastS=s;toastT=1200}
    Both join the channel "blockduell:<code>". Each side publishes its own absolute state: small
    patches at most 5 times a second and the full state every 2 seconds; the other side keeps the
    latest copy. Ably counts each publish and each delivery, so the rates are kept low. */
-const SWV='v27';
+const SWV='v28';
 const ABLY_KEY='LNpnew.hvLT0A:nqo9iWcMBuFfPMdrsxAzUPHzMBfKK44H3MiP_jC_jhk';
 let copiedUntil=0,linkMsg='',NR=null,patch={},oppPeer=null,myW=0,opW=0,lostT=0,roomCode='',linkErr='',joining=false,lastRecv=0,opp=null,lastFull=0;
 /* Match settings shared by both players: rule, best of, start fill. Whoever changed them last
@@ -577,7 +583,8 @@ addEventListener('keyup',e=>{const k=KM[e.key];if(k)release(k)});
 
 /* ---------- drawing ---------- */
 let S=2,LW=160;
-function fit(){const r=cv.getBoundingClientRect();if(!r.width)return;S=Math.max(1,Math.round(r.width*(devicePixelRatio||1)/LW));cv.width=LW*S;cv.height=144*S}
+function fit(){const r=cv.getBoundingClientRect();if(!r.width)return;S=Math.max(1,Math.round(r.width*(devicePixelRatio||1)/LW));cv.width=LW*S;cv.height=144*S;
+  const ui=$('ui');ui.style.width=LW*4+'px';ui.style.height='576px';ui.style.transform='scale('+(r.width/(LW*4))+')'}
 function setView(full){document.body.classList.toggle('full',full);LW=full?118:160;store.set('full',full);requestAnimationFrame(fit)}
 $('bView').onclick=()=>setView(true);$('tView').onclick=()=>setView(false);
 const ro=new ResizeObserver(fit);ro.observe(cv);
