@@ -160,7 +160,7 @@ body.padv :is(.ctl,.name,.grill,.help){display:none}
           <input id="name" maxlength="8" placeholder="DITT NAMN" data-ip="yourName" data-ia="yourName" autocomplete="off" aria-label="Ditt namn">
           <select id="lv" data-ia="startLevel" aria-label="Startnivå"></select>
         </div>
-        <div class="row"><button class="p" id="bVs" data-i="p2">2 SPELARE</button><button id="bSolo" data-i="p1">1 SPELARE</button></div>
+        <div class="row"><button class="p" id="bSolo" data-i="p1">1 SPELARE</button><button id="bVs" data-i="p2">2 SPELARE</button></div>
         <p class="sm hint" id="nameHint"></p>
         <div class="row lk"><button class="link" id="bTop" data-i="top">TOPPLISTA</button><button class="link" id="bSet" data-i="settings">INSTÄLLNINGAR</button></div>
       </div>
@@ -514,7 +514,7 @@ function toast(s){toastS=s;toastT=1200}
    Both join the channel "blockduell:<code>". Each side publishes its own absolute state: small
    patches at most 5 times a second and the full state every 2 seconds; the other side keeps the
    latest copy. Ably counts each publish and each delivery, so the rates are kept low. */
-const SWV='v53';
+const SWV='v54';
 /* The Ably key, lightly obfuscated so it is not in plain text (this is not protection: anyone
    can run the page and read it; the key's own permissions are what limit it). */
 const ABLY_KEY=(e=>{const m='blockduell',b=atob(e);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^m.charCodeAt(i%m.length));return o})('LiIfDQ4TW1EUNhooLlkGUhI8G10RVQg5Jh1NLAQPFh0wFDMOODxdFAQYXDAAHTYLXVwwKCE8GgwW');
