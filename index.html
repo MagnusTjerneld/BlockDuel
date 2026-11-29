@@ -385,7 +385,7 @@ function toast(s){toastS=s;toastT=1200}
    Both join the channel "blockduell:<code>". Each side publishes its own absolute state: small
    patches at most 5 times a second and the full state every 2 seconds; the other side keeps the
    latest copy. Ably counts each publish and each delivery, so the rates are kept low. */
-const SWV='v28';
+const SWV='v29';
 const ABLY_KEY='LNpnew.hvLT0A:nqo9iWcMBuFfPMdrsxAzUPHzMBfKK44H3MiP_jC_jhk';
 let copiedUntil=0,linkMsg='',NR=null,patch={},oppPeer=null,myW=0,opW=0,lostT=0,roomCode='',linkErr='',joining=false,lastRecv=0,opp=null,lastFull=0;
 /* Match settings shared by both players: rule, best of, start fill. Whoever changed them last
@@ -568,6 +568,23 @@ document.addEventListener('pointerdown',()=>{unlockAudio();if(mode==='title')lea
 document.addEventListener('click',e=>{if(e.isTrusted&&Date.now()-titleLeftAt<500){e.stopPropagation();e.preventDefault()}},true);
 function leaveTitle(){if(mode!=='title')return;mode='menu';titleLeftAt=Date.now();jingle=true;unlockAudio();show('s-menu')}
 document.addEventListener('contextmenu',e=>e.preventDefault());
+/* Game controllers (Bluetooth or USB) through the Gamepad API, standard layout, by position like
+   the handheld: right face button = A (rotate right), bottom = B (drop), left/top face buttons and
+   L1 = rotate left, R1 = rotate right, Start = START, Select/Back = LJUD. D-pad or left stick moves;
+   up only moves the cursor in menus. Polled every frame; presses go through the same paths as the
+   on-screen buttons. */
+const GP_MAP={0:'DROP',1:'RR',2:'RL',3:'RL',4:'RL',5:'RR',8:'SEL',9:'START',12:'UP',13:'D',14:'L',15:'R'};
+let gpPrev={};
+function pollPads(){let pads;try{pads=navigator.getGamepads?navigator.getGamepads():[]}catch(e){return}
+  const now={};
+  for(const p of pads||[]){if(!p||p.connected===false)continue;
+    for(const i in GP_MAP){const b=p.buttons&&p.buttons[i];if(b&&(b.pressed||b.value>.5))now[GP_MAP[i]]=1}
+    const ax=(p.axes&&p.axes[0])||0,ay=(p.axes&&p.axes[1])||0;
+    if(ax<-.5)now.L=1;if(ax>.5)now.R=1;if(ay>.5)now.D=1;if(ay<-.5)now.UP=1}
+  for(const k in now)if(!gpPrev[k])gpDown(k);
+  for(const k in gpPrev)if(!now[k]&&k!=='UP')release(k);
+  gpPrev=now}
+function gpDown(k){if(k==='UP'){if(mode==='title')leaveTitle();else if(cur)menuKey('RL');return}press(k)}
 const KM={ArrowLeft:'L',ArrowRight:'R',ArrowDown:'D',ArrowUp:'RR',' ':'DROP',x:'RR',X:'RR',z:'RL',Z:'RL',Enter:'START',Shift:'SEL'};
 const MENU_KEYS={ArrowUp:'RL',ArrowDown:'D',ArrowLeft:'L',ArrowRight:'R',Enter:'RR',' ':'RR',x:'RR',X:'RR',Escape:'DROP',Backspace:'DROP',z:'DROP',Z:'DROP',Shift:'SEL'};
 addEventListener('keydown',e=>{
@@ -694,7 +711,7 @@ function render(now){
 /* ---------- loop ---------- */
 let last=performance.now();
 function frame(now){const dt=Math.min(100,now-last);last=now;
-  try{netTick(dt);musicTick();
+  try{pollPads();netTick(dt);musicTick();
     if(toastT>0)toastT-=dt;
     if(G&&!G.over&&!paused){if(cd>0){const c=Math.ceil(cd/1000);cd-=dt;if(Math.ceil(cd/1000)!==c&&cd>0)beep(440,.08);if(cd<=0)beep(880,.12)}else update(dt)}
     render(now)}catch(e){console.error(e)}

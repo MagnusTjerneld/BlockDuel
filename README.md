@@ -11,6 +11,20 @@ Telefonerna kopplas ihop via [Ably](https://ably.com/), en färdig realtidstjän
 - Båda får samma bitsekvens: frön från båda spelarna kombineras.
 - API-nyckeln ligger i `index.html` och har bara rättigheterna publish och subscribe.
 
+## Handkontroll
+
+Bluetooth- eller USB-handkontroller fungerar via webbläsarens Gamepad-stöd (standardlayout), efter knapparnas placering:
+
+| Knapp | I spelet | I menyn |
+|---|---|---|
+| Styrkors / vänster spak | Flytta, ned = snabbare | Flytta markören |
+| Höger knapp (A) | Vrid höger | Välj |
+| Nedre knapp (B) | Släpp | Tillbaka |
+| Vänster och övre knapp, L1 | Vrid vänster | |
+| R1 | Vrid höger | |
+| Start | Paus | Huvudknappen |
+| Select / Back | Musik på/av | Musik på/av |
+
 ## Musik
 
 `music/menu.mp3` loopar i menyerna och `music/ingame.mp3` under en omgång. Knappen LJUD slår av och på både musik och ljudeffekter.
