@@ -1,7 +1,7 @@
 {
   "name": "Blockduell",
   "short_name": "Blockduell",
-  "description": "Blockspel för två, telefon mot telefon, i Game Boy-stil.",
+  "description": "Blockspel för två, telefon mot telefon, i retrostil.",
   "lang": "sv",
   "start_url": "./",
   "scope": "./",

@@ -1,15 +1,15 @@
 # Blockduell
 
-Blockspel för två i Game Boy-stil. Två telefoner kopplas ihop med en rumskod och spelar mot varandra; rensade rader skickas som skräprader till motspelaren. Installeras som app (PWA) och fungerar utan konton.
+Blockspel för två i retrostil, med en handkonsol på skärmen. Två telefoner kopplas ihop med en rumskod och spelar mot varandra; rensade rader skickas som skräprader till motspelaren. Installeras som app (PWA) och fungerar utan konton.
 
 ## Så funkar länken
 
-Telefonerna kopplas ihop via [Ably](https://ably.com/) med enhetsbiblioteket `@ably/pubsub-device` (krävs för konton med MAU-prissättning) (färdig realtidstjänst, gratisnivå), så ingen egen server behövs och det fungerar oavsett nät.
+Telefonerna kopplas ihop via [Ably](https://ably.com/), en färdig realtidstjänst med gratisnivå, så ingen egen server behövs och det fungerar oavsett nät. Spelet använder Ablys enhetsbibliotek `@ably/pubsub-device`, som krävs för konton med MAU-prissättning.
 
 - Båda går med i kanalen `blockduell:<kod>`.
 - Varje sida skickar sitt eget tillstånd (bräde, status, antal skickade rader): små ändringar högst fem gånger i sekunden och hela tillståndet varannan sekund. Takten hålls låg eftersom Ably räknar varje meddelande.
 - Båda får samma bitsekvens: frön från båda spelarna kombineras.
-- API-nyckeln ligger i `index.html` och är begränsad till publish/subscribe på `blockduell:*`.
+- API-nyckeln ligger i `index.html` och har bara rättigheterna publish och subscribe.
 
 ## Musik
 
@@ -28,3 +28,7 @@ Allt är statiska filer. Kräver HTTPS för att kunna installeras som app.
 ## Testa lokalt
 
 Öppna `index.html?test` i två flikar. Med `?test` exponeras `window.__bd` för automatiska tester.
+
+## Licens
+
+Koden är licensierad under [MIT](LICENSE). Ably-biblioteket (Apache 2.0) och typsnitten Press Start 2P och Rubik (SIL Open Font License 1.1) har egna licenser, se `vendor/` och `fonts/`. Musiken i `music/` omfattas inte av MIT-licensen.

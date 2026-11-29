@@ -17,7 +17,7 @@
 @font-face{font-family:Rubik;font-style:italic;font-weight:700;src:url(fonts/rubik-latin-700-italic.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Rubik;font-style:italic;font-weight:800;src:url(fonts/rubik-latin-800-italic.woff2) format("woff2");font-display:swap}
 /* VOICE: a toy for the sofa, cheerful and tactile, parent and child side by side
-   IDEA: a 1989 handheld with a link cable; the page is the device itself
+   IDEA: a retro handheld with a link cable; the page is the device itself
    PICTURE: the pea-green dot-matrix screen with the live board, real-feeling buttons below
    COLOUR and TYPE: warm grey plastic, berry A/B buttons, four-shade green LCD; Press Start 2P on screen, Rubik italic on the case
    LAYOUT: device centred and fitted to the viewport height; screen on top, D-pad left, A/B right */
@@ -28,7 +28,7 @@ html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Rubik,system-ui,sans-serif;overflow:hidden;display:grid;place-items:center;
   padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
   touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.gb{position:relative;width:min(100%,calc((100vh - 24px)*.57));width:min(100%,calc((100dvh - 24px)*.57));background:linear-gradient(160deg,var(--case),var(--case2));border-radius:16px 16px 76px 16px;padding:5% 5% 9%;
+.dev{position:relative;width:min(100%,calc((100vh - 24px)*.57));width:min(100%,calc((100dvh - 24px)*.57));background:linear-gradient(160deg,var(--case),var(--case2));border-radius:16px 16px 76px 16px;padding:5% 5% 9%;
   box-shadow:0 2px 0 #fff9 inset,0 -5px 0 #0002 inset,0 22px 44px #0004;container-type:inline-size}
 .bez{background:var(--bez);border-radius:10px 10px 46px 10px;padding:3.5% 9% 7%;box-shadow:0 2px 0 #0003 inset}
 .strip{display:flex;align-items:center;gap:2cqw;color:#cfcce0;font:800 italic 2.6cqw Rubik,sans-serif;letter-spacing:.02em;margin-bottom:3%}
@@ -85,7 +85,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelate
 .ov button.link.sel{outline-offset:0}
 .bar,.pad{display:none}
 body.full{padding:0;background:var(--l3);display:block}
-body.full .gb{width:100%;height:100%;border-radius:0;background:var(--l3);box-shadow:none;container-type:normal;display:grid;grid-template:"bar" auto "scr" minmax(0,1fr) "pad" auto/minmax(0,1fr);gap:10px;
+body.full .dev{width:100%;height:100%;border-radius:0;background:var(--l3);box-shadow:none;container-type:normal;display:grid;grid-template:"bar" auto "scr" minmax(0,1fr) "pad" auto/minmax(0,1fr);gap:10px;
   padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
 body.full .bez{grid-area:scr;background:none;padding:0;box-shadow:none;border-radius:0;display:grid;place-items:center;min-height:0}
 body.full :is(.strip,.name,.ctl,.grill,.help){display:none}
@@ -106,7 +106,7 @@ body.full .pad{grid-area:pad;display:grid;grid-template-columns:1fr 1fr;gap:2vh;
 .pad button svg{width:clamp(28px,4.2vh,80px);height:clamp(28px,4.2vh,80px);fill:currentColor}
 .pad button.on,.bar button.on{transform:translateY(3px);box-shadow:0 1px 0 var(--l2)}
 @media (orientation:landscape) and (max-height:620px){
-  body.full .gb{grid-template:"bar bar bar" auto "cl scr cr" minmax(0,1fr)/minmax(0,1fr) auto minmax(0,1fr)}
+  body.full .dev{grid-template:"bar bar bar" auto "cl scr cr" minmax(0,1fr)/minmax(0,1fr) auto minmax(0,1fr)}
   body.full .pad{display:contents}body.full .cl{align-self:end;max-width:300px;width:100%;grid-template-rows:repeat(2,clamp(60px,20vh,140px))}
   body.full .bar{max-width:none}
   body.full .cl:first-child{grid-area:cl;justify-self:start}body.full .cl:last-child{grid-area:cr;justify-self:end}
@@ -122,7 +122,7 @@ html,body{touch-action:none;overscroll-behavior:none}
 </style>
 </head>
 <body>
-<div class="gb" id="gb">
+<div class="dev" id="dev">
   <div class="bar"><button id="tView">HANDKONSOL</button><button data-k="SEL">LJUD</button><button data-k="START">PAUS</button></div>
   <div class="bez">
     <div class="strip"><span class="led" id="led"></span><i></i><span>LINK · 2 SPELARE</span><i></i></div>
@@ -153,7 +153,7 @@ html,body{touch-action:none;overscroll-behavior:none}
         <p id="oppLine">MOT: …</p>
         <select id="rule" aria-label="Regel för skräprader">
           <option value="all">1 RAD = 1 RAD</option>
-          <option value="gb">GAME BOY-REGEL</option>
+          <option value="kl">KLASSISK REGEL</option>
         </select>
         <div class="row"><button class="p" id="bReady">REDO</button><button id="bLeave">LÄMNA</button></div>
         <p class="sm" id="roomS">Ansluter…</p>
@@ -221,9 +221,9 @@ const PC=[...'IOTSZJL'].map(k=>{const n=k==='I'?4:3,r=[SH[k]];for(let i=1;i<4;i+
 const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const rnd32=()=>(Math.random()*4294967295>>>0)||1;
 const combine=(a,b)=>((Math.imul(Math.min(a,b),2654435761)^Math.max(a,b))>>>0)||1;
-/* Game Boy Tetris gravity: frames per row for levels 0-20 at the Game Boy's 59.73 frames a second */
+/* Classic gravity: frames per row for levels 0-20 at 59.73 frames a second */
 const GRAV=[53,49,45,41,37,33,28,22,17,11,10,9,8,7,6,6,5,5,4,4,3].map(f=>f*1000/59.73);
-/* Game Boy level rule: the first level-up comes after start*10+10 lines, then one every 10 lines */
+/* Classic level rule: the first level-up comes after start*10+10 lines, then one every 10 lines */
 const levelFor=(start,lines)=>lines<start*10+10?start:start+1+Math.floor((lines-start*10-10)/10);
 
 /* ---------- sound ---------- */
@@ -286,7 +286,7 @@ function lock(){let top=false;for(const [x,y] of cellsOf(G.cur)){if(y<0)top=true
   if(rows.length){G.clearing=rows;G.clearT=0;tune(rows.length===4?[523,659,784,1047,1319]:[523,659,784].slice(0,rows.length+1),.07,.09)}else after()}
 function finish(){const rows=G.clearing,n=rows.length;G.grid=Array(n*W).fill(0).concat(G.grid.filter((_,i)=>!rows.includes(i/W|0)));
   G.lines+=n;G.score+=[0,40,100,300,1200][n]*(G.lv+1);G.lv=levelFor(G.start,G.lines);G.clearing=null;
-  if(G.mode==='vs'){const s=me.rule==='gb'?[0,0,1,2,4][n]:n;G.sent+=s;setMe({sent:G.sent,l:G.lines});if(s)toast(s===1?'+1 RAD!':'+'+s+' RADER!')}
+  if(G.mode==='vs'){const s=me.rule==='kl'?[0,0,1,2,4][n]:n;G.sent+=s;setMe({sent:G.sent,l:G.lines});if(s)toast(s===1?'+1 RAD!':'+'+s+' RADER!')}
   after()}
 function after(){if(G.pend){const n=Math.min(G.pend,H);G.pend=0;let top=false;for(let i=0;i<n*W;i++)if(G.grid[i])top=true;
     const h=G.hr()*W|0;G.grid=G.grid.slice(n*W);for(let k=0;k<n;k++)for(let x=0;x<W;x++)G.grid.push(x===h?0:8);beep(80,.18,'sawtooth',.05);if(top){lose();return}}
@@ -312,7 +312,7 @@ function toast(s){toastS=s;toastT=1200}
    Both join the channel "blockduell:<code>". Each side publishes its own absolute state: small
    patches at most 5 times a second and the full state every 2 seconds; the other side keeps the
    latest copy. Ably counts each publish and each delivery, so the rates are kept low. */
-const SWV='v24';
+const SWV='v25';
 const ABLY_KEY='LNpnew.hvLT0A:nqo9iWcMBuFfPMdrsxAzUPHzMBfKK44H3MiP_jC_jhk';
 let copiedUntil=0,linkMsg='',NR=null,patch={},oppPeer=null,myW=0,opW=0,lostT=0,roomCode='',linkErr='',joining=false,lastRecv=0,opp=null,lastFull=0;
 const me={app:'bd',n:'',st:'lobby',seed:0,g:0,sent:0,b:'',l:0,lv:0,rule:'all'};
@@ -359,7 +359,7 @@ function netTick(dt){if(mode!=='vs')return;const o=getOpp();
     if(o&&num(o.g)===me.g){lostT=0;const s=num(o.sent);if(s>G.recv){G.pend+=s-G.recv;G.recv=s}if(o.st==='over')win()}
     else{lostT+=dt;if(lostT>5000){endRound();setMe({st:'lobby'});showRes('BORTKOPPLAD','Motspelaren försvann')}}}
   if(cur==='s-room')roomUI(o)}
-const RULES={all:'1 RAD = 1 RAD',gb:'GAME BOY-REGEL'};
+const RULES={all:'1 RAD = 1 RAD',kl:'KLASSISK REGEL'};
 function setText(id,t){const e=$(id);if(e.textContent!==t)e.textContent=t}
 function roomUI(o){
   const dead=!NR||NR.state==='failed';
@@ -412,7 +412,7 @@ const myName=()=>($('name').value.trim().toUpperCase()||'SPELARE').slice(0,8);
 const lvSel=()=>+$('lv').value||0;
 const newCode=()=>Array.from({length:4},()=>'ABCDEFGHJKLMNPRSTUVXYZ'[Math.random()*22|0]).join('');
 $('lv').innerHTML=Array.from({length:10},(_,i)=>`<option value="${i}">NIVÅ ${i}</option>`).join('');
-$('name').value=store.get('name','');$('lv').value=String(store.get('lv',0));$('rule').value=store.get('rule','all')==='gb'?'gb':'all';me.rule=$('rule').value;
+$('name').value=store.get('name','');$('lv').value=String(store.get('lv',0));$('rule').value=store.get('rule','all')==='kl'?'kl':'all';me.rule=$('rule').value;
 $('name').addEventListener('input',()=>store.set('name',$('name').value));
 $('lv').addEventListener('change',()=>{store.set('lv',lvSel());if(NR)setMe({lv:lvSel()})});
 $('rule').addEventListener('change',()=>{store.set('rule',$('rule').value);setMe({rule:$('rule').value});if(me.st==='ready')setMe({st:'lobby'})});
@@ -514,7 +514,7 @@ function panelTall(now,o){
     const w=myW+'-'+opW;txt('VINST',100,128,3,'center',6);txt(w,100,w.length>4?137:135,3,'center',w.length>4?6:8)}
   else if(G){txt('POÄNG',100,26,3,'center',6);txt(String(G.score),100,35,3,'center',6);txt('BÄST',100,50,3,'center',6);txt(String(Math.max(store.get('best',0),G.score)),100,59,3,'center',6);for(let i=0;i<3;i++)cell(86+i*10,72+(i%2)*4,i+5)}
   if(G){txt('RAD',100,94,3,'center',6);txt(String(G.lines),100,101,3,'center');txt('NIVÅ',100,111,3,'center',6);txt(String(G.lv),100,118,3,'center')}}
-/* Game Boy brick wall tile, 8x8 */
+/* Brick wall tile, 8x8 */
 function brick(X,Y){f(2,X,Y,8,8);f(3,X,Y+3,8,1);f(3,X,Y+7,8,1);f(3,X+3,Y,1,3);f(3,X+7,Y+4,1,3);f(1,X,Y,3,1);f(1,X+4,Y+4,3,1)}
 /* Highest filled row of the opponent's board string, as a height in rows (0..18) */
 function oppHeight(o){return o&&num(o.g)===me.g?Math.max(0,Math.min(H,num(o.h))):0}
@@ -529,7 +529,7 @@ function drawBoard(now){
     for(const [x,y] of cellsOf(G.cur))if(y>=0)cell(x*8,y*8,G.cur.t)}
   if(cd>0){f(3,22,52,36,36);f(0,24,54,32,32);txt(String(Math.ceil(cd/1000)),41,62,3,'center',16)}
   if(toastT>0){f(3,2,118,76,14);txt(toastS,40,121,0,'center')}}
-/* Handheld view, laid out like Game Boy Tetris.
+/* Handheld view, laid out like the classic handheld block game.
    1 player: three equal brick walls (one tile each): wall, playfield (10 tiles), wall, info panel
    (7 tiles), wall.
    2 players: a two-tile wall on the left that doubles as the meter for the opponent's stack
