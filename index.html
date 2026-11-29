@@ -66,7 +66,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelate
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .help{color:#d8d4cc}}
 @media (hover:hover) and (min-height:760px){.help{display:block}}
 .ov{position:absolute;inset:0;z-index:2;background:var(--l0);color:var(--l3);font:4.3cqw/1.5 "Press Start 2P",monospace;display:none;flex-direction:column;justify-content:center;gap:3.4cqw;padding:5cqw 6cqw;text-align:center}
-.ov.on{display:flex}
+.ov.on{display:flex;justify-content:safe center;overflow-y:auto}
 #s-room .copy{min-height:0;border:2px dashed var(--l2);background:none;padding:1cqw 2cqw;font-size:max(3cqw,10px);line-height:1.5;user-select:text;-webkit-user-select:text;overflow-wrap:anywhere;cursor:copy}
 #s-room{gap:2.2cqw;padding-block:3cqw;overflow-y:auto}#s-room h1{font-size:6.4cqw}#linkS{opacity:.75}
 .ov h1{font:inherit;font-size:8.4cqw;line-height:1.15;margin:0}
@@ -114,6 +114,16 @@ body.full .pad{grid-area:pad;display:grid;grid-template-columns:1fr 1fr;gap:2vh;
 /* Fixed page scale: no pinch, double-tap or pull gestures anywhere (Android Chrome/Edge honour touch-action) */
 html,body{touch-action:none;overscroll-behavior:none}
 .ov h1.mid{font-size:6cqw}
+.ov .row.lk{gap:1cqw}.ov .row.lk .link{padding:0}
+#s-match{gap:1.8cqw;padding-block:3cqw}.ov .cyc{min-height:34px;font-size:max(3.4cqw,11px);text-align:left;padding:0 3cqw}
+.top{list-style:none;margin:0;padding:0;font-size:max(3.3cqw,11px);line-height:1.6;text-align:left;overflow-y:auto;min-height:0}
+.top li{display:grid;grid-template-columns:2.6em minmax(0,1fr) auto;gap:1em;padding:0 1cqw}.top li span:last-child{text-align:right}
+.top li.me{background:var(--l3);color:var(--l0)}.top li.none{display:block;text-align:center}
+#s-top{gap:2.4cqw;padding-block:3cqw}
+#s-win{gap:2.2cqw}.trophy{width:28cqw;height:28cqw;margin:0 auto;flex:none}.trophy .d{fill:var(--l3)}.trophy .m{fill:var(--l2)}.trophy .l{fill:var(--l0)}
+.trophy .s{fill:var(--l3);animation:tw .8s steps(1) infinite}.trophy .s2{animation-delay:.4s}@keyframes tw{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.trophy .s{animation:none}}
+#s-room #bCfg{font-size:max(3.4cqw,11px)}
 #s-set{gap:2.6cqw;padding-block:3cqw}
 .vol{display:grid;grid-template-columns:5.2em 44px minmax(0,1fr) 44px;gap:2cqw;align-items:center;text-align:left}
 .vol button{padding:0;font-size:max(5cqw,16px)}
@@ -137,7 +147,7 @@ html,body{touch-action:none;overscroll-behavior:none}
           <select id="lv" aria-label="Startnivå"></select>
         </div>
         <div class="row"><button class="p" id="bVs">2 SPELARE</button><button id="bSolo">1 SPELARE</button></div>
-        <button class="link" id="bSet">INSTÄLLNINGAR</button>
+        <div class="row lk"><button class="link" id="bTop">TOPPLISTA</button><button class="link" id="bSet">INSTÄLLNINGAR</button></div>
       </div>
 
       <div class="ov" id="s-join">
@@ -151,10 +161,8 @@ html,body{touch-action:none;overscroll-behavior:none}
       <div class="ov" id="s-room">
         <h1 id="roomT">RUM</h1>
         <p id="oppLine">MOT: …</p>
-        <select id="rule" aria-label="Regel för skräprader">
-          <option value="all">1 RAD = 1 RAD</option>
-          <option value="kl">KLASSISK REGEL</option>
-        </select>
+        <p class="sm" id="cfgLine"></p>
+        <button id="bCfg">MATCHINSTÄLLNINGAR</button>
         <div class="row"><button class="p" id="bReady">REDO</button><button id="bLeave">LÄMNA</button></div>
         <p class="sm" id="roomS">Ansluter…</p>
         <button class="sm copy" id="linkS" aria-label="Kopiera länkstatus">LÄNK: …</button>
@@ -165,6 +173,37 @@ html,body{touch-action:none;overscroll-behavior:none}
         <h1 class="big" id="resT">DU VANN!</h1>
         <p id="resS"></p>
         <div class="row"><button class="p" id="bAgain">IGEN</button><button id="bMenu">MENY</button></div>
+        <button class="link" id="bTopRes">TOPPLISTA</button>
+      </div>
+
+      <div class="ov" id="s-win">
+        <svg class="trophy" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+          <rect class="d" x="3" y="2" width="10" height="1"/><rect class="m" x="4" y="3" width="8" height="5"/><rect class="m" x="5" y="8" width="6" height="1"/>
+          <rect class="d" x="1" y="3" width="3" height="1"/><rect class="d" x="1" y="3" width="1" height="3"/><rect class="d" x="1" y="6" width="3" height="1"/>
+          <rect class="d" x="12" y="3" width="3" height="1"/><rect class="d" x="14" y="3" width="1" height="3"/><rect class="d" x="12" y="6" width="3" height="1"/>
+          <rect class="d" x="7" y="9" width="2" height="2"/><rect class="d" x="5" y="11" width="6" height="1"/><rect class="d" x="4" y="12" width="8" height="2"/>
+          <rect class="l" x="5" y="4" width="1" height="3"/><rect class="l" x="7" y="5" width="2" height="1"/><rect class="l" x="7.5" y="4" width="1" height="3"/>
+          <rect class="s" x="0" y="0" width="1" height="1"/><rect class="s s2" x="15" y="1" width="1" height="1"/><rect class="s s2" x="1" y="10" width="1" height="1"/><rect class="s" x="14" y="9" width="1" height="1"/>
+        </svg>
+        <h1 class="big" id="winT">DU</h1>
+        <p id="winL">VANN MATCHEN!</p>
+        <p id="winS">2 - 1</p>
+        <div class="row"><button class="p" id="bNewMatch">NY MATCH</button><button id="bWinMenu">MENY</button></div>
+      </div>
+
+      <div class="ov" id="s-top">
+        <h1 class="mid">TOPPLISTA</h1>
+        <ol class="top" id="topL"></ol>
+        <button class="p" id="bTopBack">TILLBAKA</button>
+      </div>
+
+      <div class="ov" id="s-match">
+        <h1 class="mid">MATCH</h1>
+        <button class="cyc" id="cR"></button>
+        <button class="cyc" id="cB"></button>
+        <button class="cyc" id="cF"></button>
+        <button class="cyc" id="cL"></button>
+        <button class="p" id="bCfgBack">KLAR</button>
       </div>
 
       <div class="ov" id="s-set">
@@ -271,7 +310,14 @@ const tune=(fs,gap,d,type)=>fs.forEach((f,i)=>beep(f,d,type||'square',.05,i*gap)
 /* ---------- game ---------- */
 let G=null,cd=0,paused=false,toastT=0,toastS='',mode='title',titleT0=performance.now(),titleLeftAt=0;
 const hold={d:0,t:0};
-function newGame(seed,lv,m){G={grid:Array(W*H).fill(0),bag:[],r:rng(seed),hr:rng(rnd32()),cur:null,next:0,lines:0,lv,start:lv,pend:0,sent:0,recv:0,score:0,over:false,mode:m,clearing:null,clearT:0,fallT:0,lockT:0,lockN:0,soft:false};G.next=pull();spawn()}
+function newGame(seed,lv,m,fill=0){G={grid:Array(W*H).fill(0),bag:[],r:rng(seed),hr:rng(rnd32()),cur:null,next:0,lines:0,lv,start:lv,pend:0,sent:0,recv:0,score:0,over:false,mode:m,clearing:null,clearT:0,fallT:0,lockT:0,lockN:0,soft:false};
+  /* Start scenario: the bottom 25 or 50 % filled with random blocks, every row with at least one
+     hole. Seeded from the round's seed on its own stream, so both players get the same field and
+     the piece order is unchanged. */
+  if(fill){const fr=rng(((seed^0x5bd1e995)>>>0)||1),rows=Math.round(H*fill/100);
+    for(let y=H-rows;y<H;y++){let holes=0;for(let x=0;x<W;x++){const on=fr()<.7;G.grid[y*W+x]=on?1+(fr()*7|0):0;if(!on)holes++}
+      if(!holes)G.grid[y*W+(fr()*W|0)]=0}}
+  G.next=pull();spawn()}
 function pull(){if(!G.bag.length){const b=[1,2,3,4,5,6,7];for(let i=6;i>0;i--){const j=G.r()*(i+1)|0;[b[i],b[j]]=[b[j],b[i]]}G.bag=b}return G.bag.pop()}
 const cellsOf=p=>PC[p.t-1][p.r].map(([x,y])=>[x+p.x,y+p.y]);
 const fits=p=>cellsOf(p).every(([x,y])=>x>=0&&x<W&&y<H&&(y<0||!G.grid[y*W+x]));
@@ -286,7 +332,7 @@ function lock(){let top=false;for(const [x,y] of cellsOf(G.cur)){if(y<0)top=true
   if(rows.length){G.clearing=rows;G.clearT=0;tune(rows.length===4?[523,659,784,1047,1319]:[523,659,784].slice(0,rows.length+1),.07,.09)}else after()}
 function finish(){const rows=G.clearing,n=rows.length;G.grid=Array(n*W).fill(0).concat(G.grid.filter((_,i)=>!rows.includes(i/W|0)));
   G.lines+=n;G.score+=[0,40,100,300,1200][n]*(G.lv+1);G.lv=levelFor(G.start,G.lines);G.clearing=null;
-  if(G.mode==='vs'){const s=me.rule==='kl'?[0,0,1,2,4][n]:n;G.sent+=s;setMe({sent:G.sent,l:G.lines});if(s)toast(s===1?'+1 RAD!':'+'+s+' RADER!')}
+  if(G.mode==='vs'){const s=cfg.r==='kl'?[0,0,1,2,4][n]:n;G.sent+=s;setMe({sent:G.sent,l:G.lines});if(s)toast(s===1?'+1 RAD!':'+'+s+' RADER!')}
   after()}
 function after(){if(G.pend){const n=Math.min(G.pend,H);G.pend=0;let top=false;for(let i=0;i<n*W;i++)if(G.grid[i])top=true;
     const h=G.hr()*W|0;G.grid=G.grid.slice(n*W);for(let k=0;k<n;k++)for(let x=0;x<W;x++)G.grid.push(x===h?0:8);beep(80,.18,'sawtooth',.05);if(top){lose();return}}
@@ -301,9 +347,29 @@ function update(dt){
 }
 function endRound(){G.over=true;G.cur=null;G.soft=false;hold.d=0}
 function lose(){endRound();const g=G;tune([392,330,262,196],.14,.16);
-  if(g.mode==='solo'){const best=store.get('best',0);if(g.score>best)store.set('best',g.score);setTimeout(()=>{if(G===g)showRes('SLUT','POÄNG '+g.score)},900)}
-  else{opW++;setMe({st:'over',b:boardStr()});setTimeout(()=>{if(G===g)showRes('DU FÖRLORADE',myW+' - '+opW)},900)}}
-function win(){endRound();const g=G;myW++;setMe({st:'won'});tune([523,659,784,1047,784,1047],.11,.12);setTimeout(()=>{if(G===g)showRes('DU VANN!',myW+' - '+opW)},700)}
+  if(g.mode==='solo'){const rank=addTop(g.score,g.lines,g.lv);setTimeout(()=>{if(G===g)showRes('SLUT','POÄNG '+g.score+(rank?' · PLATS '+rank:''))},900)}
+  else{opW++;setMe({st:'over',b:boardStr()});setTimeout(()=>{if(G===g)roundEnd(false)},900)}}
+function win(){endRound();const g=G;myW++;setMe({st:'won'});tune([523,659,784,1047,784,1047],.11,.12);setTimeout(()=>{if(G===g)roundEnd(true)},700)}
+/* Match: best of 1, 3, 5 or 7 rounds. A round result shows between rounds; the winner box
+   with the trophy shows when someone reaches the wins needed. */
+const need=()=>(cfg.b+1)/2;
+let lastOppName='MOTSPELAREN';
+const oppName=()=>{const o=getOpp();if(o&&str(o.n,8))lastOppName=str(o.n,8);return lastOppName};
+function roundEnd(iWon){
+  if(myW>=need()||opW>=need())return showWin();
+  showRes(iWon?'RUNDAN TILL DIG':'RUNDAN TILL '+oppName(),myW+' - '+opW+' · FÖRST TILL '+need())}
+function showWin(){const won=myW>opW;
+  $('winT').textContent=won?'DU':oppName();$('winL').textContent=cfg.b===1?'VANN!':'VANN MATCHEN!';$('winS').textContent=myW+' - '+opW;
+  show('s-win');if(won)tune([523,659,784,1047,1319,1047,1319,1568],.12,.14)}
+/* Top list for 1 player: the ten best scores on this device. */
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const topList=()=>{const t=store.get('top',[]);return Array.isArray(t)?t.filter(e=>e&&Number.isFinite(e.s)&&typeof e.n==='string').slice(0,10):[]};
+const bestScore=()=>Math.max(store.get('best',0)|0,(topList()[0]||{s:0}).s);
+let topHl=0,topBack='s-menu';
+function addTop(score,lines,lv){if(score<=0)return 0;const t=topList(),e={n:myName(),s:score,l:lines,v:lv,d:Date.now()};
+  t.push(e);t.sort((a,b)=>b.s-a.s);const r=t.indexOf(e)+1;store.set('top',t.slice(0,10));topHl=r<=10?r:0;return topHl}
+function showTop(){$('topL').innerHTML=topList().map((e,i)=>`<li${i+1===topHl?' class="me"':''}><span>${i+1}.</span><span>${esc(e.n)}</span><span>${e.s|0}</span></li>`).join('')||'<li class="none">Inga resultat än</li>';
+  topBack=cur||'s-menu';show('s-top')}
 function boardStr(){const a=G.grid.slice();if(G.cur)for(const [x,y] of cellsOf(G.cur))if(y>=0)a[y*W+x]=G.cur.t;return a.join('')}
 function toast(s){toastS=s;toastT=1200}
 
@@ -312,10 +378,16 @@ function toast(s){toastS=s;toastT=1200}
    Both join the channel "blockduell:<code>". Each side publishes its own absolute state: small
    patches at most 5 times a second and the full state every 2 seconds; the other side keeps the
    latest copy. Ably counts each publish and each delivery, so the rates are kept low. */
-const SWV='v25';
+const SWV='v26';
 const ABLY_KEY='LNpnew.hvLT0A:nqo9iWcMBuFfPMdrsxAzUPHzMBfKK44H3MiP_jC_jhk';
 let copiedUntil=0,linkMsg='',NR=null,patch={},oppPeer=null,myW=0,opW=0,lostT=0,roomCode='',linkErr='',joining=false,lastRecv=0,opp=null,lastFull=0;
-const me={app:'bd',n:'',st:'lobby',seed:0,g:0,sent:0,b:'',l:0,lv:0,rule:'all'};
+/* Match settings shared by both players: rule, best of, start fill. Whoever changed them last
+   wins (a version counter, ties broken by client id), so the room always agrees. */
+const CFG_DEF={r:'kl',b:3,f:0};
+const cfgOk=c=>!!c&&['kl','all'].includes(c.r)&&[1,3,5,7].includes(c.b)&&[0,25,50].includes(c.f);
+const cfgSame=(a,b)=>!!a&&!!b&&a.r===b.r&&a.b===b.b&&a.f===b.f;
+let cfg=(()=>{const c=store.get('cfg',null);return cfgOk(c)?{r:c.r,b:c.b,f:c.f,v:0}:{...CFG_DEF,v:0}})();
+const me={app:'bd',n:'',st:'lobby',seed:0,g:0,sent:0,b:'',l:0,lv:0,cfg:{...cfg}};
 const QS=new URLSearchParams(location.search);
 /* A stable id per device: Ably bills by monthly active client ids, so a new id per page load
    would count every visit as a new user. Tests get a fresh id so two tabs can play. */
@@ -350,18 +422,28 @@ function closeLink(){const n=NR;NR=null;opp=null;if(!n)return;
   try{if(n.state==='attached')Promise.resolve(n.ch.publish('s',{bye:1})).catch(()=>{})}catch(e){}
   setTimeout(()=>{try{n.ably&&n.ably.close()}catch(e){}},300)}
 function getOpp(){if(!linkOpen()||!opp)return null;if(Date.now()-lastRecv>6000)return null;return opp}
-function startVs(g){setMe({st:'play',g,sent:0,l:0,b:'',h:0});newGame(g,me.lv,'vs');cd=3000;paused=false;lostT=0;show(null)}
-function netTick(dt){if(mode!=='vs')return;const o=getOpp();
+function setCfg(p){const ov=opp&&opp.cfg?num(opp.cfg.v):0;cfg={...cfg,...p,v:Math.max(cfg.v,ov)+1};
+  store.set('cfg',{r:cfg.r,b:cfg.b,f:cfg.f});setMe({cfg:{...cfg}});if(me.st==='ready')setMe({st:'lobby'});renderCfg()}
+function syncCfg(o){const c=o&&o.cfg;if(!cfgOk(c))return;const ov=num(c.v);
+  if(cfgSame(c,cfg)){if(ov>cfg.v)cfg.v=ov;return}
+  if(ov>cfg.v||(ov===cfg.v&&String(oppPeer)>myId)){cfg={r:c.r,b:c.b,f:c.f,v:ov};store.set('cfg',{r:cfg.r,b:cfg.b,f:cfg.f});
+    setMe({cfg:{...cfg}});if(me.st==='ready')setMe({st:'lobby'});renderCfg()}}
+const cfgText=()=>(cfg.r==='kl'?'KLASSISK':'1 RAD = 1 RAD')+' · '+(cfg.b===1?'EN RUNDA':'BÄST AV '+cfg.b)+' · '+(cfg.f?cfg.f+'% FYLLT':'TOM PLAN');
+function renderCfg(){setText('cfgLine',cfgText());
+  setText('cR','REGEL: '+(cfg.r==='kl'?'KLASSISK':'1 RAD = 1 RAD'));setText('cB','MATCH: '+(cfg.b===1?'EN RUNDA':'BÄST AV '+cfg.b));
+  setText('cF','START: '+(cfg.f?cfg.f+'% FYLLT':'TOM PLAN'));setText('cL','DIN NIVÅ: '+lvSel())}
+function startVs(g){setMe({st:'play',g,sent:0,l:0,b:'',h:0});newGame(g,me.lv,'vs',cfg.f);cd=3000;paused=false;lostT=0;show(null)}
+function netTick(dt){if(mode!=='vs')return;const o=getOpp();if(o&&me.st!=='play')syncCfg(o);
   $('led').classList.toggle('on',!!o);
   if(me.st==='ready'&&o){const os=num(o.seed),g=combine(me.seed,os);
-    if(os&&str(o.rule,4)===me.rule&&(o.st==='ready'||(o.st==='play'&&num(o.g)===g)))startVs(g)}
+    if(os&&cfgSame(o.cfg,cfg)&&(o.st==='ready'||(o.st==='play'&&num(o.g)===g)))startVs(g)}
   if(G&&!G.over&&me.st==='play'){
     if(o&&num(o.g)===me.g){lostT=0;const s=num(o.sent);if(s>G.recv){G.pend+=s-G.recv;G.recv=s}if(o.st==='over')win()}
     else{lostT+=dt;if(lostT>5000){endRound();setMe({st:'lobby'});showRes('BORTKOPPLAD','Motspelaren försvann')}}}
   if(cur==='s-room')roomUI(o)}
-const RULES={all:'1 RAD = 1 RAD',kl:'KLASSISK REGEL'};
 function setText(id,t){const e=$(id);if(e.textContent!==t)e.textContent=t}
 function roomUI(o){
+  setText('cfgLine',cfgText());
   const dead=!NR||NR.state==='failed';
   setText('bReady',dead?'ANSLUT':joining?'VÄNTA…':me.st==='ready'?'AVBRYT':'REDO');
   if(Date.now()<copiedUntil){setText('linkS','KOPIERAT! KLISTRA IN I CHATTEN')}else setText('linkS','LÄNK: '+(linkOpen()?(o?'ANSLUTEN':'I RUMMET'):dead?'FEL '+(linkErr||'?'):linkErr?'ÅTERANSLUTER ('+linkErr+')':'ANSLUTER')+(linkMsg&&!linkOpen()?' · '+linkMsg:''));
@@ -369,14 +451,15 @@ function roomUI(o){
   if(!o){setText('oppLine','MOT: ingen än');setText('roomS',linkOpen()?'Väntar. Den andra skriver koden '+roomCode+'.':'Ansluter…');return}
   const on=str(o.n,8)||'MOTSPELARE';setText('oppLine','MOT: '+on+' (NIVÅ '+num(o.lv)+')');
   let s;
-  if(str(o.rule,4)!==me.rule)s=on+' har valt '+(RULES[str(o.rule,4)]||'annan regel')+'. Välj samma.';
+  if(!o.cfg)s='Uppdatera appen på båda telefonerna.';
+  else if(!cfgSame(o.cfg,cfg))s='Synkar inställningar…';
   else if(me.st==='ready')s='Väntar på att '+on+' trycker REDO.';
   else if(o.st==='ready')s=on+' är redo!';
   else s='Tryck REDO när ni är klara.';
   setText('roomS',s)}
 async function joinRoom(){const code=$('code').value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);if(code.length<3){$('code').focus();return}
   if(joining&&NR)return;roomCode=code;store.set('code',code);$('roomT').textContent='RUM '+code;me.st='lobby';linkErr='';show('s-room');
-  closeLink();oppPeer=null;myW=opW=0;Object.assign(me,{n:myName(),lv:lvSel(),rule:$('rule').value,st:'lobby'});patch={};
+  closeLink();oppPeer=null;myW=opW=0;Object.assign(me,{n:myName(),lv:lvSel(),cfg:{...cfg},st:'lobby'});patch={};
   if(typeof AblyPubSub!=='object'||typeof AblyPubSub.createClient!=='function'){linkErr='bibliotek';roomUI(null);return}
   openLink(code);roomUI(null)}
 function leaveRoom(){closeLink();patch={};me.st='lobby';G=null;mode='menu';joining=false;$('led').classList.remove('on');show('s-menu')}
@@ -401,28 +484,27 @@ function navPress(){const e=selEl;if(!e)return setSel(defaultSel());
   if(e.tagName==='INPUT'){e.focus();try{e.select()}catch(_){}}
   else if(e.tagName==='SELECT'){e.selectedIndex=(e.selectedIndex+1)%e.options.length;e.dispatchEvent(new Event('change'))}
   else e.click();beep(520,.04)}
-const BACK={'s-join':'bBack','s-room':'bLeave','s-res':'bMenu','s-pause':'bCont','s-set':'bSetBack'};
+const BACK={'s-join':'bBack','s-room':'bLeave','s-res':'bMenu','s-pause':'bCont','s-set':'bSetBack','s-top':'bTopBack','s-match':'bCfgBack','s-win':'bWinMenu'};
 function navBack(){const id=BACK[cur];if(id)$(id).click()}
 function menuKey(k){if(document.activeElement&&document.activeElement.tagName==='INPUT')document.activeElement.blur();
   const m={RL:'U',D:'D',L:'L',R:'R'}[k];if(m){navMove(m);return true}
   if(k==='RR'){navPress();return true}if(k==='DROP'){navBack();return true}
   if(k==='START'){const p=defaultSel();if(p&&p.tagName==='BUTTON')p.click();return true}return false}
-function showRes(t,s){$('resT').textContent=t;$('resS').textContent=s;show('s-res')}
+function showRes(t,s){$('resT').textContent=t;$('resS').textContent=s;$('bAgain').textContent=mode==='vs'&&G&&G.mode==='vs'&&s.includes('FÖRST')?'NÄSTA RUNDA':'IGEN';$('bTopRes').style.display=mode==='solo'?'':'none';show('s-res')}
 const myName=()=>($('name').value.trim().toUpperCase()||'SPELARE').slice(0,8);
 const lvSel=()=>+$('lv').value||0;
 const newCode=()=>Array.from({length:4},()=>'ABCDEFGHJKLMNPRSTUVXYZ'[Math.random()*22|0]).join('');
 $('lv').innerHTML=Array.from({length:10},(_,i)=>`<option value="${i}">NIVÅ ${i}</option>`).join('');
-$('name').value=store.get('name','');$('lv').value=String(store.get('lv',0));$('rule').value=store.get('rule','all')==='kl'?'kl':'all';me.rule=$('rule').value;
+$('name').value=store.get('name','');$('lv').value=String(store.get('lv',0));
 $('name').addEventListener('input',()=>store.set('name',$('name').value));
 $('lv').addEventListener('change',()=>{store.set('lv',lvSel());if(NR)setMe({lv:lvSel()})});
-$('rule').addEventListener('change',()=>{store.set('rule',$('rule').value);setMe({rule:$('rule').value});if(me.st==='ready')setMe({st:'lobby'})});
 $('bSolo').onclick=()=>startSolo();
 $('bVs').onclick=()=>{mode='vs';if(!$('code').value)$('code').value=newCode();show('s-join')};
 $('bNew').onclick=()=>{$('code').value=newCode()};
 $('bGo').onclick=joinRoom;
 $('code').addEventListener('keydown',e=>{if(e.key==='Enter')joinRoom()});
 $('bBack').onclick=()=>{mode='menu';show('s-menu')};
-$('bReady').onclick=()=>{if(!NR||NR.state==='failed'){joinRoom();return}if(!linkOpen())return;setMe(me.st==='ready'?{st:'lobby'}:{st:'ready',seed:rnd32(),n:myName(),lv:lvSel(),rule:$('rule').value})};
+$('bReady').onclick=()=>{if(!NR||NR.state==='failed'){joinRoom();return}if(!linkOpen())return;setMe(me.st==='ready'?{st:'lobby'}:{st:'ready',seed:rnd32(),n:myName(),lv:lvSel(),cfg:{...cfg}})};
 $('bLeave').onclick=leaveRoom;
 $('bSet').onclick=()=>{renderVol();show('s-set')};$('bSetBack').onclick=()=>show('s-menu');
 $('musMinus').onclick=()=>setVol('mus',-1);$('musPlus').onclick=()=>setVol('mus',1);
@@ -433,6 +515,13 @@ $('linkS').onclick=()=>{let st='?';try{st=NR&&NR.ably?NR.ably.connection.state:'
   const fallback=()=>{try{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,t.length);document.execCommand('copy');a.remove();done()}catch(e){}};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fallback);else fallback()};
 $('bAgain').onclick=again;
+$('bTop').onclick=()=>{topHl=0;showTop()};$('bTopRes').onclick=showTop;$('bTopBack').onclick=()=>show(topBack);
+$('bNewMatch').onclick=()=>{myW=opW=0;again()};$('bWinMenu').onclick=leaveRoom;
+$('bCfg').onclick=()=>{renderCfg();show('s-match')};$('bCfgBack').onclick=()=>show('s-room');
+$('cR').onclick=()=>setCfg({r:cfg.r==='kl'?'all':'kl'});
+$('cB').onclick=()=>setCfg({b:[1,3,5,7][([1,3,5,7].indexOf(cfg.b)+1)%4]});
+$('cF').onclick=()=>setCfg({f:[0,25,50][([0,25,50].indexOf(cfg.f)+1)%3]});
+$('cL').onclick=()=>{$('lv').value=String((lvSel()+1)%10);store.set('lv',lvSel());if(NR)setMe({lv:lvSel()});renderCfg()};
 $('bMenu').onclick=()=>{if(mode==='vs')leaveRoom();else{G=null;mode='menu';show('s-menu')}};
 $('bCont').onclick=()=>{paused=false;show(null)};
 $('bQuit').onclick=()=>{G=null;mode='menu';paused=false;show('s-menu')};
@@ -512,7 +601,7 @@ function panelTall(now,o){
   if(mode==='vs'){txt(o?(str(o.n,4)||'MOT'):'...',100,24,3,'center');f(3,85,34,32,56);f(0,86,35,30,54);oppBoard(o,86,35,3);
     if(isKO(o)){f(3,87,56,28,12);txt('KO',101,58,0,'center')}
     const w=myW+'-'+opW;txt('VINST',100,128,3,'center',6);txt(w,100,w.length>4?137:135,3,'center',w.length>4?6:8)}
-  else if(G){txt('POÄNG',100,26,3,'center',6);txt(String(G.score),100,35,3,'center',6);txt('BÄST',100,50,3,'center',6);txt(String(Math.max(store.get('best',0),G.score)),100,59,3,'center',6);for(let i=0;i<3;i++)cell(86+i*10,72+(i%2)*4,i+5)}
+  else if(G){txt('POÄNG',100,26,3,'center',6);txt(String(G.score),100,35,3,'center',6);txt('BÄST',100,50,3,'center',6);txt(String(Math.max(bestScore(),G.score)),100,59,3,'center',6);for(let i=0;i<3;i++)cell(86+i*10,72+(i%2)*4,i+5)}
   if(G){txt('RAD',100,94,3,'center',6);txt(String(G.lines),100,101,3,'center');txt('NIVÅ',100,111,3,'center',6);txt(String(G.lv),100,118,3,'center')}}
 /* Brick wall tile, 8x8 */
 function brick(X,Y){f(2,X,Y,8,8);f(3,X,Y+3,8,1);f(3,X,Y+7,8,1);f(3,X+3,Y,1,3);f(3,X+7,Y+4,1,3);f(1,X,Y,3,1);f(1,X+4,Y+4,3,1)}
@@ -549,7 +638,7 @@ function renderClassic(now,o){
     txt('VINST',X,72,3,'left',6);txt(myW+'-'+opW,R,79,3,'right');
   }else if(G){
     txt('POÄNG',X,4,3,'left',6);txt(String(G.score),R,12,3,'right');
-    txt('BÄST',X,28,3,'left',6);txt(String(Math.max(store.get('best',0),G.score)),R,36,3,'right');
+    txt('BÄST',X,28,3,'left',6);txt(String(Math.max(bestScore(),G.score)),R,36,3,'right');
     for(let i=0;i<3;i++)cell(PX+6+i*14,56+(i%2)*6,i+5);
   }
   if(G){txt('NIVÅ',X,90,3,'left',6);txt(String(G.lv),R,89,3,'right');txt('RADER',X,101,3,'left',6);txt(String(G.lines),R,100,3,'right');
@@ -613,7 +702,7 @@ document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.pre
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 let lastTouchEnd=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lastTouchEnd<350&&!(e.target.closest&&e.target.closest('input,select')))e.preventDefault();lastTouchEnd=t},{passive:false});
 document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
-if(QS.has('test'))window.__bd={get music(){return mNow},get G(){return G},me,getOpp,send(n){G.sent+=n;setMe({sent:G.sent})},die(){lose()}};
+if(QS.has('test'))window.__bd={get music(){return mNow},get cfg(){return cfg},get wins(){return [myW,opW]},get G(){return G},me,getOpp,send(n){G.sent+=n;setMe({sent:G.sent})},die(){lose()}};
 /* keep the screen awake while a round is running */
 let wake=null;setInterval(()=>{const want=!!(G&&!G.over&&!paused&&!document.hidden);
   if(want&&!wake&&navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{wake=w;w.addEventListener('release',()=>{wake=null})},()=>{});
