@@ -275,6 +275,7 @@ body.padv :is(.ctl,.name,.grill,.help){display:none}
         <button class="cyc" id="cCloud">DELA TOPPLISTA: AV</button>
         <button class="cyc" id="cLang">SPRÅK: SVENSKA</button>
         <button class="cyc" id="cLook">UTSEENDE: KLASSISK</button>
+        <button class="cyc" id="cPad">KNAPPAR: STANDARD</button>
         <p class="sm" data-i="soundBtn">LJUD-knappen: musik på/av</p>
         <button class="p" id="bSetBack" data-i="done">KLAR</button>
         <p class="sm" id="ver"></p>
@@ -350,7 +351,7 @@ sv:{strip:'LINK · 2 SPELARE',field:'Spelplan',yourName:'DITT NAMN',startLevel:'
   resumeBack:'Spelet fortsätter med nedräkning när kontakten är tillbaka.',quit:'AVSLUTA',pause:'PAUS',cont:'FORTSÄTT',resumeBoth:'Spelet fortsätter hos båda efter en nedräkning.',
   rotL:'Vrid vänster',left:'Vänster',right:'Höger',down:'Ner',drop:'Släpp',rotR:'Vrid höger',soundKey:'LJUD',soundOnOff:'Ljud av/på',startPause:'Start/paus',
   help:'← → flytta · ↓ snabbare · mellanslag släpp · ↑/X vrid höger · Z vrid vänster · Enter paus',
-  lang:'SPRÅK: SVENSKA',look:'UTSEENDE: ',classicLook:'KLASSISK',colorLook:'FÄRG',view:'VY: ',hand:'HANDKONSOL',pad:'HANDKONTROLL',share:'DELA TOPPLISTA: ',on:'PÅ',off:'AV',
+  lang:'SPRÅK: SVENSKA',pads:'KNAPPAR: ',padStd:'STANDARD',padSwap:'OMVÄNDA A/B',look:'UTSEENDE: ',classicLook:'KLASSISK',colorLook:'FÄRG',view:'VY: ',hand:'HANDKONSOL',pad:'HANDKONTROLL',share:'DELA TOPPLISTA: ',on:'PÅ',off:'AV',
   plusLines:n=>n===1?'+1 RAD!':'+'+n+' RADER!',levelUp:n=>'NIVÅ '+n+'!',gameOver:'SPELET SLUT',score:n=>'POÄNG '+n,
   rankPhone:n=>'PLACERING '+n+' PÅ TELEFONEN',rankAll:n=>'PLACERING '+n+' AV ALLA',opponent:'MOTSPELAREN',draw:'OAVGJORT',firstTo:n=>'FÖRST TILL '+n,
   roundYou:'RUNDAN TILL DIG',roundOpp:n=>'RUNDAN TILL '+n,winYou:'DU',winL:(won,one)=>one?'VANN!':'VANN MATCHEN!',
@@ -374,7 +375,7 @@ en:{strip:'LINK · 2 PLAYERS',field:'Playfield',yourName:'YOUR NAME',startLevel:
   resumeBack:'The game resumes with a countdown when the connection is back.',quit:'QUIT',pause:'PAUSE',cont:'CONTINUE',resumeBoth:'The game resumes for both after a countdown.',
   rotL:'Rotate left',left:'Left',right:'Right',down:'Down',drop:'Drop',rotR:'Rotate right',soundKey:'SOUND',soundOnOff:'Sound on/off',startPause:'Start/pause',
   help:'← → move · ↓ faster · space drop · ↑/X rotate right · Z rotate left · Enter pause',
-  lang:'LANGUAGE: ENGLISH',look:'LOOK: ',classicLook:'CLASSIC',colorLook:'COLOUR',view:'VIEW: ',hand:'HANDHELD',pad:'CONTROLLER',share:'SHARE SCORES: ',on:'ON',off:'OFF',
+  lang:'LANGUAGE: ENGLISH',pads:'BUTTONS: ',padStd:'STANDARD',padSwap:'SWAP A/B',look:'LOOK: ',classicLook:'CLASSIC',colorLook:'COLOUR',view:'VIEW: ',hand:'HANDHELD',pad:'CONTROLLER',share:'SHARE SCORES: ',on:'ON',off:'OFF',
   plusLines:n=>n===1?'+1 LINE!':'+'+n+' LINES!',levelUp:n=>'LEVEL '+n+'!',gameOver:'GAME OVER',score:n=>'SCORE '+n,
   rankPhone:n=>'RANK '+n+' ON THIS PHONE',rankAll:n=>'RANK '+n+' OF ALL',opponent:'OPPONENT',draw:'DRAW',firstTo:n=>'FIRST TO '+n,
   roundYou:'YOUR ROUND',roundOpp:n=>'ROUND TO '+n,winYou:'YOU',winL:(won,one)=>(won?'WIN':'WINS')+(one?'!':' THE MATCH!'),
@@ -450,7 +451,7 @@ function setVol(kind,d){
     if(mGain&&AC){mGain.gain.cancelScheduledValues(AC.currentTime);mGain.gain.setTargetAtTime(musGain(),AC.currentTime,.05)}}
   else{sfxVol=Math.max(0,Math.min(10,sfxVol+d));store.set('sfxVol',sfxVol);beep(523,.08)}
   renderVol()}
-function renderVol(){setText('cView',tr('view')+tr(view));setText('cCloud',tr('share')+tr(cloudOn?'on':'off'));setText('cLang',tr('lang'));setText('cLook',tr('look')+tr(look==='color'?'colorLook':'classicLook'));for(const [id,v] of [['musBar',musVol],['sfxBar',sfxVol]])document.getElementById(id).innerHTML=Array.from({length:10},(_,i)=>i<v?'<i class="on"></i>':'<i></i>').join('')}
+function renderVol(){setText('cView',tr('view')+tr(view));setText('cCloud',tr('share')+tr(cloudOn?'on':'off'));setText('cLang',tr('lang'));setText('cPad',tr('pads')+tr(padSwap?'padSwap':'padStd'));setText('cLook',tr('look')+tr(look==='color'?'colorLook':'classicLook'));for(const [id,v] of [['musBar',musVol],['sfxBar',sfxVol]])document.getElementById(id).innerHTML=Array.from({length:10},(_,i)=>i<v?'<i class="on"></i>':'<i></i>').join('')}
 function beep(f,d=.05,type='square',v=.04,when=0){if(!snd||!AC||!sfxVol)return;v*=sfxVol/7;try{const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
 /* Hard drop: a heavy thud, a falling low tone plus a short burst of filtered noise, a little
    louder the further the piece fell */
@@ -599,7 +600,7 @@ function toast(s){toastS=s;toastT=G&&G.mode==='solo'?2200:1200}
    Both join the channel "blockduell:<code>". Each side publishes its own absolute state: small
    patches at most 5 times a second and the full state every 2 seconds; the other side keeps the
    latest copy. Ably counts each publish and each delivery, so the rates are kept low. */
-const SWV='v65';
+const SWV='v66';
 /* The Ably key, lightly obfuscated so it is not in plain text (this is not protection: anyone
    can run the page and read it; the key's own permissions are what limit it). */
 const ABLY_KEY=(e=>{const m='blockduell',b=atob(e);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^m.charCodeAt(i%m.length));return o})('LiIfDQ4TW1EUNhooLlkGUhI8G10RVQg5Jh1NLAQPFh0wFDMOODxdFAQYXDAAHTYLXVwwKCE8GgwW');
@@ -817,6 +818,7 @@ $('bLostQuit').onclick=()=>{lostPause=false;paused=false;leaveRoom()};
 $('bTop').onclick=()=>{topHl=0;lastEntry='';showTop()};
 $('cCloud').onclick=()=>setCloud(!cloudOn);
 $('cLang').onclick=()=>setLang(lang==='sv'?'en':'sv');
+$('cPad').onclick=()=>{padSwap=!padSwap;store.set('padSwap',padSwap);renderVol()};
 $('cLook').onclick=()=>{setLook(look==='color'?'classic':'color');renderVol()};
 $('cView').onclick=()=>{setView(VIEWS[(VIEWS.indexOf(view)+1)%VIEWS.length]);renderVol()};
 $('bTopTab').onclick=()=>{topTab=topTab==='alla'?'tel':'alla';store.set('topTab',topTab);renderTop();
@@ -880,11 +882,16 @@ document.addEventListener('contextmenu',e=>e.preventDefault());
    up only moves the cursor in menus. Polled every frame; presses go through the same paths as the
    on-screen buttons. */
 const GP_MAP={0:'DROP',1:'RR',2:'RL',3:'RL',4:'RL',5:'RR',8:'SEL',9:'START',12:'UP',13:'D',14:'L',15:'R'};
+/* Some controllers (8BitDo in Nintendo mode on Android, for one) report the bottom and right
+   buttons by label rather than position, which swaps them. KNAPPAR: OMVÄNDA A/B swaps them back.
+   The left and top buttons (X and Y) both turn the piece the other way either way. */
+let padSwap=store.get('padSwap',false);
+const gpKey=i=>padSwap&&(i==0||i==1)?GP_MAP[i==0?1:0]:GP_MAP[i];
 let gpPrev={};
 function pollPads(){let pads;try{pads=navigator.getGamepads?navigator.getGamepads():[]}catch(e){return}
   const now={};
   for(const p of pads||[]){if(!p||p.connected===false)continue;
-    for(const i in GP_MAP){const b=p.buttons&&p.buttons[i];if(b&&(b.pressed||b.value>.5))now[GP_MAP[i]]=1}
+    for(const i in GP_MAP){const b=p.buttons&&p.buttons[i];if(b&&(b.pressed||b.value>.5))now[gpKey(i)]=1}
     const ax=(p.axes&&p.axes[0])||0,ay=(p.axes&&p.axes[1])||0;
     if(ax<-.5)now.L=1;if(ax>.5)now.R=1;if(ay>.5)now.D=1;if(ay<-.5)now.UP=1}
   for(const k in now)if(!gpPrev[k])gpDown(k);
