@@ -600,7 +600,7 @@ function toast(s){toastS=s;toastT=G&&G.mode==='solo'?2200:1200}
    Both join the channel "blockduell:<code>". Each side publishes its own absolute state: small
    patches at most 5 times a second and the full state every 2 seconds; the other side keeps the
    latest copy. Ably counts each publish and each delivery, so the rates are kept low. */
-const SWV='v66';
+const SWV='v67';
 /* The Ably key, lightly obfuscated so it is not in plain text (this is not protection: anyone
    can run the page and read it; the key's own permissions are what limit it). */
 const ABLY_KEY=(e=>{const m='blockduell',b=atob(e);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^m.charCodeAt(i%m.length));return o})('LiIfDQ4TW1EUNhooLlkGUhI8G10RVQg5Jh1NLAQPFh0wFDMOODxdFAQYXDAAHTYLXVwwKCE8GgwW');
@@ -888,12 +888,17 @@ const GP_MAP={0:'DROP',1:'RR',2:'RL',3:'RL',4:'RL',5:'RR',8:'SEL',9:'START',12:'
 let padSwap=store.get('padSwap',false);
 const gpKey=i=>padSwap&&(i==0||i==1)?GP_MAP[i==0?1:0]:GP_MAP[i];
 let gpPrev={};
+let gpRaw={};
 function pollPads(){let pads;try{pads=navigator.getGamepads?navigator.getGamepads():[]}catch(e){return}
-  const now={};
+  /* Buttons are tracked by index and keep the meaning they had when pressed, so swapping A and B
+     with a held button does not turn it into a new press */
+  const now={},raw={};
   for(const p of pads||[]){if(!p||p.connected===false)continue;
-    for(const i in GP_MAP){const b=p.buttons&&p.buttons[i];if(b&&(b.pressed||b.value>.5))now[gpKey(i)]=1}
+    for(const i in GP_MAP){const b=p.buttons&&p.buttons[i];if(b&&(b.pressed||b.value>.5))raw[i]=1}
     const ax=(p.axes&&p.axes[0])||0,ay=(p.axes&&p.axes[1])||0;
     if(ax<-.5)now.L=1;if(ax>.5)now.R=1;if(ay>.5)now.D=1;if(ay<-.5)now.UP=1}
+  for(const i in raw)if(!(i in gpRaw)){gpRaw[i]=gpKey(i);gpDown(gpRaw[i])}
+  for(const i in gpRaw)if(!raw[i]){const k=gpRaw[i];delete gpRaw[i];if(k!=='UP')release(k)}
   for(const k in now)if(!gpPrev[k])gpDown(k);
   for(const k in gpPrev)if(!now[k]&&k!=='UP')release(k);
   gpPrev=now}
