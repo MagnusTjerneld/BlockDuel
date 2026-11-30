@@ -146,7 +146,7 @@ body.padv :is(.ctl,.name,.grill,.help){display:none}
 /* Colour look: a grape-coloured handheld with a black bezel and a full-colour screen */
 :root[data-look=color]{--case:#6d44ad;--case2:#4d2d86;--bez:#1c1b22;--ink:#f1eaff;--btn:#2a2236;--btnsh:#100b18;--stripe:#4a4858;
   --l0:#f4f1e6;--l1:#c9d3e8;--l2:#5a6aa8;--l3:#1c2244}
-:root[data-look=color] .dev{border-radius:18px 18px 64px 64px;box-shadow:0 2px 0 #fff4 inset,0 -5px 0 #0003 inset,0 22px 44px #0005}
+:root[data-look=color] body:not(.padv) .dev{border-radius:18px 18px 64px 64px;box-shadow:0 2px 0 #fff4 inset,0 -5px 0 #0003 inset,0 22px 44px #0005}
 :root[data-look=color] .bez{border-radius:12px;box-shadow:0 2px 0 #fff2 inset}
 :root[data-look=color] .strip{color:#a9a6b8}
 :root[data-look=color] .ss button::before{background:#3a3248}
@@ -602,7 +602,7 @@ function toast(s){toastS=s;toastT=G&&G.mode==='solo'?2200:1200}
    Both join the channel "blockduell:<code>". Each side publishes its own absolute state: small
    patches at most 5 times a second and the full state every 2 seconds; the other side keeps the
    latest copy. Ably counts each publish and each delivery, so the rates are kept low. */
-const SWV='v68';
+const SWV='v69';
 /* The Ably key, lightly obfuscated so it is not in plain text (this is not protection: anyone
    can run the page and read it; the key's own permissions are what limit it). */
 const ABLY_KEY=(e=>{const m='blockduell',b=atob(e);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^m.charCodeAt(i%m.length));return o})('LiIfDQ4TW1EUNhooLlkGUhI8G10RVQg5Jh1NLAQPFh0wFDMOODxdFAQYXDAAHTYLXVwwKCE8GgwW');
