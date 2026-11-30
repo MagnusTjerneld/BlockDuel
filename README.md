@@ -19,6 +19,10 @@ Telefonerna kopplas ihop via [Ably](https://ably.com/), en färdig realtidstjän
 
 1 spelare har en lista per telefon och, om man slår på DELA TOPPLISTA under INSTÄLLNINGAR (av som standard), en gemensam topplista i molnet (Ably LiveObjects, kanalen `blockduell:topplista`). Varje delat resultat bär telefonens id (syns inte). De 20 bästa sparas i molnet och de 8 bästa visas (även på telefonen). Resultat som görs utan nät köas på telefonen och skickas nästa gång. Ably sparar datan i 90 dagar efter senaste ändringen. Med `?test` används kanalen `blockduell:topptest`.
 
+## Utseende
+
+Under INSTÄLLNINGAR, UTSEENDE, finns två utseenden: KLASSISK (grå konsol med grön skärm) och FÄRG (lila konsol med svart skärmram och färgskärm där varje bit har sin egen färg). Valet sparas på telefonen. Skärmar som inte får plats kan skrollas genom att dra i dem eller i skrollisten till höger på skärmen.
+
 ## Regler
 
 Reglerna följer det klassiska handhållna originalet (59,73 bildrutor per sekund): originalets fallhastighet per nivå, poäng och nivåregel; biten låses vid nästa fallsteg efter att den landat; vridning utan sidoknuffar (I, S och Z har två lägen); originalets slumpning (L är ovanligast, O, S och T vanligast); 93 bildrutor från låsning till nästa bit när rader rensas och 2 bildrutor annars.

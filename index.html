@@ -32,7 +32,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Rubik,system-u
   box-shadow:0 2px 0 #fff9 inset,0 -5px 0 #0002 inset,0 22px 44px #0004;container-type:inline-size}
 .bez{background:var(--bez);border-radius:10px 10px 46px 10px;padding:3.5% 9% 7%;box-shadow:0 2px 0 #0003 inset}
 .strip{display:flex;align-items:center;gap:2cqw;color:#cfcce0;font:800 italic 2.6cqw Rubik,sans-serif;letter-spacing:.02em;margin-bottom:3%}
-.strip i{flex:1;height:.6cqw;background:var(--berry);border-radius:2px}
+.strip i{flex:1;height:.6cqw;background:var(--stripe,var(--berry));border-radius:2px}
 .led{width:2.2cqw;height:2.2cqw;border-radius:50%;background:#3a3946;box-shadow:0 0 0 1px #0004}
 .led.on{background:#ff3b4f;box-shadow:0 0 6px #ff3b4f}
 .lcd{position:relative;aspect-ratio:10/9;background:var(--l0);box-shadow:0 0 0 2px #0006;container-type:inline-size;overflow:hidden}
@@ -49,10 +49,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelate
 .dpad [data-k=D]::after{transform:rotate(180deg)}.dpad [data-k=L]::after{transform:rotate(-90deg)}.dpad [data-k=R]::after{transform:rotate(90deg)}
 .dpad button.on{background:#0003;border-radius:4px}
 .ab{justify-self:end;display:flex;gap:6cqw;transform:rotate(-25deg);margin:0 3cqw 4cqw 0}
-.ab button{position:relative;width:16.5cqw;aspect-ratio:1;border-radius:50%;border:0;background:var(--berry);box-shadow:0 4px 0 #5a0d2f,0 2px 0 #fff4 inset;cursor:pointer}
+.ab button{position:relative;width:16.5cqw;aspect-ratio:1;border-radius:50%;border:0;background:var(--btn,var(--berry));box-shadow:0 4px 0 var(--btnsh,#5a0d2f),0 2px 0 #fff4 inset;cursor:pointer}
 .ab button:first-child{margin-top:7cqw}
 .ab button::after,.ss button::after{content:attr(data-l);position:absolute;left:50%;top:calc(100% + 1.6cqw);transform:translateX(-50%);font:800 italic 3.2cqw Rubik,sans-serif;color:var(--ink);white-space:nowrap}
-.ab button.on{transform:translateY(3px);box-shadow:0 1px 0 #5a0d2f}
+.ab button.on{transform:translateY(3px);box-shadow:0 1px 0 var(--btnsh,#5a0d2f)}
 .ss{grid-column:1/-1;display:flex;justify-content:center;gap:4cqw;margin-top:7cqw}
 .ss button{position:relative;width:18cqw;height:9cqw;border:0;background:transparent;transform:rotate(-25deg);cursor:pointer}
 .ss button::before{content:"";position:absolute;left:12%;right:12%;top:35%;height:30%;border-radius:99px;background:#8b8694;box-shadow:0 2px 0 #0003}
@@ -143,6 +143,22 @@ body.padv :is(.ctl,.name,.grill,.help){display:none}
   body.padv .strip{font-size:11px;margin-bottom:1%}
 }
 .stripes{height:3cqw;background:repeating-linear-gradient(90deg,var(--l3) 0 4cqw,var(--l1) 4cqw 8cqw)}
+/* Colour look: a grape-coloured handheld with a black bezel and a full-colour screen */
+:root[data-look=color]{--case:#6d44ad;--case2:#4d2d86;--bez:#1c1b22;--ink:#f1eaff;--btn:#2a2236;--btnsh:#100b18;--stripe:#4a4858;
+  --l0:#f4f1e6;--l1:#c9d3e8;--l2:#5a6aa8;--l3:#1c2244}
+:root[data-look=color] .dev{border-radius:18px 18px 64px 64px;box-shadow:0 2px 0 #fff4 inset,0 -5px 0 #0003 inset,0 22px 44px #0005}
+:root[data-look=color] .bez{border-radius:12px;box-shadow:0 2px 0 #fff2 inset}
+:root[data-look=color] .strip{color:#a9a6b8}
+:root[data-look=color] .ss button::before{background:#3a3248}
+:root[data-look=color] .ss button.on::before{background:#2a2236}
+:root[data-look=color] .grill{flex-wrap:wrap;width:calc(3*2.2cqw + 2*1.8cqw);gap:1.8cqw;transform:none;right:9%;bottom:7%}
+:root[data-look=color] .grill i{width:2.2cqw;height:2.2cqw;border-radius:50%;background:#3b2463;box-shadow:0 1px 0 #fff3}
+:root[data-look=color] body:not(.padv) .dev{border-radius:18px 18px 64px 64px}
+/* In-screen scrollbar: the screens scroll by dragging (the page itself blocks touch panning) and
+   show a pixel track on the right edge when there is more to see */
+.ov{scrollbar-width:none}.ov::-webkit-scrollbar{display:none}
+#sbar{position:absolute;right:6px;top:14px;bottom:14px;width:22px;z-index:3;border:3px solid var(--l3);background:var(--l1);display:none;pointer-events:auto;touch-action:none}
+#sbar.on{display:block}#sbar i{position:absolute;left:3px;right:3px;background:var(--l3);min-height:24px}
 </style>
 </head>
 <body>
@@ -231,6 +247,7 @@ body.padv :is(.ctl,.name,.grill,.help){display:none}
         <button class="cyc" id="cView">VY: HANDKONSOL</button>
         <button class="cyc" id="cCloud">DELA TOPPLISTA: AV</button>
         <button class="cyc" id="cLang">SPRÅK: SVENSKA</button>
+        <button class="cyc" id="cLook">UTSEENDE: KLASSISK</button>
         <p class="sm" data-i="soundBtn">LJUD-knappen: musik på/av</p>
         <button class="p" id="bSetBack" data-i="done">KLAR</button>
         <p class="sm" id="ver"></p>
@@ -254,6 +271,7 @@ body.padv :is(.ctl,.name,.grill,.help){display:none}
         <h1 data-i="pause">PAUS</h1>
         <div class="row"><button class="p" id="bCont" data-i="cont">FORTSÄTT</button><button id="bQuit" data-i="menu">MENY</button></div>
       </div>
+      <div id="sbar" aria-hidden="true"><i></i></div>
       </div>
     </div>
   </div>
@@ -274,7 +292,19 @@ body.padv :is(.ctl,.name,.grill,.help){display:none}
 <script src="vendor/ably-liveobjects-3.3.0.umd.min.js"></script>
 <script>
 {
-const W=10,H=18,L=['#9bbc0f','#8bac0f','#306230','#0f380f'];
+const W=10,H=18;
+/* Screen palettes, four shades each (lightest to darkest). Classic: the green dot-matrix screen.
+   Colour: a light screen with blue-grey shades, brick-red walls and one colour ramp per piece. */
+const PAL={classic:['#9bbc0f','#8bac0f','#306230','#0f380f'],color:['#f4f1e6','#c9d3e8','#5a6aa8','#1c2244']};
+const BRICK=['#f4f1e6','#e89060','#c05a3a','#5a2418'];
+const RAMP=[null,['#ffd0c8','#f04848','#a82020','#3c0c10'],['#fff4b0','#f8c820','#c08800','#4a3000'],['#ead8ff','#a060e8','#6830b0','#24104a'],
+  ['#d8f8c8','#48c048','#208030','#0c3010'],['#ffe0c0','#f88830','#b85010','#401c04'],['#d0e4ff','#3880f0','#1c50b0','#0c1c48'],['#ffd8f0','#e850b0','#a82078','#3c0c2c'],
+  ['#f0f0f0','#b8b8c0','#787888','#2a2a34']];
+let look=store_get_look(),L=PAL[look];
+function store_get_look(){try{return JSON.parse(localStorage.getItem('bd.look'))==='color'?'color':'classic'}catch(e){return 'classic'}}
+function setLook(l){look=l==='color'?'color':'classic';L=PAL[look];document.documentElement.dataset.look=look;try{localStorage.setItem('bd.look',JSON.stringify(look))}catch(e){}
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=look==='color'?'#4d2d86':'#0f380f'}
+document.documentElement.dataset.look=look;
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
 const store={get(k,d){try{const v=localStorage.getItem('bd.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('bd.'+k,JSON.stringify(v))}catch(e){}}};
@@ -290,7 +320,7 @@ sv:{strip:'LINK · 2 SPELARE',field:'Spelplan',yourName:'DITT NAMN',startLevel:'
   resumeBack:'Spelet fortsätter med nedräkning när kontakten är tillbaka.',quit:'AVSLUTA',pause:'PAUS',cont:'FORTSÄTT',resumeBoth:'Spelet fortsätter hos båda efter en nedräkning.',
   rotL:'Vrid vänster',left:'Vänster',right:'Höger',down:'Ner',drop:'Släpp',rotR:'Vrid höger',soundKey:'LJUD',soundOnOff:'Ljud av/på',startPause:'Start/paus',
   help:'← → flytta · ↓ snabbare · mellanslag släpp · ↑/X vrid höger · Z vrid vänster · Enter paus',
-  lang:'SPRÅK: SVENSKA',view:'VY: ',hand:'HANDKONSOL',pad:'HANDKONTROLL',share:'DELA TOPPLISTA: ',on:'PÅ',off:'AV',
+  lang:'SPRÅK: SVENSKA',look:'UTSEENDE: ',classicLook:'KLASSISK',colorLook:'FÄRG',view:'VY: ',hand:'HANDKONSOL',pad:'HANDKONTROLL',share:'DELA TOPPLISTA: ',on:'PÅ',off:'AV',
   plusLines:n=>n===1?'+1 RAD!':'+'+n+' RADER!',levelUp:n=>'NIVÅ '+n+'!',gameOver:'SPELET SLUT',score:n=>'POÄNG '+n,
   rankPhone:n=>'PLACERING '+n+' PÅ TELEFONEN',rankAll:n=>'PLACERING '+n+' AV ALLA',opponent:'MOTSPELAREN',draw:'OAVGJORT',firstTo:n=>'FÖRST TILL '+n,
   roundYou:'RUNDAN TILL DIG',roundOpp:n=>'RUNDAN TILL '+n,winYou:'DU',winL:(won,one)=>one?'VANN!':'VANN MATCHEN!',
@@ -314,7 +344,7 @@ en:{strip:'LINK · 2 PLAYERS',field:'Playfield',yourName:'YOUR NAME',startLevel:
   resumeBack:'The game resumes with a countdown when the connection is back.',quit:'QUIT',pause:'PAUSE',cont:'CONTINUE',resumeBoth:'The game resumes for both after a countdown.',
   rotL:'Rotate left',left:'Left',right:'Right',down:'Down',drop:'Drop',rotR:'Rotate right',soundKey:'SOUND',soundOnOff:'Sound on/off',startPause:'Start/pause',
   help:'← → move · ↓ faster · space drop · ↑/X rotate right · Z rotate left · Enter pause',
-  lang:'LANGUAGE: ENGLISH',view:'VIEW: ',hand:'HANDHELD',pad:'CONTROLLER',share:'SHARE SCORES: ',on:'ON',off:'OFF',
+  lang:'LANGUAGE: ENGLISH',look:'LOOK: ',classicLook:'CLASSIC',colorLook:'COLOUR',view:'VIEW: ',hand:'HANDHELD',pad:'CONTROLLER',share:'SHARE SCORES: ',on:'ON',off:'OFF',
   plusLines:n=>n===1?'+1 LINE!':'+'+n+' LINES!',levelUp:n=>'LEVEL '+n+'!',gameOver:'GAME OVER',score:n=>'SCORE '+n,
   rankPhone:n=>'RANK '+n+' ON THIS PHONE',rankAll:n=>'RANK '+n+' OF ALL',opponent:'OPPONENT',draw:'DRAW',firstTo:n=>'FIRST TO '+n,
   roundYou:'YOUR ROUND',roundOpp:n=>'ROUND TO '+n,winYou:'YOU',winL:(won,one)=>(won?'WIN':'WINS')+(one?'!':' THE MATCH!'),
@@ -390,7 +420,7 @@ function setVol(kind,d){
     if(mGain&&AC){mGain.gain.cancelScheduledValues(AC.currentTime);mGain.gain.setTargetAtTime(musGain(),AC.currentTime,.05)}}
   else{sfxVol=Math.max(0,Math.min(10,sfxVol+d));store.set('sfxVol',sfxVol);beep(523,.08)}
   renderVol()}
-function renderVol(){setText('cView',tr('view')+tr(view));setText('cCloud',tr('share')+tr(cloudOn?'on':'off'));setText('cLang',tr('lang'));for(const [id,v] of [['musBar',musVol],['sfxBar',sfxVol]])document.getElementById(id).innerHTML=Array.from({length:10},(_,i)=>i<v?'<i class="on"></i>':'<i></i>').join('')}
+function renderVol(){setText('cView',tr('view')+tr(view));setText('cCloud',tr('share')+tr(cloudOn?'on':'off'));setText('cLang',tr('lang'));setText('cLook',tr('look')+tr(look==='color'?'colorLook':'classicLook'));for(const [id,v] of [['musBar',musVol],['sfxBar',sfxVol]])document.getElementById(id).innerHTML=Array.from({length:10},(_,i)=>i<v?'<i class="on"></i>':'<i></i>').join('')}
 function beep(f,d=.05,type='square',v=.04,when=0){if(!snd||!AC||!sfxVol)return;v*=sfxVol/7;try{const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
 /* Hard drop: a heavy thud, a falling low tone plus a short burst of filtered noise, a little
    louder the further the piece fell */
@@ -539,7 +569,7 @@ function toast(s){toastS=s;toastT=G&&G.mode==='solo'?2200:1200}
    Both join the channel "blockduell:<code>". Each side publishes its own absolute state: small
    patches at most 5 times a second and the full state every 2 seconds; the other side keeps the
    latest copy. Ably counts each publish and each delivery, so the rates are kept low. */
-const SWV='v61';
+const SWV='v62';
 /* The Ably key, lightly obfuscated so it is not in plain text (this is not protection: anyone
    can run the page and read it; the key's own permissions are what limit it). */
 const ABLY_KEY=(e=>{const m='blockduell',b=atob(e);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^m.charCodeAt(i%m.length));return o})('LiIfDQ4TW1EUNhooLlkGUhI8G10RVQg5Jh1NLAQPFh0wFDMOODxdFAQYXDAAHTYLXVwwKCE8GgwW');
@@ -666,14 +696,32 @@ function leaveRoom(){closeLink();patch={};me.st='lobby';G=null;mode='menu';joini
 
 /* ---------- menus ---------- */
 let cur=null;
-function show(id){document.querySelectorAll('.ov').forEach(e=>e.classList.toggle('on',e.id===id));cur=id;setSel(null);if(id)setSel(defaultSel())}
+function show(id){document.querySelectorAll('.ov').forEach(e=>e.classList.toggle('on',e.id===id));cur=id;setSel(null);if(id){setSel(defaultSel());$(id).scrollTop=0}updSbar()}
 /* Menus are driven by the device's own buttons too: the D-pad moves a cursor between the
    controls of the open screen, A presses (or types into a field, or steps a list), B goes back
    and START presses the screen's main button. */
 let selEl=null;
 const navItems=()=>{const ov=cur&&document.getElementById(cur);return ov?[...ov.querySelectorAll('button,input,select')].filter(e=>e.offsetParent!==null&&!e.disabled):[]};
 const defaultSel=()=>{const it=navItems();return it.find(e=>e.classList.contains('p'))||it[0]||null};
-function setSel(e){if(selEl)selEl.classList.remove('sel');selEl=e;if(e)e.classList.add('sel')}
+function setSel(e){if(selEl)selEl.classList.remove('sel');selEl=e;if(e){e.classList.add('sel');ensureVis(e)}}
+/* ---------- in-screen scrolling ---------- */
+const sbar=$('sbar'),sthumb=sbar.firstElementChild;let drag=null,sdrag=false,noClickUntil=0;
+const curOv=()=>cur?$(cur):null,canScroll=o=>!!o&&o.scrollHeight>o.clientHeight+2;
+function updSbar(){const o=curOv(),on=canScroll(o);sbar.classList.toggle('on',on);if(!on)return;
+  const th=sbar.clientHeight-4,h=Math.max(24,th*o.clientHeight/o.scrollHeight),top=2+(th-h)*(o.scrollTop/(o.scrollHeight-o.clientHeight));
+  sthumb.style.height=h+'px';sthumb.style.top=top+'px'}
+function ensureVis(e){const o=curOv();if(!o||!o.contains(e))return;let t=0,n=e;while(n&&n!==o){t+=n.offsetTop;n=n.offsetParent}if(n!==o)return;
+  const b=t+e.offsetHeight,pad=14;if(t-pad<o.scrollTop)o.scrollTop=t-pad;else if(b+pad>o.scrollTop+o.clientHeight)o.scrollTop=b+pad-o.clientHeight;updSbar()}
+const uiScale=()=>640/($('ui').getBoundingClientRect().width||640);
+document.addEventListener('pointerdown',e=>{const o=curOv();if(!canScroll(o)||!o.contains(e.target))return;drag={id:e.pointerId,y:e.clientY,st:o.scrollTop,o,moved:false}},true);
+document.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dy=(e.clientY-drag.y)*uiScale();
+  if(!drag.moved&&Math.abs(dy)>14)drag.moved=true;if(drag.moved){drag.o.scrollTop=drag.st-dy;updSbar()}},true);
+['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,e=>{if(drag&&e.pointerId===drag.id){if(drag.moved)noClickUntil=Date.now()+400;drag=null}},true));
+document.addEventListener('click',e=>{if(Date.now()<noClickUntil){e.stopPropagation();e.preventDefault()}},true);
+function sbarTo(e){const o=curOv();if(!canScroll(o))return;const r=sbar.getBoundingClientRect(),k=Math.min(1,Math.max(0,(e.clientY-r.top)/r.height));o.scrollTop=k*(o.scrollHeight-o.clientHeight);updSbar()}
+sbar.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();try{sbar.setPointerCapture(e.pointerId)}catch(_){}sdrag=true;sbarTo(e)});
+sbar.addEventListener('pointermove',e=>{if(sdrag)sbarTo(e)});['pointerup','pointercancel'].forEach(t=>sbar.addEventListener(t,()=>{sdrag=false}));
+document.querySelectorAll('.ov').forEach(o=>o.addEventListener('scroll',updSbar,{passive:true}));setInterval(()=>{if(cur)updSbar()},500);
 function navMove(dir){const it=navItems();if(!it.length)return;if(!selEl||!it.includes(selEl)){setSel(defaultSel());return}
   const r=selEl.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let best=null,bd=1e9;
   for(const e of it){if(e===selEl)continue;const q=e.getBoundingClientRect(),dx=q.left+q.width/2-cx,dy=q.top+q.height/2-cy;
@@ -739,6 +787,7 @@ $('bLostQuit').onclick=()=>{lostPause=false;paused=false;leaveRoom()};
 $('bTop').onclick=()=>{topHl=0;lastEntry='';showTop()};
 $('cCloud').onclick=()=>setCloud(!cloudOn);
 $('cLang').onclick=()=>setLang(lang==='sv'?'en':'sv');
+$('cLook').onclick=()=>{setLook(look==='color'?'classic':'color');renderVol()};
 $('cView').onclick=()=>{setView(VIEWS[(VIEWS.indexOf(view)+1)%VIEWS.length]);renderVol()};
 $('bTopTab').onclick=()=>{topTab=topTab==='alla'?'tel':'alla';store.set('topTab',topTab);renderTop();
   if(topTab==='alla'){flushPending();cloudOpen().then(()=>{if(cur==='s-top')renderTop()},()=>{if(cur==='s-top')renderTop()})}};$('bTopRes').onclick=showTop;$('bTopBack').onclick=()=>show(topBack);
@@ -838,7 +887,9 @@ function setView(m){if(!VIEWS.includes(m))m='hand';view=m;
 $('lcd').addEventListener('pointerdown',e=>{if(view==='pad'&&!cur&&G&&!G.over&&(mode==='solo'||mode==='vs')){e.preventDefault();press('START')}});
 const ro=new ResizeObserver(fit);ro.observe(cv);
 function f(c,x,y,w,h){ctx.fillStyle=L[c];ctx.fillRect(x,y,w,h)}
-function cell(X,Y,t){switch(t){
+/* In colour every block has the same shaded shape and the piece's own colour */
+function cell(X,Y,t){if(look==='color'&&RAMP[t]){const k=L;L=RAMP[t];f(3,X,Y,8,8);f(1,X+1,Y+1,6,6);f(0,X+1,Y+1,5,1);f(0,X+1,Y+1,1,5);f(2,X+2,Y+6,5,1);f(2,X+6,Y+2,1,5);L=k}else cellDraw(X,Y,t)}
+function cellDraw(X,Y,t){switch(t){
   case 1:f(3,X,Y,8,8);f(1,X+1,Y+1,6,6);f(3,X+3,Y+3,2,2);break;
   case 2:f(3,X,Y,8,8);f(0,X+1,Y+1,6,6);f(2,X+2,Y+2,4,4);break;
   case 3:f(3,X,Y,8,8);f(2,X+1,Y+1,6,6);f(0,X+1,Y+1,5,1);f(0,X+1,Y+1,1,5);break;
@@ -848,13 +899,14 @@ function cell(X,Y,t){switch(t){
   case 7:f(3,X,Y,8,8);f(1,X+1,Y+1,6,6);f(3,X+2,Y+2,1,1);f(3,X+5,Y+2,1,1);f(3,X+2,Y+5,1,1);f(3,X+5,Y+5,1,1);break;
   default:f(2,X,Y,8,8);f(3,X,Y,8,1);f(3,X,Y,1,8);f(1,X+2,Y+2,1,1);f(1,X+5,Y+5,1,1)}}
 function txt(s,x,y,c=3,al='left',sz=8){ctx.fillStyle=L[c];ctx.font=sz+'px "Press Start 2P", monospace';ctx.textAlign=al;ctx.textBaseline='top';ctx.fillText(s,x,y)}
-const mini=(t,x,y,s)=>f(t===8||t%2?3:2,x,y,s,s);
+const mini=(t,x,y,s)=>{if(look==='color'&&RAMP[t]){const k=L;L=RAMP[t];f(2,x,y,s,s);L=k}else f(t===8||t%2?3:2,x,y,s,s)};
 function oppBoard(o,X,Y,s){const b=o&&num(o.g)===me.g?str(o.b,W*H):'';for(let i=0;i<b.length;i++){const t=+b[i];if(t>0)mini(t,X+(i%W)*s,Y+(i/W|0)*s,s)}}
 function nextAt(X,Y,bw,bh,s){const nc=PC[G.next-1][0],mx=Math.min(...nc.map(c=>c[0])),my=Math.min(...nc.map(c=>c[1])),w=Math.max(...nc.map(c=>c[0]))-mx+1,h=Math.max(...nc.map(c=>c[1]))-my+1;
   const ox=X+Math.round((bw-w*s)/2),oy=Y+Math.round((bh-h*s)/2);for(const [x,y] of nc){const px=ox+(x-mx)*s,py=oy+(y-my)*s;if(s===8)cell(px,py,G.next);else{f(3,px,py,s,s);f(G.next%2?1:0,px+1,py+1,s-2,s-2)}}}
 const isKO=o=>o&&num(o.g)===me.g&&o.st==='over'&&G&&G.over;
 /* Brick wall tile, 8x8 */
-function brick(X,Y){f(2,X,Y,8,8);f(3,X,Y+3,8,1);f(3,X,Y+7,8,1);f(3,X+3,Y,1,3);f(3,X+7,Y+4,1,3);f(1,X,Y,3,1);f(1,X+4,Y+4,3,1)}
+function brick(X,Y){const k=L;if(look==='color')L=BRICK;brickDraw(X,Y);L=k}
+function brickDraw(X,Y){f(2,X,Y,8,8);f(3,X,Y+3,8,1);f(3,X,Y+7,8,1);f(3,X+3,Y,1,3);f(3,X+7,Y+4,1,3);f(1,X,Y,3,1);f(1,X+4,Y+4,3,1)}
 /* Highest filled row of the opponent's board string, as a height in rows (0..18) */
 function oppHeight(o){return o&&num(o.g)===me.g?Math.max(0,Math.min(H,num(o.h))):0}
 /* My stack height in rows, without the falling piece */
@@ -958,7 +1010,7 @@ function frame(now){const dt=Math.min(100,now-last);last=now;
   requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 preloadMusic();
-setView(store.get('view','hand'));applyLang();
+setView(store.get('view','hand'));applyLang();setLook(look);
 setTimeout(flushPending,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(flushPending,2000)});
 setSel(defaultSel());
 if(store.get('code',''))$('code').value=store.get('code','');
