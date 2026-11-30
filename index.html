@@ -592,7 +592,7 @@ function toast(s){toastS=s;toastT=G&&G.mode==='solo'?2200:1200}
    Both join the channel "blockduell:<code>". Each side publishes its own absolute state: small
    patches at most 5 times a second and the full state every 2 seconds; the other side keeps the
    latest copy. Ably counts each publish and each delivery, so the rates are kept low. */
-const SWV='v63';
+const SWV='v64';
 /* The Ably key, lightly obfuscated so it is not in plain text (this is not protection: anyone
    can run the page and read it; the key's own permissions are what limit it). */
 const ABLY_KEY=(e=>{const m='blockduell',b=atob(e);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^m.charCodeAt(i%m.length));return o})('LiIfDQ4TW1EUNhooLlkGUhI8G10RVQg5Jh1NLAQPFh0wFDMOODxdFAQYXDAAHTYLXVwwKCE8GgwW');
@@ -1002,21 +1002,80 @@ function tower(cx,top,w,h,dw,dh,pat,ground,rp=1){withPal(STONE,()=>{
   f(3,cx-(w>>1),top,w,ground-top);f(2,cx-(w>>1)+1,top+1,w-2,ground-top-1);
   for(let y=top+4;y<ground-4;y+=9){f(3,cx-1,y,2,4);if(w>=12){f(3,cx-(w>>1)+2,y+2,1,3);f(3,cx+(w>>1)-3,y+2,1,3)}}
   f(1,cx-(w>>1)+1,top+1,1,ground-top-2)})}
-function renderTitle(now){const W2=LW/2,t=now-titleT0;
-  withPal(SKY,()=>{f(1,0,0,LW,96);f(0,0,60,LW,40);
-    for(const [x,y,k] of STARS)if(x<LW&&((now/400+k*7+x)|0)%5)f(k?2:3,x,y,1,1)});
-  const ground=126;
-  tower(W2*.32|0,96,10,0,16,16,2,ground,4);tower(W2*1.68|0,96,10,0,16,16,1,ground,2);
-  tower(W2*.62|0,84,12,0,20,20,3,ground,6);tower(W2*1.38|0,84,12,0,20,20,0,ground,3);
-  tower(W2|0,72,16,0,28,26,1,ground,1);
-  withPal(BRICK,()=>{f(2,0,112,LW,32);for(let x=0;x<LW;x+=8){f(2,x+1,106,6,6);f(1,x+3,106,2,3)}
-    for(let y=114;y<144;y+=6)for(let x=((y/6)%2)*4;x<LW;x+=8)f(3,x,y,1,5);for(let y=114;y<144;y+=6)f(3,0,y,LW,1)});
-  const drop=Math.max(0,1-t/800),dy=-60*drop*drop+(t>800&&t<1000?-Math.sin((t-800)/200*Math.PI)*3:0),col=look==='color';
-  /* The name: light outline and dark fill on the green screen; in colour a red and a blue word
-     with a dark outline */
-  for(const [w,y,rp] of [['BLOCK',8,1],['DUEL',27,6]])withPal(RAMP[rp],()=>{
-    for(const [ox,oy] of [[-1,0],[1,0],[0,-1],[0,1],[1,1],[2,2]])txt(w,W2+ox,y+oy+dy,col?3:ox===2?2:0,'center',16);txt(w,W2,y+dy,col?1:3,'center',16)});
-  if(t>900&&((now/500)|0)%2===0)withPal(RAMP[1],()=>{f(3,W2-48,128,96,13);f(col?1:0,W2-47,129,94,11);txt(tr('pressStart'),W2,131,col?0:3,'center')})}
+/* ---------- title screen ----------
+   A dusk scene: a dithered sky with a moon and stars, distant roofs, a cathedral of patterned
+   onion domes around a tall tent spire, a brick wall with swallowtail battlements and falling
+   snow. The name is built from small blocks that drop in letter by letter, with a glint passing
+   over them now and then. The still scenery is drawn once per look into an off-screen canvas. */
+const TPAL={classic:(G=>({sky:[G[0],G[1],G[2]],star:G[0],moon:G[0],moonD:G[1],far:G[1],
+    stL:G[0],st:G[1],stD:G[2],ink:G[3],brick:G[2],brickL:G[1],mortar:G[3],roof:[G[2],G[1]],tent:[G[2],G[0]],snow:G[0],
+    domes:[[G[2],G[0],G[0],G[3],G[3]],[G[3],G[1],G[0],G[3],G[3]],[G[2],G[1],G[0],G[3],G[3]],[G[1],G[0],G[0],G[2],G[3]],[G[1],G[0],G[0],G[2],G[3]]],
+    letters:[[G[0],G[0],G[2],G[3]],[G[0],G[1],G[2],G[3]]],plate:G[0],plateB:G[3],plateT:G[3]}))(PAL.classic),
+  color:(R=>({sky:['#ffd9a6','#7fb0ea','#2a4590'],star:'#ffffff',moon:'#fff3c4',moonD:'#e6d49a',far:'#b48aa8',
+    stL:'#fffaf0',st:'#efe0c2',stD:'#c4a476',ink:'#2a1c14',brick:'#c05a3a',brickL:'#e08a5c',mortar:'#5a2418',roof:[R[4][2],R[4][1]],tent:[R[4][2],'#fff6e6'],snow:'#ffffff',
+    domes:[4,1,6,3,2].map(k=>[R[k][1],'#fff6e6',R[k][0],R[k][2],R[k][3]]),
+    letters:[1,2,4,6,3,5,7].map(k=>R[k]),plate:R[1][1],plateB:R[1][3],plateT:'#ffffff'}))(RAMP)};
+const tP=(g,c,x,y,w=1,h=1)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+function tOnion(g,cx,top,w,h,d,pat){const hw=w/2;
+  for(let y=0;y<h;y++){const t=y/(h-1),k=t<.18?t/.18*.22:t<.62?.22+.78*Math.sin((t-.18)/.44*Math.PI/2):1-(t-.62)/.38*.5;
+    const half=Math.max(.5,hw*k),x0=Math.round(cx-half),x1=Math.round(cx+half),Y=top+y;
+    for(let x=x0;x<x1;x++){const dx=x+.5-cx,u=dx/half;let c;
+      if(x===x0||x===x1-1||y===0)c=d[4];
+      else{const s=pat===0?((x-Y+64)>>1)%2:pat===1?((Y+Math.abs(Math.floor(dx)))>>1)%2:pat===2?((x>>1)+(Y>>1))%2:((Math.abs(Math.floor(dx))+1)>>1)%2;
+        c=s?d[0]:d[1];if(u>.5)c=s?d[3]:d[0];else if(u<-.5&&!s&&(x+Y)%2)c=d[2]}
+      tP(g,c,x,Y)}}
+  tP(g,d[4],Math.round(cx-w/4),top+h,Math.round(w/2),1)}
+function tCross(g,p,cx,top){tP(g,p.ink,cx,top-7,1,7);tP(g,p.ink,cx-1,top-5,3,1)}
+function tDrum(g,p,cx,top,w,bot){const x0=cx-(w>>1);tP(g,p.st,x0,top,w,bot-top);tP(g,p.stL,x0,top,1,bot-top);tP(g,p.stD,x0+w-1,top,1,bot-top);
+  tP(g,p.ink,x0,top,w,1);for(let x=x0+2;x<x0+w-2;x+=4){tP(g,p.ink,x,top+4,2,4);tP(g,p.stD,x,top+3,2,1)}}
+function tTent(g,p,cx,top,h,w,cols){for(let y=0;y<h;y++){const half=Math.max(1,Math.round((y+1)/h*w/2)),Y=top+y;
+  for(let x=cx-half;x<cx+half;x++)tP(g,x===cx-half||x===cx+half-1?p.ink:((Y+Math.abs(x-cx))>>1)%2?cols[0]:cols[1],x,Y)}}
+function buildTitle(){const c=document.createElement('canvas');c.width=160;c.height=144;const g=c.getContext('2d'),p=TPAL[look];
+  /* sky: three bands with dithered seams */
+  tP(g,p.sky[2],0,0,160,22);tP(g,p.sky[1],0,22,160,40);tP(g,p.sky[0],0,62,160,82);
+  for(const [y0,a,b] of [[18,2,1],[58,1,0]])for(let y=y0;y<y0+8;y++)for(let x=0;x<160;x++)if((x+y)%2&&(y-y0<4?(x+y)%4!==1:true))tP(g,p.sky[y-y0<4?b:a],x,y);
+  /* moon */
+  for(let y=-6;y<=6;y++)for(let x=-6;x<=6;x++)if(x*x+y*y<=36)tP(g,(x+2)*(x+2)+(y+1)*(y+1)<5||(x-3)*(x-3)+(y-2)*(y-2)<2?p.moonD:p.moon,146+x,42+y);
+  /* distant roofs */
+  let x=0,i=0;while(x<160){const w=6+(i*7)%9,h=5+(i*5)%9;tP(g,p.far,x,104-h,w,h+2);if(i%3===1){tP(g,p.far,x+(w>>1)-1,104-h-3,3,3);tP(g,p.far,x+(w>>1),104-h-6,1,3)}x+=w;i++}
+  /* Kremlin-style corner towers */
+  for(const cx of [16,144]){tP(g,p.brick,cx-6,78,12,28);tP(g,p.brickL,cx-6,78,1,28);for(let y=82;y<106;y+=5)tP(g,p.mortar,cx-6,y,12,1);
+    tP(g,p.ink,cx-6,77,12,1);tTent(g,p,cx,58,19,12,p.roof);tP(g,p.ink,cx,53,1,5);tP(g,p.domes[4][0],cx-1,51,3,3)}
+  /* medium domes */
+  for(const [cx,di,pat] of [[38,2,2],[122,3,3]]){tDrum(g,p,cx,92,8,106);tOnion(g,cx,80,12,12,p.domes[di],pat);tCross(g,p,cx,80)}
+  /* big domes */
+  for(const [cx,di,pat] of [[57,0,0],[103,1,1]]){tDrum(g,p,cx,86,10,106);tOnion(g,cx,68,18,18,p.domes[di],pat);tCross(g,p,cx,68)}
+  /* central tent spire with a small gold dome */
+  tDrum(g,p,80,80,14,106);tTent(g,p,80,61,19,16,p.tent);tOnion(g,80,55,6,6,p.domes[4],1);tCross(g,p,80,55);
+  /* wall with swallowtail battlements */
+  tP(g,p.brick,0,106,160,38);
+  for(let y=106;y<144;y+=5){tP(g,p.mortar,0,y,160,1);for(let x=((y/5|0)%2)*4;x<160;x+=8)tP(g,p.mortar,x,y,1,5)}
+  tP(g,p.brickL,0,107,160,1);
+  for(let x=1;x<160;x+=8){tP(g,p.brick,x,101,6,5);tP(g,p.brickL,x,101,1,5);tP(g,p.sky[0],x+2,100,2,2);tP(g,p.brick,x,100,2,1);tP(g,p.brick,x+4,100,2,1);tP(g,p.mortar,x+5,101,1,5)}
+  return c}
+let titleCache=null,titleLook='',titleLanded=[];
+const FONT5={B:'1111010001111101000111110',L:'1000010000100001000011111',O:'0111010001100011000101110',C:'0111110000100001000001111',
+  K:'1000110010111001001010001',D:'1111010001100011000111110',U:'1000110001100011000101110',E:'1111110000111101000011111'};
+const SNOW=Array.from({length:46},(_,i)=>({x:(i*37+11)%160,sp:5+(i%5)*2.6,ph:(i*53)%150,a:1.5+(i%4),big:i%7===0}));
+const TSTARS=Array.from({length:20},(_,i)=>[(i*47+9)%160,(i*13+2)%20,i%3]);
+function renderTitle(now){const t=now-titleT0,p=TPAL[look];
+  if(!titleCache||titleLook!==look){titleCache=buildTitle();titleLook=look}
+  ctx.imageSmoothingEnabled=false;ctx.drawImage(titleCache,0,0);
+  for(const [x,y,k] of TSTARS)if(((now/380+k*5+x)|0)%6)tP(ctx,p.star,x,y);
+  for(const [i,s] of SNOW.entries()){const y=((t/1000*s.sp+s.ph)%150)-4,x=((s.x+Math.sin(t/1000*.8+i)*s.a)%160+160)%160|0;tP(ctx,p.snow,x,y|0,s.big?2:1,s.big?2:1)}
+  /* the name, block by block */
+  const glint=t>2200?((t-2200)%3600)/3600*300-60:-99;let li=0;
+  for(const [word,y0] of [['BLOCK',6],['DUEL',30]]){const x0=80-((word.length*23-3)>>1);
+    for(let j=0;j<word.length;j++,li++){const st=200+li*85,q=(t-st)/360;if(q<=0)continue;
+      let dy=q<1?-70*(1-q)*(1-q):0;if(q>=1&&!titleLanded[li]){titleLanded[li]=1;beep(170+li*22,.03,'square',.03)}
+      const bq=(t-st-360)/150;if(bq>0&&bq<1)dy=-2*Math.sin(bq*Math.PI);
+      const bits=FONT5[word[j]],X=x0+j*23,Y=Math.round(y0+dy),pal=p.letters[li%p.letters.length];
+      for(let n=0;n<25;n++)if(bits[n]==='1'){const bx=X+(n%5)*4,by=Y+(n/5|0)*4;tP(ctx,pal[3],bx-1,by-1,6,6)}
+      for(let n=0;n<25;n++)if(bits[n]==='1'){const bx=X+(n%5)*4,by=Y+(n/5|0)*4;tP(ctx,pal[3],bx+1,by+1,4,4)}
+      for(let n=0;n<25;n++)if(bits[n]==='1'){const bx=X+(n%5)*4,by=Y+(n/5|0)*4,gl=Math.abs(bx+by*.6-glint)<3;
+        tP(ctx,gl?pal[0]:pal[1],bx,by,4,4);tP(ctx,pal[0],bx,by,3,1);tP(ctx,pal[0],bx,by,1,3);tP(ctx,pal[2],bx+3,by,1,4);tP(ctx,pal[2],bx,by+3,4,1)}}}
+  if(t>1500){tP(ctx,p.plateB,32,121,96,15);tP(ctx,p.plate,33,122,94,13);
+    if(((now/500)|0)%2===0){txt(tr('pressStart'),80,125,0,'center');ctx.fillStyle=p.plateT;ctx.fillText(tr('pressStart'),80,125)}}}
 function render(now){
   ctx.setTransform(S,0,0,S,0,0);f(0,0,0,LW,144);
   if(mode==='title'){renderTitle(now);return}
