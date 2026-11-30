@@ -174,6 +174,12 @@ body.padv :is(.ctl,.name,.grill,.help){display:none}
 :root[data-look=color] .trophy .s{fill:#e04848}:root[data-look=color] .trophy .s2{fill:#3880f0}
 :root[data-look=color] #s-room .copy{border-color:#3070e8;color:#1c2244}
 :root[data-look=color] #sbar{border-color:#1c2244;background:#d0e4ff}:root[data-look=color] #sbar i{background:#e04848}
+/* Start menu: the title scene and block logo are drawn on the screen behind it; the controls sit
+   on a plaque in the lower part, below the logo, with the domes peeking over it */
+#s-menu{background:transparent;justify-content:flex-end;padding:0 5cqw 4cqw}
+#s-menu .mpanel{display:flex;flex-direction:column;gap:2.6cqw;background:var(--l0);border:3px solid var(--l3);box-shadow:4px 4px 0 var(--l3);padding:3cqw 3cqw 1cqw}
+#s-menu .mpanel :is(button,input,select){min-height:52px}#s-menu .mpanel .row{gap:2.4cqw}#s-menu .mpanel .link{min-height:40px}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* In-screen scrollbar: the screens scroll by dragging (the page itself blocks touch panning) and
    show a pixel track on the right edge when there is more to see */
 .ov{scrollbar-width:none}.ov::-webkit-scrollbar{display:none}
@@ -190,8 +196,8 @@ body.padv :is(.ctl,.name,.grill,.help){display:none}
 
       <div class="ui" id="ui">
       <div class="ov" id="s-menu">
-        <div class="stripes"></div>
-        <h1 class="big logo"><span>BLOCK</span><br><span>DUEL</span></h1>
+        <h1 class="vh">Block Duel</h1>
+        <div class="mpanel">
         <div class="row">
           <input id="name" maxlength="8" placeholder="DITT NAMN" data-ip="yourName" data-ia="yourName" autocomplete="off" aria-label="Ditt namn">
           <select id="lv" data-ia="startLevel" aria-label="Startnivå"></select>
@@ -199,6 +205,7 @@ body.padv :is(.ctl,.name,.grill,.help){display:none}
         <div class="row"><button class="p" id="bSolo" data-i="p1">1 SPELARE</button><button id="bVs" data-i="p2">2 SPELARE</button></div>
         <p class="sm hint" id="nameHint"></p>
         <div class="row lk"><button class="link" id="bTop" data-i="top">TOPPLISTA</button><button class="link" id="bSet" data-i="settings">INSTÄLLNINGAR</button></div>
+        </div>
       </div>
 
       <div class="ov" id="s-join">
@@ -592,7 +599,7 @@ function toast(s){toastS=s;toastT=G&&G.mode==='solo'?2200:1200}
    Both join the channel "blockduell:<code>". Each side publishes its own absolute state: small
    patches at most 5 times a second and the full state every 2 seconds; the other side keeps the
    latest copy. Ably counts each publish and each delivery, so the rates are kept low. */
-const SWV='v64';
+const SWV='v65';
 /* The Ably key, lightly obfuscated so it is not in plain text (this is not protection: anyone
    can run the page and read it; the key's own permissions are what limit it). */
 const ABLY_KEY=(e=>{const m='blockduell',b=atob(e);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^m.charCodeAt(i%m.length));return o})('LiIfDQ4TW1EUNhooLlkGUhI8G10RVQg5Jh1NLAQPFh0wFDMOODxdFAQYXDAAHTYLXVwwKCE8GgwW');
@@ -1058,27 +1065,27 @@ const FONT5={B:'1111010001111101000111110',L:'1000010000100001000011111',O:'0111
   K:'1000110010111001001010001',D:'1111010001100011000111110',U:'1000110001100011000101110',E:'1111110000111101000011111'};
 const SNOW=Array.from({length:46},(_,i)=>({x:(i*37+11)%160,sp:5+(i%5)*2.6,ph:(i*53)%150,a:1.5+(i%4),big:i%7===0}));
 const TSTARS=Array.from({length:20},(_,i)=>[(i*47+9)%160,(i*13+2)%20,i%3]);
-function renderTitle(now){const t=now-titleT0,p=TPAL[look];
+function renderTitle(now,menu=false){const t=menu?99999:now-titleT0,p=TPAL[look];
   if(!titleCache||titleLook!==look){titleCache=buildTitle();titleLook=look}
   ctx.imageSmoothingEnabled=false;ctx.drawImage(titleCache,0,0);
   for(const [x,y,k] of TSTARS)if(((now/380+k*5+x)|0)%6)tP(ctx,p.star,x,y);
-  for(const [i,s] of SNOW.entries()){const y=((t/1000*s.sp+s.ph)%150)-4,x=((s.x+Math.sin(t/1000*.8+i)*s.a)%160+160)%160|0;tP(ctx,p.snow,x,y|0,s.big?2:1,s.big?2:1)}
+  const ts=(now-titleT0)/1000;for(const [i,s] of SNOW.entries()){const y=((ts*s.sp+s.ph)%150)-4,x=((s.x+Math.sin(ts*.8+i)*s.a)%160+160)%160|0;tP(ctx,p.snow,x,y|0,s.big?2:1,s.big?2:1)}
   /* the name, block by block */
-  const glint=t>2200?((t-2200)%3600)/3600*300-60:-99;let li=0;
+  const tg=menu?now-titleT0:t,glint=tg>2200?((tg-2200)%3600)/3600*300-60:-99;let li=0;
   for(const [word,y0] of [['BLOCK',6],['DUEL',30]]){const x0=80-((word.length*23-3)>>1);
     for(let j=0;j<word.length;j++,li++){const st=200+li*85,q=(t-st)/360;if(q<=0)continue;
-      let dy=q<1?-70*(1-q)*(1-q):0;if(q>=1&&!titleLanded[li]){titleLanded[li]=1;beep(170+li*22,.03,'square',.03)}
+      let dy=q<1?-70*(1-q)*(1-q):0;if(q>=1&&!titleLanded[li]){titleLanded[li]=1;if(!menu)beep(170+li*22,.03,'square',.03)}
       const bq=(t-st-360)/150;if(bq>0&&bq<1)dy=-2*Math.sin(bq*Math.PI);
       const bits=FONT5[word[j]],X=x0+j*23,Y=Math.round(y0+dy),pal=p.letters[li%p.letters.length];
       for(let n=0;n<25;n++)if(bits[n]==='1'){const bx=X+(n%5)*4,by=Y+(n/5|0)*4;tP(ctx,pal[3],bx-1,by-1,6,6)}
       for(let n=0;n<25;n++)if(bits[n]==='1'){const bx=X+(n%5)*4,by=Y+(n/5|0)*4;tP(ctx,pal[3],bx+1,by+1,4,4)}
       for(let n=0;n<25;n++)if(bits[n]==='1'){const bx=X+(n%5)*4,by=Y+(n/5|0)*4,gl=Math.abs(bx+by*.6-glint)<3;
         tP(ctx,gl?pal[0]:pal[1],bx,by,4,4);tP(ctx,pal[0],bx,by,3,1);tP(ctx,pal[0],bx,by,1,3);tP(ctx,pal[2],bx+3,by,1,4);tP(ctx,pal[2],bx,by+3,4,1)}}}
-  if(t>1500){tP(ctx,p.plateB,32,121,96,15);tP(ctx,p.plate,33,122,94,13);
+  if(!menu&&t>1500){tP(ctx,p.plateB,32,121,96,15);tP(ctx,p.plate,33,122,94,13);
     if(((now/500)|0)%2===0){txt(tr('pressStart'),80,125,0,'center');ctx.fillStyle=p.plateT;ctx.fillText(tr('pressStart'),80,125)}}}
 function render(now){
   ctx.setTransform(S,0,0,S,0,0);f(0,0,0,LW,144);
-  if(mode==='title'){renderTitle(now);return}
+  if(mode==='title'||(mode==='menu'&&!G)){renderTitle(now,mode==='menu');return}
   const o=mode==='vs'?getOpp():null;
   renderClassic(now,o);
 }
