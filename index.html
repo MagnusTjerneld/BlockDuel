@@ -154,6 +154,26 @@ body.padv :is(.ctl,.name,.grill,.help){display:none}
 :root[data-look=color] .grill{flex-wrap:wrap;width:calc(3*2.2cqw + 2*1.8cqw);gap:1.8cqw;transform:none;right:9%;bottom:7%}
 :root[data-look=color] .grill i{width:2.2cqw;height:2.2cqw;border-radius:50%;background:#3b2463;box-shadow:0 1px 0 #fff3}
 :root[data-look=color] body:not(.padv) .dev{border-radius:18px 18px 64px 64px}
+/* Colour look, menus: cream screen, red main buttons, light blue buttons, piece-coloured stripes,
+   gold trophy and gold highlight in the high-score list */
+:root[data-look=color] .ov h1{color:#2a3a8c}
+:root[data-look=color] .ov h1.logo span:first-child{color:#e04848}:root[data-look=color] .ov h1.logo span:last-child{color:#3070e8}
+:root[data-look=color] .ov h1.logo span,:root[data-look=color] #resT,:root[data-look=color] #winT{text-shadow:4px 4px 0 #1c2244}
+:root[data-look=color] #resT,:root[data-look=color] #winT{color:#e04848}
+:root[data-look=color] .stripes{background:repeating-linear-gradient(90deg,#f04848 0 4cqw,#f8c820 4cqw 8cqw,#48c048 8cqw 12cqw,#3880f0 12cqw 16cqw,#a060e8 16cqw 20cqw)}
+:root[data-look=color] .ov button,:root[data-look=color] .ov select{background:#d0e4ff;border-color:#1c2244;color:#1c2244}
+:root[data-look=color] .ov button.p{background:#e04848;border-color:#3c0c10;color:#fff}
+:root[data-look=color] .ov input{background:#fff;border-color:#1c2244;color:#1c2244}
+:root[data-look=color] .ov button.link{background:none;color:#2f66d6}
+:root[data-look=color] .ov .sel{outline-color:#a060e8}
+:root[data-look=color] .hint{background:#e04848;color:#fff}
+:root[data-look=color] .top li.me{background:#f8c820;color:#1c2244}
+:root[data-look=color] .top li:nth-child(1) span:first-child{color:#d08a00}:root[data-look=color] .top li:nth-child(2) span:first-child{color:#7a8496}:root[data-look=color] .top li:nth-child(3) span:first-child{color:#b0602a}
+:root[data-look=color] .vbar i{background:#fff;border-color:#1c2244}:root[data-look=color] .vbar i.on{background:#48c048}
+:root[data-look=color] .trophy .d{fill:#8a5a00}:root[data-look=color] .trophy .m{fill:#f8c820}:root[data-look=color] .trophy .l{fill:#fff4b0}
+:root[data-look=color] .trophy .s{fill:#e04848}:root[data-look=color] .trophy .s2{fill:#3880f0}
+:root[data-look=color] #s-room .copy{border-color:#3070e8;color:#1c2244}
+:root[data-look=color] #sbar{border-color:#1c2244;background:#d0e4ff}:root[data-look=color] #sbar i{background:#e04848}
 /* In-screen scrollbar: the screens scroll by dragging (the page itself blocks touch panning) and
    show a pixel track on the right edge when there is more to see */
 .ov{scrollbar-width:none}.ov::-webkit-scrollbar{display:none}
@@ -171,7 +191,7 @@ body.padv :is(.ctl,.name,.grill,.help){display:none}
       <div class="ui" id="ui">
       <div class="ov" id="s-menu">
         <div class="stripes"></div>
-        <h1 class="big">BLOCK<br>DUEL</h1>
+        <h1 class="big logo"><span>BLOCK</span><br><span>DUEL</span></h1>
         <div class="row">
           <input id="name" maxlength="8" placeholder="DITT NAMN" data-ip="yourName" data-ia="yourName" autocomplete="off" aria-label="Ditt namn">
           <select id="lv" data-ia="startLevel" aria-label="Startnivå"></select>
@@ -297,6 +317,9 @@ const W=10,H=18;
    Colour: a light screen with blue-grey shades, brick-red walls and one colour ramp per piece. */
 const PAL={classic:['#9bbc0f','#8bac0f','#306230','#0f380f'],color:['#f4f1e6','#c9d3e8','#5a6aa8','#1c2244']};
 const BRICK=['#f4f1e6','#e89060','#c05a3a','#5a2418'];
+/* Colour scenery: evening sky (warm horizon, blue sky, white stars) and sandstone towers */
+const SKY=['#ffe3b8','#6fa8ec','#ffffff','#fff6c8'],STONE=['#fff8e8','#ecdcbc','#c4a476','#4a3420'];
+const withPal=(p,fn)=>{if(look!=='color')return fn();const k=L;L=p;try{fn()}finally{L=k}};
 const RAMP=[null,['#ffd0c8','#f04848','#a82020','#3c0c10'],['#fff4b0','#f8c820','#c08800','#4a3000'],['#ead8ff','#a060e8','#6830b0','#24104a'],
   ['#d8f8c8','#48c048','#208030','#0c3010'],['#ffe0c0','#f88830','#b85010','#401c04'],['#d0e4ff','#3880f0','#1c50b0','#0c1c48'],['#ffd8f0','#e850b0','#a82078','#3c0c2c'],
   ['#f0f0f0','#b8b8c0','#787888','#2a2a34']];
@@ -569,7 +592,7 @@ function toast(s){toastS=s;toastT=G&&G.mode==='solo'?2200:1200}
    Both join the channel "blockduell:<code>". Each side publishes its own absolute state: small
    patches at most 5 times a second and the full state every 2 seconds; the other side keeps the
    latest copy. Ably counts each publish and each delivery, so the rates are kept low. */
-const SWV='v62';
+const SWV='v63';
 /* The Ably key, lightly obfuscated so it is not in plain text (this is not protection: anyone
    can run the page and read it; the key's own permissions are what limit it). */
 const ABLY_KEY=(e=>{const m='blockduell',b=atob(e);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^m.charCodeAt(i%m.length));return o})('LiIfDQ4TW1EUNhooLlkGUhI8G10RVQg5Jh1NLAQPFh0wFDMOODxdFAQYXDAAHTYLXVwwKCE8GgwW');
@@ -920,10 +943,10 @@ function drawBoard(now){
     if(g.y!==G.cur.y)for(const [x,y] of cellsOf(g))if(y>=0){f(1,x*8,y*8,8,1);f(1,x*8,y*8+7,8,1);f(1,x*8,y*8,1,8);f(1,x*8+7,y*8,1,8)}
     for(const [x,y] of cellsOf(G.cur))if(y>=0)cell(x*8,y*8,G.cur.t)}
   if(G.over&&G.overT!=null){const n=Math.min(H,Math.floor(Math.max(0,G.overT)/CURTAIN_ROW));
-    for(let i=0;i<n;i++){const Y=(H-1-i)*8;for(let x=0;x<W;x++){const X=x*8;f(3,X,Y,8,8);f(2,X+1,Y+1,6,6);f(1,X+1,Y+1,6,1);f(3,X+3,Y+3,2,2)}}}
+    for(let i=0;i<n;i++){const Y=(H-1-i)*8;withPal(RAMP[1+(H-1-i)%7],()=>{for(let x=0;x<W;x++){const X=x*8;f(3,X,Y,8,8);f(2,X+1,Y+1,6,6);f(1,X+1,Y+1,6,1);f(3,X+3,Y+3,2,2)}})}}
   if(openT>=0&&!G.over){const n=H-Math.min(H,Math.floor(Math.max(0,openT-OPEN_HOLD)/OPEN_ROW));
-    for(let y=0;y<n;y++){const Y=y*8;for(let x=0;x<W;x++){const X=x*8;f(3,X,Y,8,8);f(2,X+1,Y+1,6,6);f(1,X+1,Y+1,6,1);f(3,X+3,Y+3,2,2)}}}
-  if(cd>0){f(3,22,52,36,36);f(0,24,54,32,32);txt(String(Math.ceil(cd/1000)),41,62,3,'center',16)}
+    for(let y=0;y<n;y++){const Y=y*8;withPal(RAMP[1+y%7],()=>{for(let x=0;x<W;x++){const X=x*8;f(3,X,Y,8,8);f(2,X+1,Y+1,6,6);f(1,X+1,Y+1,6,1);f(3,X+3,Y+3,2,2)}})}}
+  if(cd>0)withPal(RAMP[1],()=>{f(3,22,52,36,36);f(0,24,54,32,32);txt(String(Math.ceil(cd/1000)),41,62,look==='color'?1:3,'center',16)})
   if(toastT>0&&G.mode!=='solo'){f(3,2,118,76,14);txt(toastS,40,121,0,'center')}}
 /* Handheld view, laid out like the classic handheld block game.
    1 player: three equal brick walls (one tile each): wall, playfield (10 tiles), wall, info panel
@@ -932,11 +955,12 @@ function drawBoard(now){
    height, playfield, a one-tile wall that blinks with incoming rows, info panel. */
 /* 1 player: a small night skyline of onion domes in the info panel. Announcements (new level,
    music on/off) blink in a band across it instead of covering the playfield. */
-function skyline(X,Y,w,h,now){f(3,X,Y,w,h);f(1,X+1,Y+1,w-2,h-2);f(0,X+1,Y+h-14,w-2,12);
-  for(let i=0;i<7;i++){const sx=X+3+(i*17+5)%(w-6),sy=Y+3+(i*7)%10;if(((now/450+i*3)|0)%4)f(i%2?2:3,sx,sy,1,1)}
+function skyline(X,Y,w,h,now){f(3,X,Y,w,h);
+  withPal(SKY,()=>{f(1,X+1,Y+1,w-2,h-2);f(0,X+1,Y+h-14,w-2,12);
+    for(let i=0;i<7;i++){const sx=X+3+(i*17+5)%(w-6),sy=Y+3+(i*7)%10;if(((now/450+i*3)|0)%4)f(i%2?2:3,sx,sy,1,1)}});
   const g=Y+h-4;
-  tower(X+9,g-7,8,0,12,11,2,g);tower(X+w-10,g-7,8,0,12,11,3,g);tower(X+(w>>1),g-9,10,0,16,14,1,g);
-  f(2,X+1,g,w-2,3);for(let x=X+1;x<X+w-1;x+=4)f(3,x,g,2,1);
+  tower(X+9,g-7,8,0,12,11,2,g,4);tower(X+w-10,g-7,8,0,12,11,3,g,6);tower(X+(w>>1),g-9,10,0,16,14,1,g,1);
+  withPal(BRICK,()=>{f(2,X+1,g,w-2,3);for(let x=X+1;x<X+w-1;x+=4)f(3,x,g,2,1)});
   if(toastT>0&&G&&G.mode==='solo'&&((toastT/180|0)%2||toastT>900)){
     ctx.font='6px "Press Start 2P", monospace';const i=toastS.lastIndexOf(' '),two=ctx.measureText(toastS).width>w-4&&i>0;
     const by=Y+(h>>1)-(two?12:8),bh=two?22:13;f(3,X,by,w,bh);f(0,X+1,by+1,w-2,bh-2);
@@ -972,24 +996,27 @@ function dome(cx,top,w,h,pat){const hw=w/2;
       if(e)c=3;else if(pat===0)c=((x+y)>>1)%3===0?3:2;else if(pat===1)c=((x>>1)+(y>>1))%2?1:2;else if(pat===2)c=(y>>1)%2?1:3;else c=Math.abs(x-cx)%4<2?2:1;
       f(c,x,top+y,1,1)}}
   f(3,cx-hw*.5|0,top+h,Math.ceil(hw)|0||1,1)}
-function tower(cx,top,w,h,dw,dh,pat,ground){
+function tower(cx,top,w,h,dw,dh,pat,ground,rp=1){withPal(STONE,()=>{
   f(3,cx,top-dh-7,1,7);f(3,cx-1,top-dh-5,3,1);f(3,cx-1,top-dh-8,3,1);
-  dome(cx,top-dh,dw,dh,pat);
+  withPal(RAMP[rp],()=>dome(cx,top-dh,dw,dh,pat));
   f(3,cx-(w>>1),top,w,ground-top);f(2,cx-(w>>1)+1,top+1,w-2,ground-top-1);
   for(let y=top+4;y<ground-4;y+=9){f(3,cx-1,y,2,4);if(w>=12){f(3,cx-(w>>1)+2,y+2,1,3);f(3,cx+(w>>1)-3,y+2,1,3)}}
-  f(1,cx-(w>>1)+1,top+1,1,ground-top-2)}
+  f(1,cx-(w>>1)+1,top+1,1,ground-top-2)})}
 function renderTitle(now){const W2=LW/2,t=now-titleT0;
-  f(1,0,0,LW,96);f(0,0,60,LW,40);
-  for(const [x,y,k] of STARS)if(x<LW&&((now/400+k*7+x)|0)%5)f(k?2:3,x,y,1,1);
+  withPal(SKY,()=>{f(1,0,0,LW,96);f(0,0,60,LW,40);
+    for(const [x,y,k] of STARS)if(x<LW&&((now/400+k*7+x)|0)%5)f(k?2:3,x,y,1,1)});
   const ground=126;
-  tower(W2*.32|0,96,10,0,16,16,2,ground);tower(W2*1.68|0,96,10,0,16,16,1,ground);
-  tower(W2*.62|0,84,12,0,20,20,3,ground);tower(W2*1.38|0,84,12,0,20,20,0,ground);
-  tower(W2|0,72,16,0,28,26,1,ground);
-  f(2,0,112,LW,32);for(let x=0;x<LW;x+=8){f(2,x+1,106,6,6);f(1,x+3,106,2,3)}
-  for(let y=114;y<144;y+=6)for(let x=((y/6)%2)*4;x<LW;x+=8)f(3,x,y,1,5);for(let y=114;y<144;y+=6)f(3,0,y,LW,1);
-  const drop=Math.max(0,1-t/800),dy=-60*drop*drop+(t>800&&t<1000?-Math.sin((t-800)/200*Math.PI)*3:0);
-  for(const [w,y] of [['BLOCK',8],['DUEL',27]]){for(const [ox,oy] of [[-1,0],[1,0],[0,-1],[0,1],[1,1],[2,2]])txt(w,W2+ox,y+oy+dy,ox===2?2:0,'center',16);txt(w,W2,y+dy,3,'center',16)}
-  if(t>900&&((now/500)|0)%2===0){f(3,W2-48,128,96,13);f(0,W2-47,129,94,11);txt(tr('pressStart'),W2,131,3,'center')}}
+  tower(W2*.32|0,96,10,0,16,16,2,ground,4);tower(W2*1.68|0,96,10,0,16,16,1,ground,2);
+  tower(W2*.62|0,84,12,0,20,20,3,ground,6);tower(W2*1.38|0,84,12,0,20,20,0,ground,3);
+  tower(W2|0,72,16,0,28,26,1,ground,1);
+  withPal(BRICK,()=>{f(2,0,112,LW,32);for(let x=0;x<LW;x+=8){f(2,x+1,106,6,6);f(1,x+3,106,2,3)}
+    for(let y=114;y<144;y+=6)for(let x=((y/6)%2)*4;x<LW;x+=8)f(3,x,y,1,5);for(let y=114;y<144;y+=6)f(3,0,y,LW,1)});
+  const drop=Math.max(0,1-t/800),dy=-60*drop*drop+(t>800&&t<1000?-Math.sin((t-800)/200*Math.PI)*3:0),col=look==='color';
+  /* The name: light outline and dark fill on the green screen; in colour a red and a blue word
+     with a dark outline */
+  for(const [w,y,rp] of [['BLOCK',8,1],['DUEL',27,6]])withPal(RAMP[rp],()=>{
+    for(const [ox,oy] of [[-1,0],[1,0],[0,-1],[0,1],[1,1],[2,2]])txt(w,W2+ox,y+oy+dy,col?3:ox===2?2:0,'center',16);txt(w,W2,y+dy,col?1:3,'center',16)});
+  if(t>900&&((now/500)|0)%2===0)withPal(RAMP[1],()=>{f(3,W2-48,128,96,13);f(col?1:0,W2-47,129,94,11);txt(tr('pressStart'),W2,131,col?0:3,'center')})}
 function render(now){
   ctx.setTransform(S,0,0,S,0,0);f(0,0,0,LW,144);
   if(mode==='title'){renderTitle(now);return}
