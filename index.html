@@ -493,7 +493,9 @@ function rotate(d){const c=G.cur;if(c.t===2)return;const r=(c.r+d+4)%4;const q={
    lands, much shorter when soft dropping). Moving or turning it does not buy more time. */
 function reLock(){}
 function hardDrop(){let n=0;while(!grounded()){G.cur={...G.cur,y:G.cur.y+1};n++}if(G.mode==='solo')G.score+=n;thud(n);lock(true)}
-function lock(hard){let top=false;for(const [x,y] of cellsOf(G.cur)){if(y<0)top=true;else G.grid[y*W+x]=G.cur.t}G.cur=null;if(top){lose();return}if(!hard)beep(110,.05,'triangle',.07);
+/* Locking: parts of a piece above the top row (after turning it near the top) are cut off. As in
+   the original, the game is only over when the next piece has no room to enter (see spawn). */
+function lock(hard){for(const [x,y] of cellsOf(G.cur))if(y>=0)G.grid[y*W+x]=G.cur.t;G.cur=null;if(!hard)beep(110,.05,'triangle',.07);
   const rows=[];for(let y=0;y<H;y++){let f=true;for(let x=0;x<W;x++)if(!G.grid[y*W+x]){f=false;break}if(f)rows.push(y)}
   if(rows.length){G.clearing=rows;G.clearT=0;tune(rows.length===4?[523,659,784,1047,1319]:[523,659,784].slice(0,rows.length+1),.07,.09)}else after()}
 function finish(){const rows=G.clearing,n=rows.length;G.grid=Array(n*W).fill(0).concat(G.grid.filter((_,i)=>!rows.includes(i/W|0)));
@@ -600,7 +602,7 @@ function toast(s){toastS=s;toastT=G&&G.mode==='solo'?2200:1200}
    Both join the channel "blockduell:<code>". Each side publishes its own absolute state: small
    patches at most 5 times a second and the full state every 2 seconds; the other side keeps the
    latest copy. Ably counts each publish and each delivery, so the rates are kept low. */
-const SWV='v67';
+const SWV='v68';
 /* The Ably key, lightly obfuscated so it is not in plain text (this is not protection: anyone
    can run the page and read it; the key's own permissions are what limit it). */
 const ABLY_KEY=(e=>{const m='blockduell',b=atob(e);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^m.charCodeAt(i%m.length));return o})('LiIfDQ4TW1EUNhooLlkGUhI8G10RVQg5Jh1NLAQPFh0wFDMOODxdFAQYXDAAHTYLXVwwKCE8GgwW');

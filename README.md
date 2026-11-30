@@ -25,7 +25,7 @@ Under INSTÄLLNINGAR, UTSEENDE, finns två utseenden: KLASSISK (grå konsol med 
 
 ## Regler
 
-Reglerna följer det klassiska handhållna originalet (59,73 bildrutor per sekund): originalets fallhastighet per nivå, poäng och nivåregel; biten låses vid nästa fallsteg efter att den landat; vridning utan sidoknuffar (I, S och Z har två lägen); originalets slumpning (L är ovanligast, O, S och T vanligast); 93 bildrutor från låsning till nästa bit när rader rensas och 2 bildrutor annars.
+Reglerna följer det klassiska handhållna originalet (59,73 bildrutor per sekund): originalets fallhastighet per nivå, poäng och nivåregel; biten låses vid nästa fallsteg efter att den landat; spelet är slut först när nästa bit inte får plats att komma in (delar av en bit som sticker upp över kanten skärs bort); vridning utan sidoknuffar (I, S och Z har två lägen); originalets slumpning (L är ovanligast, O, S och T vanligast); 93 bildrutor från låsning till nästa bit när rader rensas och 2 bildrutor annars.
 
 ## Handkontroll
 
