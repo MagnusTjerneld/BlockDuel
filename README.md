@@ -43,7 +43,7 @@ Bluetooth- eller USB-handkontroller fungerar via webbläsarens Gamepad-stöd (st
 | Start | Paus | Huvudknappen |
 | Select / Back | Musik på/av | Musik på/av |
 
-Vissa kontroller (till exempel 8BitDo i Nintendo-läge på Android) rapporterar A och B efter etikett i stället för plats, så att de hamnar omvänt. Välj då KNAPPAR: OMVÄNDA A/B under INSTÄLLNINGAR. Vänster och övre knapp (X och Y) vrider åt andra hållet i båda lägena.
+Vissa kontroller (till exempel vissa 8BitDo-kontroller på Android) rapporterar A och B efter etikett i stället för plats, så att de hamnar omvänt. Välj då KNAPPAR: OMVÄNDA A/B under INSTÄLLNINGAR. Vänster och övre knapp (X och Y) vrider åt andra hållet i båda lägena.
 
 ## Musik
 

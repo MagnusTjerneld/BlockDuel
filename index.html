@@ -889,7 +889,7 @@ document.addEventListener('contextmenu',e=>e.preventDefault());
    up only moves the cursor in menus. Polled every frame; presses go through the same paths as the
    on-screen buttons. */
 const GP_MAP={0:'DROP',1:'RR',2:'RL',3:'RL',4:'RL',5:'RR',8:'SEL',9:'START',12:'UP',13:'D',14:'L',15:'R'};
-/* Some controllers (8BitDo in Nintendo mode on Android, for one) report the bottom and right
+/* Some controllers (some 8BitDo pads on Android, for one) report the bottom and right
    buttons by label rather than position, which swaps them. KNAPPAR: OMVÄNDA A/B swaps them back.
    The left and top buttons (X and Y) both turn the piece the other way either way. */
 let padSwap=store.get('padSwap',false);
