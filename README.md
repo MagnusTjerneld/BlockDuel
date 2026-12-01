@@ -47,7 +47,7 @@ Vissa kontroller (till exempel 8BitDo i Nintendo-läge på Android) rapporterar 
 
 ## Musik
 
-`music/menu.mp3` loopar i menyerna och `music/ingame.mp3` under en omgång. Knappen LJUD slår av och på musiken; volymen för musik och ljudeffekter ställs under INSTÄLLNINGAR.
+`music/menu.mp3` loopar i menyerna. Under spel turas tre låtar om: `music/ingame.mp3`, `music/ingame-hop.mp3` och `music/ingame-bounce.mp3`. Varje ny omgång börjar med nästa låt i tur, och när en låt tar slut mitt i en omgång tar nästa vid. Knappen LJUD slår av och på musiken; volymen för musik och ljudeffekter ställs under INSTÄLLNINGAR.
 
 ## Publicera
 

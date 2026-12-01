@@ -423,26 +423,31 @@ function unlockAudio(){try{AC=AC||new(window.AudioContext||window.webkitAudioCon
   else if(jingle){jingle=false;playJingle()}preloadMusic()}catch(e){}}
 ['pointerup','touchend','click','keydown','mousedown'].forEach(t=>window.addEventListener(t,unlockAudio,{capture:true,passive:true}));
 function playJingle(){tune([392,523,659,784],.08,.1)}
-/* Music: the short theme loops in the menus, the long one while a round is running. Both are
-   decoded once and looped with Web Audio. The LJUD button turns music and effects on and off. */
-const MUSIC={menu:'music/menu.mp3',game:'music/ingame.mp3'},mBuf={},mLoad={};
-let mNow=null,mSrc=null,mGain=null;
+/* Music: the short theme loops in the menus. In a round the in-game tracks take turns: each new
+   round starts the next one, and when a track ends the next one follows. All are decoded once
+   and played with Web Audio. The LJUD button turns the music on and off. */
+const MUSIC={menu:'music/menu.mp3',g0:'music/ingame.mp3',g1:'music/ingame-hop.mp3',g2:'music/ingame-bounce.mp3'},GAME_TRACKS=['g0','g1','g2'],mBuf={},mLoad={};
+let mNow=null,mSrc=null,mGain=null,gTrack=store.get('gTrack',-1),musicG=null;
 function loadTrack(k){if(mBuf[k])return Promise.resolve();if(!AC)return Promise.reject();if(mLoad[k])return mLoad[k];
   return mLoad[k]=fetch(MUSIC[k]).then(r=>r.arrayBuffer()).then(a=>new Promise((ok,bad)=>AC.decodeAudioData(a,ok,bad))).then(b=>{mBuf[k]=b},e=>{delete mLoad[k];throw e})}
 /* Fetch and decode both themes as soon as the page opens (an audio context may be created and
    decode before the first tap; it only plays after it), menu theme first. */
 let preloading=null;
 function preloadMusic(){if(preloading)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}
-  preloading=loadTrack('menu').catch(()=>{}).then(()=>loadTrack('game')).catch(()=>{preloading=null})}
+  preloading=loadTrack('menu').catch(()=>{}).then(()=>loadTrack(GAME_TRACKS[(gTrack+1)%GAME_TRACKS.length])).catch(()=>{})
+    .then(()=>Promise.all(GAME_TRACKS.map(k=>loadTrack(k).catch(()=>{})))).catch(()=>{preloading=null})}
+function nextTrack(){gTrack=(gTrack+1)%GAME_TRACKS.length;store.set('gTrack',gTrack)}
 function stopMusic(){if(!mSrc)return;const s=mSrc,g=mGain,t=AC.currentTime;mSrc=mGain=null;
   try{g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.25);s.stop(t+.3)}catch(e){}}
 function musicTick(){
-  const want=!mus||!musVol||!AC||AC.state!=='running'||document.hidden?null:G&&!G.over?(paused?null:'game'):'menu';
+  if(G&&!G.over&&G!==musicG){musicG=G;nextTrack()}
+  const want=!mus||!musVol||!AC||AC.state!=='running'||document.hidden?null:G&&!G.over?(paused?null:GAME_TRACKS[Math.max(0,gTrack)]):'menu';
   if(want===mNow&&(!want||mSrc))return;
   stopMusic();mNow=null;if(!want)return;
   if(!mBuf[want]){loadTrack(want).catch(()=>{});return}
   const t=AC.currentTime,g=AC.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(musGain(),t+.4);g.connect(AC.destination);
-  const src=AC.createBufferSource();src.buffer=mBuf[want];src.loop=true;src.connect(g);src.start();mSrc=src;mGain=g;mNow=want}
+  const src=AC.createBufferSource();src.buffer=mBuf[want];src.loop=want==='menu';src.connect(g);src.start();mSrc=src;mGain=g;mNow=want;
+  if(!src.loop)src.onended=()=>{if(mSrc===src){mSrc=null;mNow=null;nextTrack()}}}
 /* Volumes 0..10, set under INSTÄLLNINGAR. 7 is the original level. */
 let musVol=store.get('musVol',7),sfxVol=store.get('sfxVol',7);
 const musGain=()=>.05*musVol;
@@ -602,7 +607,7 @@ function toast(s){toastS=s;toastT=G&&G.mode==='solo'?2200:1200}
    Both join the channel "blockduell:<code>". Each side publishes its own absolute state: small
    patches at most 5 times a second and the full state every 2 seconds; the other side keeps the
    latest copy. Ably counts each publish and each delivery, so the rates are kept low. */
-const SWV='v69';
+const SWV='v70';
 /* The Ably key, lightly obfuscated so it is not in plain text (this is not protection: anyone
    can run the page and read it; the key's own permissions are what limit it). */
 const ABLY_KEY=(e=>{const m='blockduell',b=atob(e);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^m.charCodeAt(i%m.length));return o})('LiIfDQ4TW1EUNhooLlkGUhI8G10RVQg5Jh1NLAQPFh0wFDMOODxdFAQYXDAAHTYLXVwwKCE8GgwW');
