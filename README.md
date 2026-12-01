@@ -35,10 +35,13 @@ Bluetooth- eller USB-handkontroller fungerar via webbläsarens Gamepad-stöd (st
 
 | Knapp | I spelet | I menyn |
 |---|---|---|
-| Styrkors / vänster spak | Flytta, ned = snabbare | Flytta markören |
+| Styrkors vänster/höger | Flytta | Flytta markören |
+| Styrkors ned | Snabbare fall | Flytta markören |
+| Styrkors upp | Släpp biten hela vägen | Flytta markören |
+| Vänster spak | Flytta, ned = snabbare (upp släpper inte) | Flytta markören |
 | Höger knapp (A) | Vrid höger | Välj |
-| Nedre knapp (B) | Släpp | Tillbaka |
-| Vänster och övre knapp, L1 | Vrid vänster | |
+| Nedre knapp (B) | Vrid vänster | Tillbaka |
+| Vänster och övre knapp (X, Y), L1 | Vrid vänster | |
 | R1 | Vrid höger | |
 | Start | Paus | Huvudknappen |
 | Select / Back | Musik på/av | Musik på/av |
@@ -73,7 +76,7 @@ Allt är statiska filer. Kräver HTTPS för att kunna installeras som app.
 
 **Kvarvarande avvikelser från originalet** (medvetna):
 
-- B släpper biten hela vägen ned (originalet saknar hårt släpp).
+- Upp på styrkorset släpper biten hela vägen ned (originalet saknar hårt släpp). På skärmens styrkors gäller det bara ett rent tryck, inte när tummen glider dit.
 - En svag skuggbit visar var biten landar (finns inte i originalet).
 - En sidledsförflyttning sker direkt vid knapptrycket; i originalet kommer den två bildrutor (33 ms) senare.
 - En intryckt riktning upprepas efter 12 bildrutor och sedan var 5:e (originalet: 23 och 9), för ett jämnare flyt.

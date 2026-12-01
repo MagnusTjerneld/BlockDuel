@@ -45,7 +45,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelate
 .dpad::after{content:"";position:absolute;inset:0 33.3%;background:#2b2a33;border-radius:5px;box-shadow:0 4px 0 #0004}
 .dpad button{position:absolute;z-index:1;width:33.4%;height:33.4%;border:0;background:transparent;padding:0;cursor:pointer}
 .dpad button::after{content:"";position:absolute;inset:32%;background:#55535f;clip-path:polygon(50% 8%,92% 88%,8% 88%)}
-.dpad [data-k=RL]{left:33.3%;top:0}.dpad [data-k=D]{left:33.3%;bottom:0}.dpad [data-k=L]{left:0;top:33.3%}.dpad [data-k=R]{right:0;top:33.3%}
+.dpad [data-k=UP]{left:33.3%;top:0}.dpad [data-k=D]{left:33.3%;bottom:0}.dpad [data-k=L]{left:0;top:33.3%}.dpad [data-k=R]{right:0;top:33.3%}
 .dpad [data-k=D]::after{transform:rotate(180deg)}.dpad [data-k=L]::after{transform:rotate(-90deg)}.dpad [data-k=R]::after{transform:rotate(90deg)}
 .dpad button.on{background:#0003;border-radius:4px}
 .ab{justify-self:end;display:flex;gap:6cqw;transform:rotate(-25deg);margin:0 3cqw 4cqw 0}
@@ -306,14 +306,14 @@ body.padv :is(.ctl,.name,.grill,.help){display:none}
   <div class="name">Block Duel</div>
   <div class="ctl">
     <div class="dpad">
-      <button data-k="RL" data-ia="rotL" aria-label="Vrid vänster"></button><button data-k="L" data-ia="left" aria-label="Vänster"></button>
+      <button data-k="UP" data-ia="drop" aria-label="Släpp"></button><button data-k="L" data-ia="left" aria-label="Vänster"></button>
       <button data-k="R" data-ia="right" aria-label="Höger"></button><button data-k="D" data-ia="down" aria-label="Ner"></button>
     </div>
-    <div class="ab"><button data-k="DROP" data-l="B" data-ia="drop" aria-label="Släpp"></button><button data-k="RR" data-l="A" data-ia="rotR" aria-label="Vrid höger"></button></div>
+    <div class="ab"><button data-k="B" data-l="B" data-ia="rotL" aria-label="Vrid vänster"></button><button data-k="A" data-l="A" data-ia="rotR" aria-label="Vrid höger"></button></div>
     <div class="ss"><button data-k="SEL" data-l="LJUD" data-il="soundKey" data-ia="soundOnOff" aria-label="Ljud av/på"></button><button data-k="START" data-l="START" data-ia="startPause" aria-label="Start/paus"></button></div>
   </div>
   <div class="grill"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-  <p class="help" data-i="help">← → flytta · ↓ snabbare · mellanslag släpp · ↑/X vrid höger · Z vrid vänster · Enter paus</p>
+  <p class="help" data-i="help">← → flytta · ↓ snabbare · ↑/mellanslag släpp · X vrid höger · Z vrid vänster · Enter paus</p>
 </div>
 
 <script src="vendor/ably-pubsub-device-3.3.0.min.js"></script>
@@ -350,7 +350,7 @@ sv:{strip:'LINK · 2 SPELARE',field:'Spelplan',yourName:'DITT NAMN',startLevel:'
   sfxDown:'Sänk ljudeffekterna',sfxUp:'Höj ljudeffekterna',soundBtn:'LJUD-knappen: musik på/av',connLost:'ANSLUTNINGEN BRÖTS',
   resumeBack:'Spelet fortsätter med nedräkning när kontakten är tillbaka.',quit:'AVSLUTA',pause:'PAUS',cont:'FORTSÄTT',resumeBoth:'Spelet fortsätter hos båda efter en nedräkning.',
   rotL:'Vrid vänster',left:'Vänster',right:'Höger',down:'Ner',drop:'Släpp',rotR:'Vrid höger',soundKey:'LJUD',soundOnOff:'Ljud av/på',startPause:'Start/paus',
-  help:'← → flytta · ↓ snabbare · mellanslag släpp · ↑/X vrid höger · Z vrid vänster · Enter paus',
+  help:'← → flytta · ↓ snabbare · ↑/mellanslag släpp · X vrid höger · Z vrid vänster · Enter paus',
   lang:'SPRÅK: SVENSKA',pads:'KNAPPAR: ',padStd:'STANDARD',padSwap:'OMVÄNDA A/B',look:'UTSEENDE: ',classicLook:'KLASSISK',colorLook:'FÄRG',view:'VY: ',hand:'HANDKONSOL',pad:'HANDKONTROLL',share:'DELA TOPPLISTA: ',on:'PÅ',off:'AV',
   plusLines:n=>n===1?'+1 RAD!':'+'+n+' RADER!',levelUp:n=>'NIVÅ '+n+'!',gameOver:'SPELET SLUT',score:n=>'POÄNG '+n,
   rankPhone:n=>'PLACERING '+n+' PÅ TELEFONEN',rankAll:n=>'PLACERING '+n+' AV ALLA',opponent:'MOTSPELAREN',draw:'OAVGJORT',firstTo:n=>'FÖRST TILL '+n,
@@ -374,7 +374,7 @@ en:{strip:'LINK · 2 PLAYERS',field:'Playfield',yourName:'YOUR NAME',startLevel:
   sfxDown:'Sound effects down',sfxUp:'Sound effects up',soundBtn:'SOUND button: music on/off',connLost:'CONNECTION LOST',
   resumeBack:'The game resumes with a countdown when the connection is back.',quit:'QUIT',pause:'PAUSE',cont:'CONTINUE',resumeBoth:'The game resumes for both after a countdown.',
   rotL:'Rotate left',left:'Left',right:'Right',down:'Down',drop:'Drop',rotR:'Rotate right',soundKey:'SOUND',soundOnOff:'Sound on/off',startPause:'Start/pause',
-  help:'← → move · ↓ faster · space drop · ↑/X rotate right · Z rotate left · Enter pause',
+  help:'← → move · ↓ faster · ↑/space drop · X rotate right · Z rotate left · Enter pause',
   lang:'LANGUAGE: ENGLISH',pads:'BUTTONS: ',padStd:'STANDARD',padSwap:'SWAP A/B',look:'LOOK: ',classicLook:'CLASSIC',colorLook:'COLOUR',view:'VIEW: ',hand:'HANDHELD',pad:'CONTROLLER',share:'SHARE SCORES: ',on:'ON',off:'OFF',
   plusLines:n=>n===1?'+1 LINE!':'+'+n+' LINES!',levelUp:n=>'LEVEL '+n+'!',gameOver:'GAME OVER',score:n=>'SCORE '+n,
   rankPhone:n=>'RANK '+n+' ON THIS PHONE',rankAll:n=>'RANK '+n+' OF ALL',opponent:'OPPONENT',draw:'DRAW',firstTo:n=>'FIRST TO '+n,
@@ -607,7 +607,7 @@ function toast(s){toastS=s;toastT=G&&G.mode==='solo'?2200:1200}
    Both join the channel "blockduell:<code>". Each side publishes its own absolute state: small
    patches at most 5 times a second and the full state every 2 seconds; the other side keeps the
    latest copy. Ably counts each publish and each delivery, so the rates are kept low. */
-const SWV='v70';
+const SWV='v71';
 /* The Ably key, lightly obfuscated so it is not in plain text (this is not protection: anyone
    can run the page and read it; the key's own permissions are what limit it). */
 const ABLY_KEY=(e=>{const m='blockduell',b=atob(e);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^m.charCodeAt(i%m.length));return o})('LiIfDQ4TW1EUNhooLlkGUhI8G10RVQg5Jh1NLAQPFh0wFDMOODxdFAQYXDAAHTYLXVwwKCE8GgwW');
@@ -863,9 +863,15 @@ function press(k){
 function release(k){if((k==='L'&&hold.d===-1)||(k==='R'&&hold.d===1))hold.d=0;if(k==='D'&&G)G.soft=false}
 /* D-pad and thumb pads: one pointer per finger; a finger held on left, right or down can slide
    to a neighbour and the press moves with it. Rotate and drop never fire from a slide. */
+/* Buttons on the screen and on a controller: A turns right, B turns left (as in the original),
+   up drops the piece (only from a clean press on the screen's D-pad, never from a slide), down
+   speeds it up. In menus A chooses, B goes back and up moves the cursor. */
+function btn(k){if(mode==='title'){leaveTitle();return}
+  const m=cur?{A:'RR',B:'DROP',UP:'RL',SUP:'RL',X:null}[k]:{A:'RR',B:'RL',X:'RL',UP:'DROP',SUP:null}[k];
+  if(m===null)return;press(m===undefined?k:m)}
 const SLIDE=new Set(['L','R','D']),held=new Map();
 const vib=()=>{if(snd&&navigator.vibrate)try{navigator.vibrate(8)}catch(e){}};
-const bOn=b=>{b.classList.add('on');vib();press(b.dataset.k)},bOff=b=>{b.classList.remove('on');release(b.dataset.k)};
+const bOn=b=>{b.classList.add('on');vib();btn(b.dataset.k)},bOff=b=>{b.classList.remove('on');release(b.dataset.k)};
 document.querySelectorAll('.dpad').forEach(g=>{
   g.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('[data-k]');if(!b||!g.contains(b))return;e.preventDefault();
     try{g.setPointerCapture(e.pointerId)}catch(_){}unlockAudio();const o=held.get(e.pointerId);if(o)bOff(o);held.set(e.pointerId,b);bOn(b)});
@@ -875,7 +881,7 @@ document.querySelectorAll('.dpad').forEach(g=>{
   const up=e=>{const b=held.get(e.pointerId);if(b){held.delete(e.pointerId);bOff(b)}};
   ['pointerup','pointercancel','lostpointercapture'].forEach(t=>g.addEventListener(t,up))});
 document.querySelectorAll('[data-k]').forEach(b=>{if(b.closest('.dpad'))return;const k=b.dataset.k;
-  b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add('on');unlockAudio();if(k==='RR'||k==='RL'||k==='DROP')vib();press(k)});
+  b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add('on');unlockAudio();if(k==='A'||k==='B')vib();btn(k)});
   const up=()=>{if(!b.classList.contains('on'))return;b.classList.remove('on');release(k)};
   ['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,up))});
 document.addEventListener('pointerdown',()=>{unlockAudio();if(mode==='title')leaveTitle()});
@@ -884,11 +890,11 @@ document.addEventListener('click',e=>{if(e.isTrusted&&Date.now()-titleLeftAt<500
 function leaveTitle(){if(mode!=='title')return;mode='menu';titleLeftAt=Date.now();jingle=true;unlockAudio();show('s-menu');if(!$('name').value.trim())$('nameHint').textContent=tr('nameHint')}
 document.addEventListener('contextmenu',e=>e.preventDefault());
 /* Game controllers (Bluetooth or USB) through the Gamepad API, standard layout, by position like
-   the handheld: right face button = A (rotate right), bottom = B (drop), left/top face buttons and
-   L1 = rotate left, R1 = rotate right, Start = START, Select/Back = LJUD. D-pad or left stick moves;
-   up only moves the cursor in menus. Polled every frame; presses go through the same paths as the
-   on-screen buttons. */
-const GP_MAP={0:'DROP',1:'RR',2:'RL',3:'RL',4:'RL',5:'RR',8:'SEL',9:'START',12:'UP',13:'D',14:'L',15:'R'};
+   the handheld: right face button = A (rotate right), bottom = B (rotate left), left/top face
+   buttons and L1 = rotate left, R1 = rotate right, D-pad up = drop, Start = START, Select/Back =
+   LJUD. D-pad or left stick moves; the stick's up only moves the cursor in menus (a flick must not
+   drop a piece). Polled every frame; presses go through the same paths as the on-screen buttons. */
+const GP_MAP={0:'B',1:'A',2:'X',3:'X',4:'X',5:'A',8:'SEL',9:'START',12:'UP',13:'D',14:'L',15:'R'};
 /* Some controllers (some 8BitDo pads on Android, for one) report the bottom and right
    buttons by label rather than position, which swaps them. KNAPPAR: OMVÄNDA A/B swaps them back.
    The left and top buttons (X and Y) both turn the piece the other way either way. */
@@ -903,14 +909,14 @@ function pollPads(){let pads;try{pads=navigator.getGamepads?navigator.getGamepad
   for(const p of pads||[]){if(!p||p.connected===false)continue;
     for(const i in GP_MAP){const b=p.buttons&&p.buttons[i];if(b&&(b.pressed||b.value>.5))raw[i]=1}
     const ax=(p.axes&&p.axes[0])||0,ay=(p.axes&&p.axes[1])||0;
-    if(ax<-.5)now.L=1;if(ax>.5)now.R=1;if(ay>.5)now.D=1;if(ay<-.5)now.UP=1}
+    if(ax<-.5)now.L=1;if(ax>.5)now.R=1;if(ay>.5)now.D=1;if(ay<-.5)now.SUP=1}
   for(const i in raw)if(!(i in gpRaw)){gpRaw[i]=gpKey(i);gpDown(gpRaw[i])}
-  for(const i in gpRaw)if(!raw[i]){const k=gpRaw[i];delete gpRaw[i];if(k!=='UP')release(k)}
+  for(const i in gpRaw)if(!raw[i]){const k=gpRaw[i];delete gpRaw[i];release(k)}
   for(const k in now)if(!gpPrev[k])gpDown(k);
-  for(const k in gpPrev)if(!now[k]&&k!=='UP')release(k);
+  for(const k in gpPrev)if(!now[k])release(k);
   gpPrev=now}
-function gpDown(k){if(k==='UP'){if(mode==='title')leaveTitle();else if(cur)menuKey('RL');return}press(k)}
-const KM={ArrowLeft:'L',ArrowRight:'R',ArrowDown:'D',ArrowUp:'RR',' ':'DROP',x:'RR',X:'RR',z:'RL',Z:'RL',Enter:'START',Shift:'SEL'};
+function gpDown(k){btn(k)}
+const KM={ArrowLeft:'L',ArrowRight:'R',ArrowDown:'D',ArrowUp:'DROP',' ':'DROP',x:'RR',X:'RR',z:'RL',Z:'RL',Enter:'START',Shift:'SEL'};
 const MENU_KEYS={ArrowUp:'RL',ArrowDown:'D',ArrowLeft:'L',ArrowRight:'R',Enter:'RR',' ':'RR',x:'RR',X:'RR',Escape:'DROP',Backspace:'DROP',z:'DROP',Z:'DROP',Shift:'SEL'};
 addEventListener('keydown',e=>{
   if(mode==='title'){if(['Shift','Control','Alt','Meta','Tab'].includes(e.key))return;e.preventDefault();leaveTitle();return}
