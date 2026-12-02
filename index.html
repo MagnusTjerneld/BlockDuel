@@ -28,7 +28,9 @@ html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Rubik,system-ui,sans-serif;overflow:hidden;display:grid;place-items:center;
   padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
   touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.dev{position:relative;width:min(100%,calc((100vh - 24px)*.57));width:min(100%,calc((100dvh - 24px)*.57));background:linear-gradient(160deg,var(--case),var(--case2));border-radius:16px 16px 76px 16px;padding:5% 5% 9%;
+/* The case's padding follows its own width (--dw): a percentage would be taken from the page's
+   width and squeeze the screen on a wide monitor */
+.dev{position:relative;--dw:min(100vw - 16px,(100dvh - 24px)*.55);width:var(--dw);background:linear-gradient(160deg,var(--case),var(--case2));border-radius:16px 16px 76px 16px;padding:calc(var(--dw)*.05) calc(var(--dw)*.05) calc(var(--dw)*.09);
   box-shadow:0 2px 0 #fff9 inset,0 -5px 0 #0002 inset,0 22px 44px #0004;container-type:inline-size}
 .bez{background:var(--bez);border-radius:10px 10px 46px 10px;padding:3.5% 9% 7%;box-shadow:0 2px 0 #0003 inset}
 .strip{display:flex;align-items:center;gap:2cqw;color:#cfcce0;font:800 italic 2.6cqw Rubik,sans-serif;letter-spacing:.02em;margin-bottom:3%}
@@ -107,9 +109,9 @@ html,body{touch-action:none;overscroll-behavior:none}
 /* Landscape handheld: a wide body with the screen in the middle, the D-pad to the left, A/B to
    the right and START/LJUD below them. Same elements, laid out on a grid. */
 @media (orientation:landscape) and (pointer:coarse),(orientation:landscape) and (max-height:620px){
-  body:not(.padv) .dev{width:min(100%,calc((100vh - 16px)*1.95));width:min(100%,calc((100dvh - 16px)*1.95));display:grid;
+  body:not(.padv) .dev{--dw:min(100vw - 16px,(100dvh - 16px)*1.95);width:var(--dw);display:grid;
     grid-template-columns:minmax(0,1fr) minmax(0,1.9fr) minmax(0,1fr);grid-template-rows:1fr auto auto 1fr auto;grid-template-areas:"dp bz ." "dp bz ab" "dp bz ss" "dp bz ." "dp ft .";align-items:center;
-    column-gap:2%;padding:2.2% 3%;border-radius:9% / 16%}
+    column-gap:2%;padding:calc(var(--dw)*.022) calc(var(--dw)*.03);border-radius:9% / 16%}
   body:not(.padv) .bez{grid-area:bz;padding:1.4cqw 4.5cqw 2.6cqw;border-radius:2cqw 2cqw 7cqw 2cqw}
   body:not(.padv) .strip{font-size:1.4cqw;margin-bottom:1.2cqw;gap:1cqw}
   body:not(.padv) .strip i{height:.35cqw}
@@ -652,7 +654,7 @@ function toast(s){toastS=s;toastT=G&&G.mode==='solo'?2200:1200}
    Both join the channel "blockduell:<code>". Each side publishes its own absolute state: small
    patches at most 5 times a second and the full state every 2 seconds; the other side keeps the
    latest copy. Ably counts each publish and each delivery, so the rates are kept low. */
-const SWV='v76';
+const SWV='v77';
 /* The Ably key, lightly obfuscated so it is not in plain text (this is not protection: anyone
    can run the page and read it; the key's own permissions are what limit it). */
 const ABLY_KEY=(e=>{const m='blockduell',b=atob(e);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^m.charCodeAt(i%m.length));return o})('LiIfDQ4TW1EUNhooLlkGUhI8G10RVQg5Jh1NLAQPFh0wFDMOODxdFAQYXDAAHTYLXVwwKCE8GgwW');

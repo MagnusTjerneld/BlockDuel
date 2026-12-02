@@ -1,6 +1,6 @@
 // Block Duel service worker: the whole app is cached so it starts offline.
 // Bump VERSION when any file changes so phones pick up the new version.
-const VERSION = 'blockduell-v76';
+const VERSION = 'blockduell-v77';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'vendor/ably-pubsub-device-3.3.0.min.js', 'vendor/ably-liveobjects-3.3.0.umd.min.js',
   'fonts/press-start-2p-latin-400-normal.woff2', 'fonts/rubik-latin-700-italic.woff2', 'fonts/rubik-latin-800-italic.woff2',
