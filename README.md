@@ -50,11 +50,11 @@ Vissa kontroller (till exempel vissa 8BitDo-kontroller på Android) rapporterar 
 
 ## TV: två spelare på samma skärm
 
-`/TV/` (till exempel https://magnustjerneld.github.io/BlockDuel/TV/) startar ett läge för TV eller dator med båda spelplanerna bredvid varandra i 16:9. Skärmen är 320x180 bildpunkter och skalar jämnt till 720p, 1080p och 4K. Samma spelregler och kod som på telefonen; skräprader går direkt mellan spelarna.
+`/TV/` (till exempel https://magnustjerneld.github.io/BlockDuel/TV/), eller INSTÄLLNINGAR, TV-LÄGE i appen, startar ett läge för TV eller dator med båda spelplanerna bredvid varandra i 16:9. Skärmen är 320x180 bildpunkter och skalar jämnt till 720p, 1080p och 4K. Samma spelregler och kod som på telefonen; skräprader går direkt mellan spelarna.
 
 - **Handkontroller:** den kontroll som först trycker på en knapp blir P1, nästa P2 (det trycket gör inget annat). Knapparna är desamma som på telefonen: A vrider höger, B vänster, upp släpper, START pausar.
 - **Tangentbord:** P1 WASD (W släpper) och Q/E för att vrida; P2 piltangenterna (upp släpper) och , / . för att vrida. Enter pausar.
-- **Menyn:** antal rundor, regel, startfyllnad, utseende och startnivå för var och en av spelarna.
+- **Menyn:** antal rundor, regel, startfyllnad, utseende och startnivå för var och en av spelarna. LÄMNA TV-LÄGET går tillbaka till vanliga appen. Appen minns vilket läge den lämnades i.
 
 ### På Steam Machine (SteamOS)
 

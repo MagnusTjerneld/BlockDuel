@@ -190,6 +190,7 @@ body.tv>.lcd{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);widt
 .tvov .mpanel{display:flex;flex-direction:column;gap:9px;background:var(--l0);border:3px solid var(--l3);box-shadow:5px 5px 0 var(--l3);padding:12px 16px 8px}
 .tvov h1{font-size:38px}.tvov .sm{font-size:13px}.tvov .pl{font-size:20px}
 .tvov button{font-size:20px;min-height:50px}.tvov .cyc{font-size:15px;min-height:36px;white-space:nowrap}
+.tvov button.link{min-height:30px;font-size:14px;padding:0}
 .tvgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.tvkeys{opacity:.7}
 .tvov .trophy{width:120px;height:120px}
 /* In-screen scrollbar: the screens scroll by dragging (the page itself blocks touch panning) and
@@ -259,6 +260,7 @@ body.tv>.lcd{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);widt
           </div>
           <p class="sm" id="tvPads"></p>
           <p class="sm tvkeys" data-i="tvKeys">TANGENTBORD: P1 WASD + Q/E · P2 PILAR + , / .</p>
+          <button class="link" id="bTvExit" data-i="fromTv">LÄMNA TV-LÄGET</button>
         </div>
       </div>
       <div class="ov tvov tvmid" id="s-tvres">
@@ -315,6 +317,7 @@ body.tv>.lcd{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);widt
         <button class="cyc" id="cLang">SPRÅK: SVENSKA</button>
         <button class="cyc" id="cLook">UTSEENDE: KLASSISK</button>
         <button class="cyc" id="cPad">KNAPPAR: STANDARD</button>
+        <button class="cyc" id="cTv" data-i="toTv">TV-LÄGE (2 SPELARE)</button>
         <p class="sm" data-i="soundBtn">LJUD-knappen: musik på/av</p>
         <button class="p" id="bSetBack" data-i="done">KLAR</button>
         <p class="sm" id="ver"></p>
@@ -406,7 +409,7 @@ sv:{strip:'LINK · 2 SPELARE',field:'Spelplan',yourName:'DITT NAMN',startLevel:'
   waitOther:c=>'Väntar. Den andra skriver koden '+c+'.',connectingS:'Ansluter…',opp:'MOTSPELARE',updateApp:'Uppdatera appen på båda telefonerna.',
   syncing:'Synkar inställningar…',waitReady:n=>'Väntar på att '+n+' trycker REDO.',oppReady:n=>n+' är redo!',pressReady:'Tryck REDO när ni är klara.',waitNext:n=>'Väntar på '+n+'…',oppNext:n=>n+' är redo för nästa runda!',
   room:'RUM ',nextRound:'NÄSTA RUNDA',again:'IGEN',player:'SPELARE',lvOpt:n=>'NIVÅ '+n,nameFirst:'SKRIV DITT NAMN FÖRST',nameHint:'SKRIV DITT NAMN',
-  musOn:'MUSIK PÅ',play:'SPELA',tvKeys:'TANGENTBORD: P1 WASD + Q/E · P2 PILAR + , / .',tvPadOn:'HANDKONTROLL',tvPadJoin:'TRYCK A',tvLv:(p,n)=>'NIVÅ P'+p+': '+n,musOff:'MUSIK AV',cOpp:'MOTSPEL',cWait:'VÄNTAR',cWins:'VINST',cScore:'POÄNG',cBest:'BÄST',cLevel:'NIVÅ',cLines:'RADER',cNext:'NÄSTA',pressStart:'TRYCK START'},
+  musOn:'MUSIK PÅ',play:'SPELA',toTv:'TV-LÄGE (2 SPELARE)',fromTv:'LÄMNA TV-LÄGET',tvKeys:'TANGENTBORD: P1 WASD + Q/E · P2 PILAR + , / .',tvPadOn:'HANDKONTROLL',tvPadJoin:'TRYCK A',tvLv:(p,n)=>'NIVÅ P'+p+': '+n,musOff:'MUSIK AV',cOpp:'MOTSPEL',cWait:'VÄNTAR',cWins:'VINST',cScore:'POÄNG',cBest:'BÄST',cLevel:'NIVÅ',cLines:'RADER',cNext:'NÄSTA',pressStart:'TRYCK START'},
 en:{strip:'LINK · 2 PLAYERS',field:'Playfield',yourName:'YOUR NAME',startLevel:'Start level',p2:'2 PLAYERS',p1:'1 PLAYER',top:'HIGH SCORES',settings:'SETTINGS',
   roomCode:'ROOM CODE',sameCode:'Enter the same code on both phones.',newCode:'NEW CODE',join:'JOIN',back:'BACK',matchSettings:'MATCH SETTINGS',leave:'LEAVE',
   copyLink:'Copy link status',menu:'MENU',newMatch:'NEW MATCH',done:'DONE',music:'MUSIC',sound:'SOUND',musDown:'Music down',musUp:'Music up',
@@ -430,7 +433,7 @@ en:{strip:'LINK · 2 PLAYERS',field:'Playfield',yourName:'YOUR NAME',startLevel:
   waitOther:c=>'Waiting. The other player enters the code '+c+'.',connectingS:'Connecting…',opp:'OPPONENT',updateApp:'Update the app on both phones.',
   syncing:'Syncing settings…',waitReady:n=>'Waiting for '+n+' to press READY.',oppReady:n=>n+' is ready!',pressReady:'Press READY when you are both set.',waitNext:n=>'Waiting for '+n+'…',oppNext:n=>n+' is ready for the next round!',
   room:'ROOM ',nextRound:'NEXT ROUND',again:'AGAIN',player:'PLAYER',lvOpt:n=>'LEVEL '+n,nameFirst:'ENTER YOUR NAME FIRST',nameHint:'ENTER YOUR NAME',
-  musOn:'MUSIC ON',play:'PLAY',tvKeys:'KEYBOARD: P1 WASD + Q/E · P2 ARROWS + , / .',tvPadOn:'CONTROLLER',tvPadJoin:'PRESS A',tvLv:(p,n)=>'LEVEL P'+p+': '+n,musOff:'MUSIC OFF',cOpp:'OPPONENT',cWait:'WAITING',cWins:'WINS',cScore:'SCORE',cBest:'BEST',cLevel:'LEVEL',cLines:'LINES',cNext:'NEXT',pressStart:'PRESS START'}};
+  musOn:'MUSIC ON',play:'PLAY',toTv:'TV MODE (2 PLAYERS)',fromTv:'LEAVE TV MODE',tvKeys:'KEYBOARD: P1 WASD + Q/E · P2 ARROWS + , / .',tvPadOn:'CONTROLLER',tvPadJoin:'PRESS A',tvLv:(p,n)=>'LEVEL P'+p+': '+n,musOff:'MUSIC OFF',cOpp:'OPPONENT',cWait:'WAITING',cWins:'WINS',cScore:'SCORE',cBest:'BEST',cLevel:'LEVEL',cLines:'LINES',cNext:'NEXT',pressStart:'PRESS START'}};
 let lang=store.get('lang',null);if(lang!=='sv'&&lang!=='en')lang=/^sv\b/i.test(navigator.language||'')?'sv':'en';
 const tr=(k,...a)=>{const v=TX[lang][k]??TX.sv[k];return typeof v==='function'?v(...a):v};
 
@@ -649,7 +652,7 @@ function toast(s){toastS=s;toastT=G&&G.mode==='solo'?2200:1200}
    Both join the channel "blockduell:<code>". Each side publishes its own absolute state: small
    patches at most 5 times a second and the full state every 2 seconds; the other side keeps the
    latest copy. Ably counts each publish and each delivery, so the rates are kept low. */
-const SWV='v73';
+const SWV='v74';
 /* The Ably key, lightly obfuscated so it is not in plain text (this is not protection: anyone
    can run the page and read it; the key's own permissions are what limit it). */
 const ABLY_KEY=(e=>{const m='blockduell',b=atob(e);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^m.charCodeAt(i%m.length));return o})('LiIfDQ4TW1EUNhooLlkGUhI8G10RVQg5Jh1NLAQPFh0wFDMOODxdFAQYXDAAHTYLXVwwKCE8GgwW');
@@ -1181,7 +1184,10 @@ function render(now){
    direction and the toast are swapped in and out), so the rules are the same code as on the
    phone. Garbage goes straight from one game to the other. Controllers become P1 and P2 in the
    order they first press a button; keyboard: P1 WASD + Q/E, P2 arrows + , and . */
-const TV=QS.has('tv');
+/* TV mode is on with ?tv (the /TV/ address) or when chosen in the app; the choice is kept, so the
+   installed app opens in the mode it was left in. Switching reloads the page in the other mode. */
+const TV=QS.has('tv')||store.get('tvMode',false);
+function setTvMode(on){store.set('tvMode',on);location.replace(on?'./?tv':'./')}
 const P=[0,1].map(()=>({G:null,hold:{d:0,t:0,pend:0},toastS:'',toastT:0}));
 let tvW=[0,0],tvSlots=[null,null],tvLv=[store.get('tvLv0',0),store.get('tvLv1',0)],tvRound=0;const tvPrev={};
 function withP(i,fn){const p=P[i],sG=G,sH=hold,sS=toastS,sT=toastT;G=p.G;hold=p.hold;toastS=p.toastS;toastT=p.toastT;
@@ -1211,6 +1217,7 @@ function tvStart(){mode='tv';const seed=rnd32();tvRound=seed;
   G=P[0].G;cd=3000;openT=0;paused=false;show(null)}
 function tvSetCfg(p){cfg={...cfg,...p};store.set('cfg',{r:cfg.r,b:cfg.b,f:cfg.f});tvCfgText()}
 const tvNext=(a,v)=>a[(a.indexOf(v)+1)%a.length];
+$('bTvExit').onclick=()=>setTvMode(false);$('cTv').onclick=()=>setTvMode(true);
 $('bTvPlay').onclick=()=>{tvW=[0,0];tvStart()};
 $('tvB').onclick=()=>tvSetCfg({b:tvNext([1,3,5,7],cfg.b)});$('tvR').onclick=()=>tvSetCfg({r:cfg.r==='kl'?'all':'kl'});$('tvF').onclick=()=>tvSetCfg({f:tvNext([0,25,50],cfg.f)});
 $('tvLook').onclick=()=>{setLook(look==='color'?'classic':'color');tvCfgText()};
