@@ -190,7 +190,8 @@ body.tv>.lcd{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);widt
 .tvov .mpanel{display:flex;flex-direction:column;gap:9px;background:var(--l0);border:3px solid var(--l3);box-shadow:5px 5px 0 var(--l3);padding:12px 16px 8px}
 .tvov h1{font-size:38px}.tvov .sm{font-size:13px}.tvov .pl{font-size:20px}
 .tvov button{font-size:20px;min-height:50px}.tvov .cyc{font-size:15px;min-height:36px;white-space:nowrap}
-.tvov button.link{min-height:30px;font-size:14px;padding:0}
+.tvov button.link{min-height:30px;font-size:14px;padding:0 4px}
+.tvfoot{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .tvgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.tvkeys{opacity:.7}
 .tvov .trophy{width:120px;height:120px}
 /* In-screen scrollbar: the screens scroll by dragging (the page itself blocks touch panning) and
@@ -258,9 +259,8 @@ body.tv>.lcd{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);widt
             <button class="cyc" id="tvF">START</button><button class="cyc" id="tvLook">UTSEENDE</button>
             <button class="cyc" id="tvL0">NIVÅ P1</button><button class="cyc" id="tvL1">NIVÅ P2</button>
           </div>
-          <p class="sm" id="tvPads"></p>
+          <div class="tvfoot"><p class="sm" id="tvPads"></p><button class="link" id="bTvExit" data-i="fromTv">LÄMNA TV-LÄGET</button></div>
           <p class="sm tvkeys" data-i="tvKeys">TANGENTBORD: P1 WASD + Q/E · P2 PILAR + , / .</p>
-          <button class="link" id="bTvExit" data-i="fromTv">LÄMNA TV-LÄGET</button>
         </div>
       </div>
       <div class="ov tvov tvmid" id="s-tvres">
