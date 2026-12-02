@@ -48,6 +48,21 @@ Bluetooth- eller USB-handkontroller fungerar via webbläsarens Gamepad-stöd (st
 
 Vissa kontroller (till exempel vissa 8BitDo-kontroller på Android) rapporterar A och B efter etikett i stället för plats, så att de hamnar omvänt. Välj då KNAPPAR: OMVÄNDA A/B under INSTÄLLNINGAR. Vänster och övre knapp (X och Y) vrider åt andra hållet i båda lägena.
 
+## TV: två spelare på samma skärm
+
+`/TV/` (till exempel https://magnustjerneld.github.io/BlockDuel/TV/) startar ett läge för TV eller dator med båda spelplanerna bredvid varandra i 16:9. Skärmen är 320x180 bildpunkter och skalar jämnt till 720p, 1080p och 4K. Samma spelregler och kod som på telefonen; skräprader går direkt mellan spelarna.
+
+- **Handkontroller:** den kontroll som först trycker på en knapp blir P1, nästa P2 (det trycket gör inget annat). Knapparna är desamma som på telefonen: A vrider höger, B vänster, upp släpper, START pausar.
+- **Tangentbord:** P1 WASD (W släpper) och Q/E för att vrida; P2 piltangenterna (upp släpper) och , / . för att vrida. Enter pausar.
+- **Menyn:** antal rundor, regel, startfyllnad, utseende och startnivå för var och en av spelarna.
+
+### På Steam Machine (SteamOS)
+
+1. Byt till Desktop Mode och installera Google Chrome från Discover.
+2. Öppna Konsole och ge Chrome tillgång till handkontrollerna: `flatpak --user override --filesystem=/run/udev:ro com.google.Chrome`
+3. I Steam (desktop): *Lägg till ett icke-Steam-spel*, välj Google Chrome. Öppna egenskaperna, döp om till Block Duel och lägg till sist i startalternativen: `--kiosk "https://magnustjerneld.github.io/BlockDuel/TV/"`
+4. Tillbaka i Gaming Mode: välj kontrollschemat *Gamepad* för spelet så att kontrollerna når webbläsaren som handkontroller.
+
 ## Musik
 
 `music/menu.mp3` loopar i menyerna. Under spel turas tre låtar om: `music/ingame.mp3`, `music/ingame-hop.mp3` och `music/ingame-bounce.mp3`. Varje ny omgång börjar med nästa låt i tur, och när en låt tar slut mitt i en omgång tar nästa vid. Knappen LJUD slår av och på musiken; volymen för musik och ljudeffekter ställs under INSTÄLLNINGAR.

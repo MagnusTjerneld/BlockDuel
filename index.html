@@ -180,6 +180,18 @@ body.padv :is(.ctl,.name,.grill,.help){display:none}
 #s-menu .mpanel{display:flex;flex-direction:column;gap:2.6cqw;background:var(--l0);border:3px solid var(--l3);box-shadow:4px 4px 0 var(--l3);padding:3cqw 3cqw 1cqw}
 #s-menu .mpanel :is(button,input,select){min-height:52px}#s-menu .mpanel .row{gap:2.4cqw}#s-menu .mpanel .link{min-height:40px}
 .vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* TV: no handheld, a 16:9 screen in the middle of the display; the TV screens are laid out in
+   pixels on a 1024x576 layer */
+body.tv{background:#000;display:block}
+body.tv .dev{display:none}
+body.tv>.lcd{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,calc(100vh*16/9));width:min(100vw,calc(100dvh*16/9));aspect-ratio:16/9;box-shadow:none}
+.tvov{background:transparent!important;justify-content:flex-end!important;padding:0 110px 22px!important;font:22px/1.5 "Press Start 2P",monospace;gap:12px}
+.tvov.tvmid{justify-content:center!important;padding:0 230px!important}
+.tvov .mpanel{display:flex;flex-direction:column;gap:9px;background:var(--l0);border:3px solid var(--l3);box-shadow:5px 5px 0 var(--l3);padding:12px 16px 8px}
+.tvov h1{font-size:38px}.tvov .sm{font-size:13px}.tvov .pl{font-size:20px}
+.tvov button{font-size:20px;min-height:50px}.tvov .cyc{font-size:15px;min-height:36px;white-space:nowrap}
+.tvgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.tvkeys{opacity:.7}
+.tvov .trophy{width:120px;height:120px}
 /* In-screen scrollbar: the screens scroll by dragging (the page itself blocks touch panning) and
    show a pixel track on the right edge when there is more to see */
 .ov{scrollbar-width:none}.ov::-webkit-scrollbar{display:none}
@@ -233,6 +245,33 @@ body.padv :is(.ctl,.name,.grill,.help){display:none}
         <p class="sm" id="resW"></p>
         <div class="row"><button class="p" id="bAgain">IGEN</button><button id="bMenu" data-i="menu">MENY</button></div>
         <button class="link" id="bTopRes" data-i="top">TOPPLISTA</button>
+      </div>
+
+      <!-- TV (two players on one screen): menu, round result, match winner, pause -->
+      <div class="ov tvov" id="s-tv">
+        <h1 class="vh">Block Duel TV</h1>
+        <div class="mpanel">
+          <button class="p" id="bTvPlay" data-i="play">SPELA</button>
+          <div class="tvgrid">
+            <button class="cyc" id="tvB">MATCH</button><button class="cyc" id="tvR">REGEL</button>
+            <button class="cyc" id="tvF">START</button><button class="cyc" id="tvLook">UTSEENDE</button>
+            <button class="cyc" id="tvL0">NIVÅ P1</button><button class="cyc" id="tvL1">NIVÅ P2</button>
+          </div>
+          <p class="sm" id="tvPads"></p>
+          <p class="sm tvkeys" data-i="tvKeys">TANGENTBORD: P1 WASD + Q/E · P2 PILAR + , / .</p>
+        </div>
+      </div>
+      <div class="ov tvov tvmid" id="s-tvres">
+        <div class="mpanel"><h1 id="tvResT"></h1><p class="pl" id="tvResS"></p>
+          <div class="row"><button class="p" id="bTvNext" data-i="nextRound">NÄSTA RUNDA</button><button id="bTvMenu" data-i="menu">MENY</button></div></div>
+      </div>
+      <div class="ov tvov tvmid" id="s-tvwin">
+        <div class="mpanel"><span id="tvTrophy"></span><h1 id="tvWinT"></h1><p id="tvWinL"></p><p id="tvWinS"></p>
+          <div class="row"><button class="p" id="bTvNew" data-i="newMatch">NY MATCH</button><button id="bTvWinMenu" data-i="menu">MENY</button></div></div>
+      </div>
+      <div class="ov tvov tvmid" id="s-tvpause">
+        <div class="mpanel"><h1 data-i="pause">PAUS</h1>
+          <div class="row"><button class="p" id="bTvCont" data-i="cont">FORTSÄTT</button><button id="bTvQuit" data-i="menu">MENY</button></div></div>
       </div>
 
       <div class="ov" id="s-win">
@@ -367,7 +406,7 @@ sv:{strip:'LINK · 2 SPELARE',field:'Spelplan',yourName:'DITT NAMN',startLevel:'
   waitOther:c=>'Väntar. Den andra skriver koden '+c+'.',connectingS:'Ansluter…',opp:'MOTSPELARE',updateApp:'Uppdatera appen på båda telefonerna.',
   syncing:'Synkar inställningar…',waitReady:n=>'Väntar på att '+n+' trycker REDO.',oppReady:n=>n+' är redo!',pressReady:'Tryck REDO när ni är klara.',waitNext:n=>'Väntar på '+n+'…',oppNext:n=>n+' är redo för nästa runda!',
   room:'RUM ',nextRound:'NÄSTA RUNDA',again:'IGEN',player:'SPELARE',lvOpt:n=>'NIVÅ '+n,nameFirst:'SKRIV DITT NAMN FÖRST',nameHint:'SKRIV DITT NAMN',
-  musOn:'MUSIK PÅ',musOff:'MUSIK AV',cOpp:'MOTSPEL',cWait:'VÄNTAR',cWins:'VINST',cScore:'POÄNG',cBest:'BÄST',cLevel:'NIVÅ',cLines:'RADER',cNext:'NÄSTA',pressStart:'TRYCK START'},
+  musOn:'MUSIK PÅ',play:'SPELA',tvKeys:'TANGENTBORD: P1 WASD + Q/E · P2 PILAR + , / .',tvPadOn:'HANDKONTROLL',tvPadJoin:'TRYCK A',tvLv:(p,n)=>'NIVÅ P'+p+': '+n,musOff:'MUSIK AV',cOpp:'MOTSPEL',cWait:'VÄNTAR',cWins:'VINST',cScore:'POÄNG',cBest:'BÄST',cLevel:'NIVÅ',cLines:'RADER',cNext:'NÄSTA',pressStart:'TRYCK START'},
 en:{strip:'LINK · 2 PLAYERS',field:'Playfield',yourName:'YOUR NAME',startLevel:'Start level',p2:'2 PLAYERS',p1:'1 PLAYER',top:'HIGH SCORES',settings:'SETTINGS',
   roomCode:'ROOM CODE',sameCode:'Enter the same code on both phones.',newCode:'NEW CODE',join:'JOIN',back:'BACK',matchSettings:'MATCH SETTINGS',leave:'LEAVE',
   copyLink:'Copy link status',menu:'MENU',newMatch:'NEW MATCH',done:'DONE',music:'MUSIC',sound:'SOUND',musDown:'Music down',musUp:'Music up',
@@ -391,7 +430,7 @@ en:{strip:'LINK · 2 PLAYERS',field:'Playfield',yourName:'YOUR NAME',startLevel:
   waitOther:c=>'Waiting. The other player enters the code '+c+'.',connectingS:'Connecting…',opp:'OPPONENT',updateApp:'Update the app on both phones.',
   syncing:'Syncing settings…',waitReady:n=>'Waiting for '+n+' to press READY.',oppReady:n=>n+' is ready!',pressReady:'Press READY when you are both set.',waitNext:n=>'Waiting for '+n+'…',oppNext:n=>n+' is ready for the next round!',
   room:'ROOM ',nextRound:'NEXT ROUND',again:'AGAIN',player:'PLAYER',lvOpt:n=>'LEVEL '+n,nameFirst:'ENTER YOUR NAME FIRST',nameHint:'ENTER YOUR NAME',
-  musOn:'MUSIC ON',musOff:'MUSIC OFF',cOpp:'OPPONENT',cWait:'WAITING',cWins:'WINS',cScore:'SCORE',cBest:'BEST',cLevel:'LEVEL',cLines:'LINES',cNext:'NEXT',pressStart:'PRESS START'}};
+  musOn:'MUSIC ON',play:'PLAY',tvKeys:'KEYBOARD: P1 WASD + Q/E · P2 ARROWS + , / .',tvPadOn:'CONTROLLER',tvPadJoin:'PRESS A',tvLv:(p,n)=>'LEVEL P'+p+': '+n,musOff:'MUSIC OFF',cOpp:'OPPONENT',cWait:'WAITING',cWins:'WINS',cScore:'SCORE',cBest:'BEST',cLevel:'LEVEL',cLines:'LINES',cNext:'NEXT',pressStart:'PRESS START'}};
 let lang=store.get('lang',null);if(lang!=='sv'&&lang!=='en')lang=/^sv\b/i.test(navigator.language||'')?'sv':'en';
 const tr=(k,...a)=>{const v=TX[lang][k]??TX.sv[k];return typeof v==='function'?v(...a):v};
 
@@ -473,7 +512,7 @@ const tune=(fs,gap,d,type)=>fs.forEach((f,i)=>beep(f,d,type||'square',.05,i*gap)
    row from the bottom (the game-over curtain in reverse). openT<0 means no curtain. */
 const OPEN_HOLD=150,OPEN_ROW=35,OPEN_MS=OPEN_HOLD+H*OPEN_ROW+60;let openT=-1;
 let G=null,cd=0,paused=false,toastT=0,toastS='',mode='title',titleT0=performance.now(),titleLeftAt=0;
-const hold={d:0,t:0,pend:0};
+let hold={d:0,t:0,pend:0};
 function newGame(seed,lv,m,fill=0){hold.pend=0;G={grid:Array(W*H).fill(0),bag:[],r:rng(seed),hr:rng(rnd32()),cur:null,next:0,lines:0,lv,start:lv,pend:0,sent:0,recv:0,score:0,over:false,mode:m,clearing:null,clearT:0,fallT:0,lockT:0,lockN:0,soft:false};
   /* Start scenario: the bottom 25 or 50 % filled with random blocks, every row with at least one
      hole. Seeded from the round's seed on its own stream, so both players get the same field and
@@ -505,7 +544,7 @@ function lock(hard){for(const [x,y] of cellsOf(G.cur))if(y>=0)G.grid[y*W+x]=G.cu
   if(rows.length){G.clearing=rows;G.clearT=0;tune(rows.length===4?[523,659,784,1047,1319]:[523,659,784].slice(0,rows.length+1),.07,.09)}else after()}
 function finish(){const rows=G.clearing,n=rows.length;G.grid=Array(n*W).fill(0).concat(G.grid.filter((_,i)=>!rows.includes(i/W|0)));
   G.lines+=n;G.score+=[0,40,100,300,1200][n]*(G.lv+1);{const pl=G.lv;G.lv=levelFor(G.start,G.lines);if(G.lv>pl)levelUp()}G.clearing=null;
-  if(G.mode==='vs'){const s=cfg.r==='kl'?[0,0,1,2,4][n]:n;G.sent+=s;setMe({sent:G.sent,l:G.lines});if(s)toast(tr('plusLines',s))}
+  if(G.mode==='vs'||G.mode==='tv'){const s=cfg.r==='kl'?[0,0,1,2,4][n]:n;G.sent+=s;if(G.mode==='vs')setMe({sent:G.sent,l:G.lines});if(s)toast(tr('plusLines',s))}
   after()}
 function after(){if(G.pend){const n=Math.min(G.pend,H);G.pend=0;let top=false;for(let i=0;i<n*W;i++)if(G.grid[i])top=true;
     const h=G.hr()*W|0;G.grid=G.grid.slice(n*W);for(let k=0;k<n;k++)for(let x=0;x<W;x++)G.grid.push(x===h?0:8);beep(80,.18,'sawtooth',.05);if(top){lose();return}}
@@ -519,13 +558,16 @@ function update(dt){
   else{G.fallT+=dt;while(G.cur&&G.fallT>=iv&&!grounded()){G.fallT-=iv;G.cur={...G.cur,y:G.cur.y+1};if(G.soft&&G.mode==='solo')G.score++}}
 }
 /* Level up: a rising fanfare after the line-clear sound, and the new level on the screen */
-function levelUp(){[523,659,784,1047,784,1047,1319].forEach((f,i)=>beep(f,.09,'triangle',.06,.38+i*.075));setTimeout(()=>{if(G&&!G.over)toast(tr('levelUp',G.lv))},350)}
+function levelUp(){[523,659,784,1047,784,1047,1319].forEach((f,i)=>beep(f,.09,'triangle',.06,.38+i*.075));const g=G;setTimeout(()=>gToast(g,()=>tr('levelUp',g.lv)),350)}
+/* A toast for a given game, also when the TV is running two */
+function gToast(g,fn){if(!g||g.over)return;const i=TV?P.findIndex(p=>p.G===g):-1;if(i>=0)withP(i,()=>toast(fn()));else if(G===g)toast(fn())}
 function endRound(){G.over=true;G.cur=null;G.soft=false;hold.d=0;hold.pend=0}
 /* Game over curtain: a short pause on the final position, then the field fills row by row from
    the bottom, so the piece that did not fit is covered last. Result screen after it. */
 const CURTAIN_WAIT=400,CURTAIN_ROW=45,CURTAIN_HOLD=450,CURTAIN_MS=CURTAIN_WAIT+H*CURTAIN_ROW+CURTAIN_HOLD;
 function lose(){endRound();const g=G;g.overT=-CURTAIN_WAIT;tune([392,330,262,196],.14,.16);
   if(g.mode==='solo'){const rank=addTop(g.score,g.lines,g.lv);setTimeout(()=>{if(G===g){showRes(tr('gameOver'),tr('score',g.score)+(rank?'\n'+tr('rankPhone',rank):''));globalRank()}},CURTAIN_MS)}
+  else if(g.mode==='tv')tvLost(g);
   else{opW++;setMe({st:'over',b:boardStr()});setTimeout(()=>{if(G===g)roundEnd(false)},CURTAIN_MS)}}
 function win(){endRound();const g=G;myW++;setMe({st:'won'});tune([523,659,784,1047,784,1047],.11,.12);setTimeout(()=>{if(G===g)roundEnd(true)},700)}
 /* Match: best of 1, 3, 5 or 7 rounds. A round result shows between rounds; the winner box
@@ -607,7 +649,7 @@ function toast(s){toastS=s;toastT=G&&G.mode==='solo'?2200:1200}
    Both join the channel "blockduell:<code>". Each side publishes its own absolute state: small
    patches at most 5 times a second and the full state every 2 seconds; the other side keeps the
    latest copy. Ably counts each publish and each delivery, so the rates are kept low. */
-const SWV='v71';
+const SWV='v72';
 /* The Ably key, lightly obfuscated so it is not in plain text (this is not protection: anyone
    can run the page and read it; the key's own permissions are what limit it). */
 const ABLY_KEY=(e=>{const m='blockduell',b=atob(e);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^m.charCodeAt(i%m.length));return o})('LiIfDQ4TW1EUNhooLlkGUhI8G10RVQg5Jh1NLAQPFh0wFDMOODxdFAQYXDAAHTYLXVwwKCE8GgwW');
@@ -770,14 +812,15 @@ function navPress(){const e=selEl;if(!e)return setSel(defaultSel());
   if(e.tagName==='INPUT'){e.focus();try{e.select()}catch(_){}}
   else if(e.tagName==='SELECT'){e.selectedIndex=(e.selectedIndex+1)%e.options.length;e.dispatchEvent(new Event('change'))}
   else e.click();beep(520,.04)}
-const BACK={'s-lost':'bLostQuit','s-join':'bBack','s-room':'bLeave','s-res':'bMenu','s-pause':'bCont','s-set':'bSetBack','s-top':'bTopBack','s-match':'bCfgBack','s-win':'bWinMenu'};
+const BACK={'s-tvpause':'bTvCont','s-tvres':'bTvMenu','s-tvwin':'bTvWinMenu','s-lost':'bLostQuit','s-join':'bBack','s-room':'bLeave','s-res':'bMenu','s-pause':'bCont','s-set':'bSetBack','s-top':'bTopBack','s-match':'bCfgBack','s-win':'bWinMenu'};
 function navBack(){const id=BACK[cur];if(id)$(id).click()}
 function menuKey(k){if(document.activeElement&&document.activeElement.tagName==='INPUT')document.activeElement.blur();
   const m={RL:'U',D:'D',L:'L',R:'R'}[k];if(m){navMove(m);return true}
   if(k==='RR'){navPress();return true}if(k==='DROP'){navBack();return true}
   if(k==='START'){toStart();return true}return false}
 /* START in a menu: back to the start menu (in the pause menu: carry on playing) */
-function toStart(){if(cur==='s-pause'){$('bCont').click();return}if(cur==='s-lost'){leaveRoom();return}if(cur==='s-vpause'){vsPause();return}if(cur==='s-menu')return;
+function toStart(){if(TV){if(cur==='s-tvpause')tvPause();else if(cur!=='s-tv')tvMenu();return}
+  if(cur==='s-pause'){$('bCont').click();return}if(cur==='s-lost'){leaveRoom();return}if(cur==='s-vpause'){vsPause();return}if(cur==='s-menu')return;
   if(mode==='vs')leaveRoom();else{G=null;paused=false;mode='menu';show('s-menu')}}
 function showRes(h,s,next){resNext=!!(next&&mode==='vs'&&G&&G.mode==='vs');$('resT').textContent=h;$('resS').textContent=s;$('resW').textContent='';$('bAgain').textContent=tr(resNext?'nextRound':'again');$('bTopRes').style.display=mode==='solo'?'':'none';show('s-res')}
 const myName=()=>($('name').value.trim().toUpperCase()||tr('player')).slice(0,8);
@@ -853,6 +896,7 @@ function press(k){
   if(mode==='title'){leaveTitle();return}
   if(k==='SEL'){mus=!mus;store.set('mus',mus);toast(tr(mus?'musOn':'musOff'));return}
   if(cur&&menuKey(k))return;
+  if(k==='START'&&mode==='tv'){if(P[0].G&&!P[0].G.over&&!P[1].G.over)tvPause();return}
   if(k==='START'){if(mode==='solo'&&G&&!G.over){paused=!paused;show(paused?'s-pause':null)}else if(mode==='vs'&&G&&!G.over)vsPause();else if(cur==='s-res')again();return}
   if(!G||G.over||paused||cd>0||openT>=0)return;
   /* A sideways press in the short entry gap moves the next piece when it appears; presses during
@@ -887,7 +931,7 @@ document.querySelectorAll('[data-k]').forEach(b=>{if(b.closest('.dpad'))return;c
 document.addEventListener('pointerdown',()=>{unlockAudio();if(mode==='title')leaveTitle()});
 /* The tap that leaves the title screen must not also press the menu button that appears under it */
 document.addEventListener('click',e=>{if(e.isTrusted&&Date.now()-titleLeftAt<500){e.stopPropagation();e.preventDefault()}},true);
-function leaveTitle(){if(mode!=='title')return;mode='menu';titleLeftAt=Date.now();jingle=true;unlockAudio();show('s-menu');if(!$('name').value.trim())$('nameHint').textContent=tr('nameHint')}
+function leaveTitle(){if(mode!=='title')return;mode='menu';titleLeftAt=Date.now();jingle=true;unlockAudio();if(TV){tvMenu();return}show('s-menu');if(!$('name').value.trim())$('nameHint').textContent=tr('nameHint')}
 document.addEventListener('contextmenu',e=>e.preventDefault());
 /* Game controllers (Bluetooth or USB) through the Gamepad API, standard layout, by position like
    the handheld: right face button = A (rotate right), bottom = B (rotate left), left/top face
@@ -903,13 +947,20 @@ const gpKey=i=>padSwap&&(i==0||i==1)?GP_MAP[i==0?1:0]:GP_MAP[i];
 let gpPrev={};
 let gpRaw={};
 function pollPads(){let pads;try{pads=navigator.getGamepads?navigator.getGamepads():[]}catch(e){return}
-  /* Buttons are tracked by index and keep the meaning they had when pressed, so swapping A and B
-     with a held button does not turn it into a new press */
-  const now={},raw={};
-  for(const p of pads||[]){if(!p||p.connected===false)continue;
-    for(const i in GP_MAP){const b=p.buttons&&p.buttons[i];if(b&&(b.pressed||b.value>.5))raw[i]=1}
+  /* Read each controller on its own (the TV needs to tell them apart), then merge them for the
+     menus and the phone. Buttons are tracked by index and keep the meaning they had when pressed,
+     so swapping A and B with a held button does not turn it into a new press. */
+  const per={};
+  for(const p of pads||[]){if(!p||p.connected===false)continue;const st={};
+    for(const i in GP_MAP){const b=p.buttons&&p.buttons[i];if(b&&(b.pressed||b.value>.5))st['b'+i]=1}
     const ax=(p.axes&&p.axes[0])||0,ay=(p.axes&&p.axes[1])||0;
-    if(ax<-.5)now.L=1;if(ax>.5)now.R=1;if(ay>.5)now.D=1;if(ay<-.5)now.SUP=1}
+    if(ax<-.5)st.L=1;if(ax>.5)st.R=1;if(ay>.5)st.D=1;if(ay<-.5)st.SUP=1;per[p.index]=st}
+  const game=TV&&mode==='tv'&&!cur;
+  let joined=[];if(TV){joined=mode==='title'?[]:tvAssign(per);tvPads(per,game)}
+  const now={},raw={};for(const pi in per)for(const k in per[pi]){if(k[0]==='b')raw[k.slice(1)]=1;else now[k]=1}
+  /* the press that makes a controller P1 or P2 only does that */
+  for(const pi of joined)for(const k in per[pi])if(k[0]==='b'&&!(k.slice(1) in gpRaw))gpRaw[k.slice(1)]=gpKey(k.slice(1));
+  if(game){for(const i in raw)if(!(i in gpRaw))gpRaw[i]=gpKey(i);for(const i in gpRaw)if(!raw[i])delete gpRaw[i];gpPrev=now;return}
   for(const i in raw)if(!(i in gpRaw)){gpRaw[i]=gpKey(i);gpDown(gpRaw[i])}
   for(const i in gpRaw)if(!raw[i]){const k=gpRaw[i];delete gpRaw[i];release(k)}
   for(const k in now)if(!gpPrev[k])gpDown(k);
@@ -926,17 +977,18 @@ addEventListener('keydown',e=>{
     const k=MENU_KEYS[e.key];if(!k)return;e.preventDefault();if(e.repeat&&!['RL','D','L','R'].includes(k))return;unlockAudio();
     if(typing){e.target.blur();if(e.key==='Enter'){navMove('D');return}}
     if(k==='SEL')press('SEL');else menuKey(k);return}
+  if(TV&&mode==='tv'){const m=TVK[e.key];if(m){e.preventDefault();if(!e.repeat){unlockAudio();tvInput(m[0],m[1],true)}}else if(e.key==='Enter'){e.preventDefault();press('START')}return}
   const k=KM[e.key];if(!k)return;e.preventDefault();if(e.repeat)return;unlockAudio();press(k)});
-addEventListener('keyup',e=>{const k=KM[e.key];if(k)release(k)});
+addEventListener('keyup',e=>{if(TV&&mode==='tv'){const m=TVK[e.key];if(m)tvInput(m[0],m[1],false);return}const k=KM[e.key];if(k)release(k)});
 
 /* ---------- drawing ---------- */
-let S=2,LW=160;
-function fit(){const r=cv.getBoundingClientRect();if(!r.width)return;S=Math.max(1,Math.round(r.width*(devicePixelRatio||1)/LW));cv.width=LW*S;cv.height=144*S;
-  const ui=$('ui');ui.style.width=LW*4+'px';ui.style.height='576px';ui.style.transform='scale('+(r.width/(LW*4))+')'}
+let S=2,LW=160,LH=144;
+function fit(){const r=cv.getBoundingClientRect();if(!r.width)return;S=Math.max(1,Math.round(r.width*(devicePixelRatio||1)/LW));cv.width=LW*S;cv.height=LH*S;
+  const ui=$('ui'),uw=TV?1024:LW*4;ui.style.width=uw+'px';ui.style.height='576px';ui.style.transform='scale('+(r.width/uw)+')'}
 /* Three views: handheld, big screen with touch pads, and controller (top half, no buttons) */
 const VIEWS=['hand','pad'];let view='hand';
 function setView(m){if(!VIEWS.includes(m))m='hand';view=m;
-  document.body.classList.toggle('padv',m==='pad');LW=160;store.set('view',m);requestAnimationFrame(fit)}
+  document.body.classList.toggle('padv',m==='pad'&&!TV);LW=TV?320:160;LH=TV?180:144;if(!TV)store.set('view',m);requestAnimationFrame(fit)}
 /* Controller view has no buttons on screen: tapping the screen during a game does what START
    does (pause), and the pause menu is touch-operated */
 $('lcd').addEventListener('pointerdown',e=>{if(view==='pad'&&!cur&&G&&!G.over&&(mode==='solo'||mode==='vs')){e.preventDefault();press('START')}});
@@ -979,7 +1031,7 @@ function drawBoard(now){
   if(openT>=0&&!G.over){const n=H-Math.min(H,Math.floor(Math.max(0,openT-OPEN_HOLD)/OPEN_ROW));
     for(let y=0;y<n;y++){const Y=y*8;withPal(RAMP[1+y%7],()=>{for(let x=0;x<W;x++){const X=x*8;f(3,X,Y,8,8);f(2,X+1,Y+1,6,6);f(1,X+1,Y+1,6,1);f(3,X+3,Y+3,2,2)}})}}
   if(cd>0)withPal(RAMP[1],()=>{f(3,22,52,36,36);f(0,24,54,32,32);txt(String(Math.ceil(cd/1000)),41,62,look==='color'?1:3,'center',16)})
-  if(toastT>0&&G.mode!=='solo'){f(3,2,118,76,14);txt(toastS,40,121,0,'center')}}
+  if(toastT>0&&G.mode==='vs'){f(3,2,118,76,14);txt(toastS,40,121,0,'center')}}
 /* Handheld view, laid out like the classic handheld block game.
    1 player: three equal brick walls (one tile each): wall, playfield (10 tiles), wall, info panel
    (7 tiles), wall.
@@ -993,7 +1045,7 @@ function skyline(X,Y,w,h,now){f(3,X,Y,w,h);
   const g=Y+h-4;
   tower(X+9,g-7,8,0,12,11,2,g,4);tower(X+w-10,g-7,8,0,12,11,3,g,6);tower(X+(w>>1),g-9,10,0,16,14,1,g,1);
   withPal(BRICK,()=>{f(2,X+1,g,w-2,3);for(let x=X+1;x<X+w-1;x+=4)f(3,x,g,2,1)});
-  if(toastT>0&&G&&G.mode==='solo'&&((toastT/180|0)%2||toastT>900)){
+  if(toastT>0&&G&&(G.mode==='solo'||G.mode==='tv')&&((toastT/180|0)%2||toastT>900)){
     ctx.font='6px "Press Start 2P", monospace';const i=toastS.lastIndexOf(' '),two=ctx.measureText(toastS).width>w-4&&i>0;
     const by=Y+(h>>1)-(two?12:8),bh=two?22:13;f(3,X,by,w,bh);f(0,X+1,by+1,w-2,bh-2);
     if(two){txt(toastS.slice(0,i),X+(w>>1),by+3,3,'center',6);txt(toastS.slice(i+1),X+(w>>1),by+12,3,'center',6)}else txt(toastS,X+(w>>1),by+3,3,'center',6)}}
@@ -1010,6 +1062,9 @@ function renderClassic(now,o){
     const b=o&&num(o.g)===me.g?str(o.b,W*H):'';for(let i=0;i<b.length;i++){const t=+b[i];if(t>0)mini(t,PX+13+(i%W)*3,12+(i/W|0)*3,3)}
     if(isKO(o)){f(3,PX+14,34,28,12);txt('KO',C,36,0,'center')}
     txt(tr('cWins'),X,72,3,'left',6);txt(myW+'-'+opW,R,79,3,'right');
+  }else if(G&&G.mode==='tv'){const i=P.findIndex(p=>p.G===G);
+    txt('P'+(i+1),C,6,3,'center');txt(tr('cWins'),X,28,3,'left',6);txt(String(tvW[i]),R,36,3,'right');
+    skyline(PX+3,46,50,40,now);
   }else if(G){
     txt(tr('cScore'),X,4,3,'left',6);txt(String(G.score),R,12,3,'right');
     txt(tr('cBest'),X,28,3,'left',6);txt(String(Math.max(bestScore(),G.score)),R,36,3,'right');
@@ -1109,16 +1164,93 @@ function renderTitle(now,menu=false){const t=menu?99999:now-titleT0,p=TPAL[look]
   if(!menu&&t>1500){tP(ctx,p.plateB,32,121,96,15);tP(ctx,p.plate,33,122,94,13);
     if(((now/500)|0)%2===0){txt(tr('pressStart'),80,125,0,'center');ctx.fillStyle=p.plateT;ctx.fillText(tr('pressStart'),80,125)}}}
 function render(now){
-  ctx.setTransform(S,0,0,S,0,0);f(0,0,0,LW,144);
+  ctx.setTransform(S,0,0,S,0,0);f(0,0,0,LW,LH);
+  if(TV){renderTV(now);return}
   if(mode==='title'||(mode==='menu'&&!G)){renderTitle(now,mode==='menu');return}
   const o=mode==='vs'?getOpp():null;
   renderClassic(now,o);
 }
 
+
+/* ---------- TV: two players side by side on one screen ----------
+   Opened as /TV/ (which forwards to ?tv). A 320x180 screen (16:9; scales evenly to 720p, 1080p
+   and 4K) shows both playfields with their panels and a band on top with the match score.
+   Each player's game is a state of its own; the engine works on one at a time (G, the held
+   direction and the toast are swapped in and out), so the rules are the same code as on the
+   phone. Garbage goes straight from one game to the other. Controllers become P1 and P2 in the
+   order they first press a button; keyboard: P1 WASD + Q/E, P2 arrows + , and . */
+const TV=QS.has('tv');
+const P=[0,1].map(()=>({G:null,hold:{d:0,t:0,pend:0},toastS:'',toastT:0}));
+let tvW=[0,0],tvSlots=[null,null],tvLv=[store.get('tvLv0',0),store.get('tvLv1',0)],tvRound=0;const tvPrev={};
+function withP(i,fn){const p=P[i],sG=G,sH=hold,sS=toastS,sT=toastT;G=p.G;hold=p.hold;toastS=p.toastS;toastT=p.toastT;
+  try{return fn()}finally{p.G=G;p.hold=hold;p.toastS=toastS;p.toastT=toastT;G=sG;hold=sH;toastS=sS;toastT=sT}}
+const TVK={a:[0,'L'],A:[0,'L'],d:[0,'R'],D:[0,'R'],s:[0,'D'],S:[0,'D'],w:[0,'DROP'],W:[0,'DROP'],e:[0,'RR'],E:[0,'RR'],q:[0,'RL'],Q:[0,'RL'],
+  ArrowLeft:[1,'L'],ArrowRight:[1,'R'],ArrowDown:[1,'D'],ArrowUp:[1,'DROP'],'.':[1,'RR'],',':[1,'RL']};
+const TV_GAME={A:'RR',B:'RL',X:'RL',UP:'DROP',SUP:null};
+function tvInput(i,k,down){if(k==='START'||k==='SEL'){if(down)press(k);return}withP(i,()=>{if(down)press(k);else release(k)})}
+/* Controllers: a pad that presses a button gets the first free player slot */
+function tvAssign(per){const got=[];for(const pi in per){const n=+pi;if(tvSlots.includes(n))continue;
+    if(Object.keys(per[pi]).some(k=>k[0]==='b')){const f=tvSlots.indexOf(null);if(f>=0){tvSlots[f]=n;got.push(pi);beep(660+f*220,.08);tvPadsText()}}}
+  for(let s=0;s<2;s++)if(tvSlots[s]!=null&&!(tvSlots[s] in per)){tvSlots[s]=null;tvPadsText()}
+  return got}
+function tvPads(per,act){for(const pi in per){const st=per[pi],pv=tvPrev[pi]||{},nx={},s=tvSlots.indexOf(+pi);
+    for(const k in st){nx[k]=k in pv?pv[k]:(k[0]==='b'?gpKey(k.slice(1)):k);
+      if(!(k in pv)&&act&&s>=0){const sem=nx[k],g=sem in TV_GAME?TV_GAME[sem]:sem;if(g)tvInput(s,g,true)}}
+    for(const k in pv)if(!(k in st)&&act&&s>=0){const sem=pv[k],g=sem in TV_GAME?TV_GAME[sem]:sem;if(g)tvInput(s,g,false)}
+    tvPrev[pi]=nx}
+  for(const pi in tvPrev)if(!(pi in per))delete tvPrev[pi]}
+function tvPadsText(){setText('tvPads',[0,1].map(s=>'P'+(s+1)+': '+(tvSlots[s]!=null?tr('tvPadOn'):tr('tvPadJoin'))).join(' · '))}
+function tvCfgText(){setText('tvB',tr('match')+(cfg.b===1?tr('oneRound'):tr('bestOf',cfg.b)));setText('tvR',tr('rule')+(cfg.r==='kl'?tr('classic'):tr('oneOne')));
+  setText('tvF',tr('start')+(cfg.f?tr('filled',cfg.f):tr('empty')));setText('tvLook',tr('look')+tr(look==='color'?'colorLook':'classicLook'));
+  setText('tvL0',tr('tvLv',1,tvLv[0]));setText('tvL1',tr('tvLv',2,tvLv[1]))}
+function tvMenu(){mode='menu';P.forEach(p=>{p.G=null;p.toastT=0});G=null;paused=false;tvW=[0,0];tvCfgText();tvPadsText();show('s-tv')}
+function tvStart(){mode='tv';const seed=rnd32();tvRound=seed;
+  for(let i=0;i<2;i++){P[i].hold={d:0,t:0,pend:0};P[i].toastT=0;withP(i,()=>newGame(seed,tvLv[i],'tv',cfg.f))}
+  G=P[0].G;cd=3000;openT=0;paused=false;show(null)}
+function tvSetCfg(p){cfg={...cfg,...p};store.set('cfg',{r:cfg.r,b:cfg.b,f:cfg.f});tvCfgText()}
+const tvNext=(a,v)=>a[(a.indexOf(v)+1)%a.length];
+$('bTvPlay').onclick=()=>{tvW=[0,0];tvStart()};
+$('tvB').onclick=()=>tvSetCfg({b:tvNext([1,3,5,7],cfg.b)});$('tvR').onclick=()=>tvSetCfg({r:cfg.r==='kl'?'all':'kl'});$('tvF').onclick=()=>tvSetCfg({f:tvNext([0,25,50],cfg.f)});
+$('tvLook').onclick=()=>{setLook(look==='color'?'classic':'color');tvCfgText()};
+[0,1].forEach(i=>$('tvL'+i).onclick=()=>{tvLv[i]=(tvLv[i]+1)%10;store.set('tvLv'+i,tvLv[i]);tvCfgText()});
+$('bTvNext').onclick=tvStart;$('bTvNew').onclick=()=>{tvW=[0,0];tvStart()};
+['bTvMenu','bTvWinMenu','bTvQuit'].forEach(id=>$(id).onclick=tvMenu);$('bTvCont').onclick=tvPause;
+document.addEventListener('visibilitychange',()=>{if(TV&&document.hidden&&mode==='tv'&&!paused&&P[0].G&&!P[0].G.over)tvPause()});
+function tvPause(){if(mode!=='tv')return;paused=!paused;show(paused?'s-tvpause':null)}
+/* A player's piece did not fit: the other one takes the round */
+function tvLost(g){const li=P.findIndex(p=>p.G===g),wi=1-li;if(li<0)return;const w=P[wi].G;
+  if(w&&!w.over){withP(wi,()=>endRound());tvW[wi]++;setTimeout(()=>tune([523,659,784,1047,784,1047],.11,.12),500)}
+  const round=tvRound;setTimeout(()=>{if(mode!=='tv'||tvRound!==round)return;const need=(cfg.b+1)/2;
+    if(tvW[wi]>=need){setText('tvWinT','P'+(wi+1));setText('tvWinL',tr('winL',false,cfg.b===1));setText('tvWinS',tvW[0]+' - '+tvW[1]);show('s-tvwin')}
+    else{setText('tvResT',tr('roundOpp','P'+(wi+1)));setText('tvResS',tvW[0]+' - '+tvW[1]+'\n'+tr('firstTo',need));show('s-tvres')}},CURTAIN_MS)}
+function tvFrame(dt){
+  if(!paused&&openT>=0){const r0=Math.floor(Math.max(0,openT-OPEN_HOLD)/OPEN_ROW);openT+=dt;const r1=Math.floor(Math.max(0,openT-OPEN_HOLD)/OPEN_ROW);
+    if(r1>r0&&r1<=H&&r1%2===0)beep(170+r1*14,.03,'square',.03);if(openT>=OPEN_MS){openT=-1;if(cd<=0)beep(880,.12)}}
+  if(!paused&&cd>0){const c=Math.ceil(cd/1000);cd-=dt;if(Math.ceil(cd/1000)!==c&&cd>0)beep(440,.08);if(cd<=0)beep(880,.12)}
+  for(let i=0;i<2;i++)withP(i,()=>{if(!G)return;if(toastT>0)toastT-=dt;
+    if(G.over){if(G.overT!=null&&G.overT<CURTAIN_MS){const r0=Math.floor(Math.max(0,G.overT)/CURTAIN_ROW);G.overT+=dt;const r1=Math.floor(Math.max(0,G.overT)/CURTAIN_ROW);if(r1>r0&&r1<=H&&r1%2===0)beep(140+r1*12,.03,'square',.03)}}
+    else if(!paused&&cd<=0&&openT<0)update(dt)});
+  for(let i=0;i<2;i++){const a=P[i].G,b=P[1-i].G;if(a&&b&&!b.over&&a.sent>b.recv){b.pend+=a.sent-b.recv;b.recv=a.sent;beep(660,.06,'square',.05);beep(440,.09,'square',.05,.08)}}
+  G=P[0].G}
+/* Drawing: the 160x144 screen twice under a band with the score; the menu shows the title scene
+   in the middle, its edges drawn out to the sides */
+function renderTV(now){
+  if(mode==='tv'&&P[0].G){withPal(BRICK,()=>{f(2,0,0,320,18);f(2,0,162,320,18);for(const y0 of [0,162])for(let y=y0;y<y0+18;y+=6){f(3,0,y,320,1);for(let x=((y/6|0)%2)*4;x<320;x+=8)f(3,x,y,1,6)}});
+    f(3,124,2,72,14);f(0,125,3,70,12);txt(tvW[0]+' - '+tvW[1],160,5,3,'center');
+    txt('P1',20,5,0,'left');txt('P2',300,5,0,'right');txt(cfg.b===1?tr('oneRound'):tr('bestOf',cfg.b),160,167,0,'center',6);
+    for(let i=0;i<2;i++){ctx.save();ctx.translate(i*160,18);withP(i,()=>renderClassic(now,null));ctx.restore()}
+    return}
+  if(!titleCache||titleLook!==look){titleCache=buildTitle();titleLook=look}
+  ctx.imageSmoothingEnabled=false;const p=TPAL[look];
+  ctx.drawImage(titleCache,0,0,1,144,0,18,80,144);ctx.drawImage(titleCache,159,0,1,144,240,18,80,144);
+  tP(ctx,p.sky[2],0,0,320,18);withPal(BRICK,()=>{f(2,0,162,320,18);for(let y=162;y<180;y+=6){f(3,0,y,320,1);for(let x=((y/6|0)%2)*4;x<320;x+=8)f(3,x,y,1,6)}});
+  ctx.save();ctx.translate(80,18);renderTitle(now,mode!=='title');ctx.restore()}
+
 /* ---------- loop ---------- */
 let last=performance.now();
 function frame(now){const dt=Math.min(100,now-last);last=now;
   try{pollPads();netTick(dt);musicTick();
+    if(TV){tvFrame(dt);render(now);requestAnimationFrame(frame);return}
     if(toastT>0)toastT-=dt;
     if(G&&G.over&&G.overT!=null&&G.overT<CURTAIN_MS){const r0=Math.floor(Math.max(0,G.overT)/CURTAIN_ROW);G.overT+=dt;const r1=Math.floor(Math.max(0,G.overT)/CURTAIN_ROW);if(r1>r0&&r1<=H&&r1%2===0)beep(140+r1*12,.03,'square',.03)}
     if(G&&!G.over&&!paused&&openT>=0){const r0=Math.floor(Math.max(0,openT-OPEN_HOLD)/OPEN_ROW);openT+=dt;const r1=Math.floor(Math.max(0,openT-OPEN_HOLD)/OPEN_ROW);
@@ -1128,6 +1260,7 @@ function frame(now){const dt=Math.min(100,now-last);last=now;
   requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 preloadMusic();
+if(TV){document.body.classList.add('tv');document.body.appendChild($('lcd'));$('tvTrophy').replaceWith($('s-win').querySelector('.trophy').cloneNode(true))}
 setView(store.get('view','hand'));applyLang();setLook(look);
 setTimeout(flushPending,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(flushPending,2000)});
 setSel(defaultSel());
@@ -1138,7 +1271,7 @@ document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.pre
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 let lastTouchEnd=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lastTouchEnd<350&&!(e.target.closest&&e.target.closest('input,select,button')))e.preventDefault();lastTouchEnd=t},{passive:false});
 document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
-if(QS.has('test'))window.__bd={get music(){return mNow},get cfg(){return cfg},get wins(){return [myW,opW]},get G(){return G},me,getOpp,send(n){G.sent+=n;setMe({sent:G.sent})},die(){lose()}};
+if(QS.has('test'))window.__bd={P,get tvW(){return tvW},tvSlots,tvStart,tvMenu,get music(){return mNow},get cfg(){return cfg},get wins(){return [myW,opW]},get G(){return G},me,getOpp,send(n){G.sent+=n;setMe({sent:G.sent})},die(){lose()}};
 /* keep the screen awake while a round is running */
 let wake=null;setInterval(()=>{const want=!!(G&&!G.over&&!paused&&!document.hidden);
   if(want&&!wake&&navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{wake=w;w.addEventListener('release',()=>{wake=null})},()=>{});
