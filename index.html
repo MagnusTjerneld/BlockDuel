@@ -652,7 +652,7 @@ function toast(s){toastS=s;toastT=G&&G.mode==='solo'?2200:1200}
    Both join the channel "blockduell:<code>". Each side publishes its own absolute state: small
    patches at most 5 times a second and the full state every 2 seconds; the other side keeps the
    latest copy. Ably counts each publish and each delivery, so the rates are kept low. */
-const SWV='v74';
+const SWV='v75';
 /* The Ably key, lightly obfuscated so it is not in plain text (this is not protection: anyone
    can run the page and read it; the key's own permissions are what limit it). */
 const ABLY_KEY=(e=>{const m='blockduell',b=atob(e);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^m.charCodeAt(i%m.length));return o})('LiIfDQ4TW1EUNhooLlkGUhI8G10RVQg5Jh1NLAQPFh0wFDMOODxdFAQYXDAAHTYLXVwwKCE8GgwW');
@@ -1212,7 +1212,7 @@ function tvCfgText(){setText('tvB',tr('match')+(cfg.b===1?tr('oneRound'):tr('bes
   setText('tvF',tr('start')+(cfg.f?tr('filled',cfg.f):tr('empty')));setText('tvLook',tr('look')+tr(look==='color'?'colorLook':'classicLook'));
   setText('tvL0',tr('tvLv',1,tvLv[0]));setText('tvL1',tr('tvLv',2,tvLv[1]))}
 function tvMenu(){mode='menu';P.forEach(p=>{p.G=null;p.toastT=0});G=null;paused=false;tvW=[0,0];tvCfgText();tvPadsText();show('s-tv')}
-function tvStart(){mode='tv';const seed=rnd32();tvRound=seed;
+function tvStart(){mode='tv';const seed=rnd32();tvRound=seed;tvLosers=[];
   for(let i=0;i<2;i++){P[i].hold={d:0,t:0,pend:0};P[i].toastT=0;withP(i,()=>newGame(seed,tvLv[i],'tv',cfg.f))}
   G=P[0].G;cd=3000;openT=0;paused=false;show(null)}
 function tvSetCfg(p){cfg={...cfg,...p};store.set('cfg',{r:cfg.r,b:cfg.b,f:cfg.f});tvCfgText()}
@@ -1226,12 +1226,16 @@ $('bTvNext').onclick=tvStart;$('bTvNew').onclick=()=>{tvW=[0,0];tvStart()};
 ['bTvMenu','bTvWinMenu','bTvQuit'].forEach(id=>$(id).onclick=tvMenu);$('bTvCont').onclick=tvPause;
 document.addEventListener('visibilitychange',()=>{if(TV&&document.hidden&&mode==='tv'&&!paused&&P[0].G&&!P[0].G.over)tvPause()});
 function tvPause(){if(mode!=='tv')return;paused=!paused;show(paused?'s-tvpause':null)}
-/* A player's piece did not fit: the other one takes the round */
-function tvLost(g){const li=P.findIndex(p=>p.G===g),wi=1-li;if(li<0)return;const w=P[wi].G;
-  if(w&&!w.over){withP(wi,()=>endRound());tvW[wi]++;setTimeout(()=>tune([523,659,784,1047,784,1047],.11,.12),500)}
+/* A player's piece did not fit. The round is settled after both games have run this frame, so
+   two players who top out in the same frame draw (the round does not count) instead of the one
+   who happened to be run second winning. */
+let tvLosers=[];
+function tvLost(g){const li=P.findIndex(p=>p.G===g);if(li>=0&&!tvLosers.includes(li))tvLosers.push(li)}
+function tvSettle(){if(!tvLosers.length)return;const draw=tvLosers.length>1,wi=draw?-1:1-tvLosers[0];tvLosers=[];
+  if(!draw){withP(wi,()=>{if(!G.over)endRound()});tvW[wi]++;setTimeout(()=>tune([523,659,784,1047,784,1047],.11,.12),500)}
   const round=tvRound;setTimeout(()=>{if(mode!=='tv'||tvRound!==round)return;const need=(cfg.b+1)/2;
-    if(tvW[wi]>=need){setText('tvWinT','P'+(wi+1));setText('tvWinL',tr('winL',false,cfg.b===1));setText('tvWinS',tvW[0]+' - '+tvW[1]);show('s-tvwin')}
-    else{setText('tvResT',tr('roundOpp','P'+(wi+1)));setText('tvResS',tvW[0]+' - '+tvW[1]+'\n'+tr('firstTo',need));show('s-tvres')}},CURTAIN_MS)}
+    if(!draw&&tvW[wi]>=need){setText('tvWinT','P'+(wi+1));setText('tvWinL',tr('winL',false,cfg.b===1));setText('tvWinS',tvW[0]+' - '+tvW[1]);show('s-tvwin')}
+    else{setText('tvResT',draw?tr('draw'):tr('roundOpp','P'+(wi+1)));setText('tvResS',tvW[0]+' - '+tvW[1]+'\n'+tr('firstTo',need));show('s-tvres')}},CURTAIN_MS)}
 function tvFrame(dt){
   if(!paused&&openT>=0){const r0=Math.floor(Math.max(0,openT-OPEN_HOLD)/OPEN_ROW);openT+=dt;const r1=Math.floor(Math.max(0,openT-OPEN_HOLD)/OPEN_ROW);
     if(r1>r0&&r1<=H&&r1%2===0)beep(170+r1*14,.03,'square',.03);if(openT>=OPEN_MS){openT=-1;if(cd<=0)beep(880,.12)}}
@@ -1239,6 +1243,7 @@ function tvFrame(dt){
   for(let i=0;i<2;i++)withP(i,()=>{if(!G)return;if(toastT>0)toastT-=dt;
     if(G.over){if(G.overT!=null&&G.overT<CURTAIN_MS){const r0=Math.floor(Math.max(0,G.overT)/CURTAIN_ROW);G.overT+=dt;const r1=Math.floor(Math.max(0,G.overT)/CURTAIN_ROW);if(r1>r0&&r1<=H&&r1%2===0)beep(140+r1*12,.03,'square',.03)}}
     else if(!paused&&cd<=0&&openT<0)update(dt)});
+  tvSettle();
   for(let i=0;i<2;i++){const a=P[i].G,b=P[1-i].G;if(a&&b&&!b.over&&a.sent>b.recv){b.pend+=a.sent-b.recv;b.recv=a.sent;beep(660,.06,'square',.05);beep(440,.09,'square',.05,.08)}}
   G=P[0].G}
 /* Drawing: the 160x144 screen twice under a band with the score; the menu shows the title scene
