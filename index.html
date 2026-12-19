@@ -23,7 +23,8 @@
    LAYOUT: device centred and fitted to the viewport height; screen on top, D-pad left, A/B right */
 :root{color-scheme:light dark;--bg:light-dark(#e6e1d8,#18171a);--case:#d3cec5;--case2:#bdb7ac;--bez:#57556b;--ink:#2e2c48;--berry:#a51d55;--l0:#9bbc0f;--l1:#8bac0f;--l2:#306230;--l3:#0f380f}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+input,textarea,.copy{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Rubik,system-ui,sans-serif;overflow:hidden;display:grid;place-items:center;
   padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
@@ -1287,7 +1288,14 @@ if(store.get('code',''))$('code').value=store.get('code','');
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
-let lastTouchEnd=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lastTouchEnd<350&&!(e.target.closest&&e.target.closest('input,select,button')))e.preventDefault();lastTouchEnd=t},{passive:false});
+/* iOS Safari: long-press (callout, selection, loupe), second finger (pinch) and fast repeat taps (double-tap zoom)
+   are only stopped by cancelling the touch itself. Game controls already act on pointerdown, so cancelling is safe. */
+const CTRL='[data-k],#cv,#lcd';
+document.addEventListener('touchstart',e=>{if(e.touches.length>1||(e.target.closest&&e.target.closest(CTRL)))e.preventDefault()},{passive:false});
+document.addEventListener('selectstart',e=>{if(!(e.target.closest&&e.target.closest('input,textarea,.copy')))e.preventDefault()});
+let lastTouchEnd=0;document.addEventListener('touchend',e=>{const t=Date.now(),el=e.target.closest?e.target:e.target.parentElement;
+  if(t-lastTouchEnd<350&&el&&!el.closest('input,select,textarea')){e.preventDefault();const b=el.closest('button');if(b&&!b.matches('[data-k]'))b.click()}
+  lastTouchEnd=t},{passive:false});
 document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
 if(QS.has('test'))window.__bd={P,get tvW(){return tvW},tvSlots,tvStart,tvMenu,get music(){return mNow},get cfg(){return cfg},get wins(){return [myW,opW]},get G(){return G},me,getOpp,send(n){G.sent+=n;setMe({sent:G.sent})},die(){lose()}};
 /* keep the screen awake while a round is running */
